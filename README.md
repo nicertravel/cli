@@ -5,11 +5,15 @@ own public name, and the commands are generated from the API's OpenAPI document 
 operation becomes a command without anyone writing one.
 
 ```sh
-nicer travelers list --limit 25
-nicer travelers get trv_123 --expand profile
-nicer travelers create --name '{"legal":"Ada Lovelace"}' --stage LEAD
-nicer commission-items list --status PENDING
+nicer crm travelers list --limit 25
+nicer crm travelers get trv_123 --expand profile
+nicer commerce orders payments create ord_42 --method '{"type":"card"}'
 ```
+
+A command is the operation's own name, one word per segment, so it is as deep as the
+operation is: `commerce.orders.payments.create` is
+`nicer commerce orders payments create`. `nicer --help` lists the groups, and
+`nicer commerce orders --help` what is inside one.
 
 `nicer --help` lists every resource and its commands, and the count grows on its own: the table
 is regenerated whenever the API publishes an operation.
@@ -39,7 +43,7 @@ validation, and `--dry-run`, which prints the exact request without sending it.
 ## Flags
 
 Every field of an operation is a flag, spelled in kebab case: `travelerId` is `--traveler-id`. A
-command with one path parameter also takes it bare, so `nicer travelers get trv_123` works.
+command with one path parameter also takes it bare, so `nicer crm travelers get trv_123` works.
 
 | Flag | |
 | --- | --- |

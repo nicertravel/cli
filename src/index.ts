@@ -46,32 +46,68 @@ const die: (message: string, code?: number) => never = (message, code = 1) => {
   process.exit(code);
 };
 
-const resources = (): string[] => [
-  ...new Set(commands.filter((c) => !c.hidden).map((c) => c.resource)),
-].sort();
+/** The address a command answers to: `commerce orders payments create`. */
+const address = (command: Command): string =>
+  [...command.segments, command.verb].join(" ");
 
-const verbsOf = (resource: string): Command[] =>
-  commands.filter((c) => c.resource === resource && !c.hidden);
+const visible = commands.filter((c) => !c.hidden);
+
+/** The groups one level below `prefix`, and the verbs directly under it. */
+const under = (
+  prefix: readonly string[]
+): { groups: string[]; verbs: Command[] } => {
+  const groups = new Set<string>();
+  const verbs: Command[] = [];
+  for (const command of visible) {
+    if (
+      command.segments.length < prefix.length ||
+      prefix.some((word, at) => command.segments[at] !== word)
+    ) {
+      continue;
+    }
+    if (command.segments.length === prefix.length) {
+      verbs.push(command);
+    } else {
+      groups.add(command.segments[prefix.length] as string);
+    }
+  }
+  return { groups: [...groups].sort(), verbs };
+};
 
 const firstLine = (text: string | undefined): string =>
   (text ?? "").split(/(?<=\.)\s|\n/u)[0]?.trim() ?? "";
 
+const plural = (count: number): string =>
+  `${count} command${count === 1 ? "" : "s"}`;
+
+/** How many commands live under `prefix`. */
+const countUnder = (prefix: readonly string[]): number =>
+  visible.filter(
+    (c) =>
+      c.segments.length >= prefix.length &&
+      prefix.every((word, at) => c.segments[at] === word)
+  ).length;
+
 const usage = (): never => {
+  const top = under([]);
   const lines = [
-    `nicer ${VERSION} — the Nicer API from your terminal`,
+    `nicer ${VERSION} \u2014 the Nicer API from your terminal`,
     "",
-    "Usage: nicer <resource> <verb> [id] [flags]",
+    "Usage: nicer <group> [group ...] <verb> [id] [flags]",
     "",
-    `Resources (${resources().length}), ${commands.length} commands in all:`,
-    ...resources().map((resource) => {
-      const verbs = verbsOf(resource)
-        .map((c) => c.verb)
-        .join(", ");
-      return `  ${resource.padEnd(22)} ${verbs}`;
-    }),
+    `${plural(visible.length)}. The groups are the operations' own names, so a`,
+    "command can be two or more words deep: nicer commerce orders payments create.",
     "",
-    "  nicer <resource> --help          the verbs of one resource",
-    "  nicer <resource> <verb> --help   its flags",
+    "Groups:",
+    ...top.groups.map(
+      (group) => `  ${group.padEnd(22)} ${plural(countUnder([group]))}`
+    ),
+    ...(top.verbs.length
+      ? ["", "Commands with no group:", ...top.verbs.map((c) => `  ${c.verb}`)]
+      : []),
+    "",
+    "  nicer <group> --help              what is inside a group",
+    "  nicer <group> <verb> --help       the flags of one command",
     "",
     "Flags of every command:",
     "  --input <file.json>  the whole request body as JSON ('-' for stdin)",
@@ -87,14 +123,30 @@ const usage = (): never => {
   process.exit(0);
 };
 
-const resourceHelp = (resource: string): never => {
-  const verbs = verbsOf(resource);
+const groupHelp = (prefix: readonly string[]): never => {
+  const { groups, verbs } = under(prefix);
   const lines = [
-    `nicer ${resource} — ${verbs.length} command${verbs.length === 1 ? "" : "s"}`,
-    "",
-    ...verbs.map(
-      (c) => `  ${c.verb.padEnd(18)} ${firstLine(c.summary || c.description)}`
-    ),
+    `nicer ${prefix.join(" ")} \u2014 ${plural(countUnder(prefix))}`,
+    ...(groups.length
+      ? [
+          "",
+          "Groups:",
+          ...groups.map(
+            (group) =>
+              `  ${group.padEnd(20)} ${plural(countUnder([...prefix, group]))}`
+          ),
+        ]
+      : []),
+    ...(verbs.length
+      ? [
+          "",
+          "Commands:",
+          ...verbs.map(
+            (c) =>
+              `  ${c.verb.padEnd(20)} ${firstLine(c.summary || c.description)}`
+          ),
+        ]
+      : []),
   ];
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exit(0);
@@ -120,12 +172,14 @@ const commandHelp = (command: Command): never => {
     return `  ${flag.flag.padEnd(26)} ${parts.join(", ")}`;
   };
   const lines = [
-    `nicer ${command.resource} ${command.verb}`,
+    `nicer ${address(command)}`,
     "",
     `${command.httpMethod} ${command.path}`,
     ...(command.summary ? ["", command.summary] : []),
     ...(command.description ? ["", command.description] : []),
-    ...(command.availability ? ["", `Availability: ${command.availability}`] : []),
+    ...(command.availability
+      ? ["", `Availability: ${command.availability}`]
+      : []),
     ...(command.deprecated ? ["", "Deprecated."] : []),
     ...(required.length ? ["", "Required:", ...required.map(describe)] : []),
     ...(optional.length ? ["", "Optional:", ...optional.map(describe)] : []),
@@ -188,7 +242,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
     const argument = argv[at] as string;
     if (!argument.startsWith("-")) {
       if (!positional) {
-        return die(`${command.resource} ${command.verb} takes no bare argument`, 2);
+        return die(`${address(command)} takes no bare argument`, 2);
       }
       values.set(positional.wireName, argument);
       continue;
@@ -237,7 +291,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
     const flag = byFlag.get(argument);
     if (!flag) {
       return die(
-        `${command.resource} ${command.verb} has no flag ${argument}. Try --help`,
+        `${address(command)} has no flag ${argument}. Try --help`,
         2
       );
     }
@@ -264,7 +318,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
   }
   for (const flag of command.flags) {
     if (flag.required && !values.has(flag.wireName) && input === undefined) {
-      return die(`${command.resource} ${command.verb} needs ${flag.flag}`, 2);
+      return die(`${address(command)} needs ${flag.flag}`, 2);
     }
   }
   return { values, dryRun, yes, company, baseUrl, input };
@@ -368,21 +422,47 @@ const main = async (): Promise<void> => {
       3
     );
   }
-  const [resource, verb, ...rest] = argv;
-  if (!resources().includes(resource as string) && !commands.some((c) => c.resource === resource)) {
-    die(`no resource ${resource}. Run nicer --help`, 2);
+  // A group is as deep as the operation's own name, so the words of the
+  // command are counted off until one matches: `commerce orders payments
+  // create` is four words, `balances list` is two. The longest match wins, so
+  // a group whose name is the prefix of a deeper one cannot shadow it.
+  const words: string[] = [];
+  for (const argument of argv) {
+    if (argument.startsWith("-")) {
+      break;
+    }
+    words.push(argument);
   }
-  if (!verb || verb === "--help" || verb === "-h") {
-    resourceHelp(resource as string);
-  }
-  const command = commands.find(
-    (c) => c.resource === resource && c.verb === verb
-  );
-  if (!command) {
-    die(
-      `${resource} has no command ${verb}. Run nicer ${resource} --help`,
-      2
+  let command: Command | undefined;
+  let taken = 0;
+  for (let depth = words.length; depth >= 1; depth -= 1) {
+    const segments = words.slice(0, depth - 1);
+    const verb = words[depth - 1];
+    const found = commands.find(
+      (c) =>
+        c.verb === verb &&
+        c.segments.length === segments.length &&
+        segments.every((word, at) => c.segments[at] === word)
     );
+    if (found) {
+      command = found;
+      taken = depth;
+      break;
+    }
+  }
+  if (!command) {
+    // No command, so either the words name a group, or nothing.
+    for (let depth = words.length; depth >= 1; depth -= 1) {
+      const prefix = words.slice(0, depth);
+      if (countUnder(prefix)) {
+        groupHelp(prefix);
+      }
+    }
+    die(`no command ${words.join(" ")}. Run nicer --help`, 2);
+  }
+  const rest = argv.slice(taken);
+  if (rest[0] === "--help" || rest[0] === "-h") {
+    commandHelp(command);
   }
   const parsed = await parse(command, rest);
   const { url, init, body } = request(command, parsed);

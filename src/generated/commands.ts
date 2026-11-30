@@ -26,7 +26,8 @@ export type Flag = {
 };
 
 export type Command = {
-  readonly resource: string;
+  /** The group's segments: `nicer commerce orders payments create`. */
+  readonly segments: readonly string[];
   readonly verb: string;
   readonly httpMethod: string;
   readonly path: string;
@@ -58,7 +59,11 @@ export const table: CommandTable = {
   "ungroupedOperations": 0,
   "commands": [
     {
-      "resource": "agent/chat/suggestions",
+      "segments": [
+        "agent",
+        "chat",
+        "suggestions"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/agent/chat/{chatId}/suggestions",
@@ -93,7 +98,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/documents",
+      "segments": [
+        "agent",
+        "documents"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/agent/documents",
@@ -132,7 +140,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/documents/download",
+      "segments": [
+        "agent",
+        "documents",
+        "download"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/agent/documents/download",
@@ -151,7 +163,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/email-connection",
+      "segments": [
+        "agent",
+        "email-connection"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/agent/email-connection",
@@ -162,7 +177,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/knowledge",
+      "segments": [
+        "agent",
+        "knowledge"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/agent/knowledge",
@@ -195,7 +213,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/mcp/authorizations",
+      "segments": [
+        "agent",
+        "mcp",
+        "authorizations"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/agent/mcp/authorizations/{requestId}",
@@ -214,7 +236,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/mcp/authorizations",
+      "segments": [
+        "agent",
+        "mcp",
+        "authorizations"
+      ],
       "verb": "submit",
       "httpMethod": "POST",
       "path": "/agent/mcp/authorizations/{requestId}",
@@ -258,7 +284,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/mcp/connections",
+      "segments": [
+        "agent",
+        "mcp",
+        "connections"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/agent/mcp/connections/{connectionId}",
@@ -277,7 +307,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/mcp/connections",
+      "segments": [
+        "agent",
+        "mcp",
+        "connections"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/agent/mcp/connections",
@@ -288,7 +322,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/rephrase",
+      "segments": [
+        "agent",
+        "rephrase"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/agent/rephrase",
@@ -307,7 +344,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/room-description",
+      "segments": [
+        "agent",
+        "room-description"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/agent/room-description",
@@ -343,7 +383,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "agent/skills",
+      "segments": [
+        "agent",
+        "skills"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/agent/skills",
@@ -384,7 +427,12 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/users/mcp/connections",
+      "segments": [
+        "agent",
+        "users",
+        "mcp",
+        "connections"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/agent/users/{userId}/mcp/connections/{connectionId}",
@@ -410,7 +458,12 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "agent/users/mcp/connections",
+      "segments": [
+        "agent",
+        "users",
+        "mcp",
+        "connections"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/agent/users/{userId}/mcp/connections",
@@ -429,7 +482,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "assets/create-get-url",
+      "segments": [
+        "assets",
+        "create-get-url"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/assets/create-get-url",
@@ -465,7 +521,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "assets/create-put-url",
+      "segments": [
+        "assets",
+        "create-put-url"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/assets/create-put-url",
@@ -476,7 +535,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "assets/public/create-get-url",
+      "segments": [
+        "assets",
+        "public",
+        "create-get-url"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/assets/public/create-get-url",
@@ -526,7 +589,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "backoffice/audience",
+      "segments": [
+        "backoffice",
+        "audience"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/backoffice/audience/{userId}",
@@ -547,7 +613,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/audience",
+      "segments": [
+        "backoffice",
+        "audience"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/audience",
@@ -560,7 +629,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/health",
+      "segments": [
+        "backoffice",
+        "health"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/health",
@@ -573,7 +645,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/operations",
+      "segments": [
+        "backoffice",
+        "operations"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/operations",
@@ -586,7 +661,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/orders",
+      "segments": [
+        "backoffice",
+        "orders"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/backoffice/orders/{orderId}",
@@ -607,7 +685,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/orders",
+      "segments": [
+        "backoffice",
+        "orders"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/orders",
@@ -762,7 +843,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/people/balances",
+      "segments": [
+        "backoffice",
+        "people",
+        "balances"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/people/{userId}/balances",
@@ -783,7 +868,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/providers",
+      "segments": [
+        "backoffice",
+        "providers"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/providers",
@@ -813,7 +901,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/retention",
+      "segments": [
+        "backoffice",
+        "retention"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/retention",
@@ -826,7 +917,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/rewards",
+      "segments": [
+        "backoffice",
+        "rewards"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/rewards",
@@ -839,7 +933,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/sales",
+      "segments": [
+        "backoffice",
+        "sales"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/sales",
@@ -894,7 +991,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/timeline",
+      "segments": [
+        "backoffice",
+        "timeline"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/timeline",
@@ -968,7 +1068,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/trips",
+      "segments": [
+        "backoffice",
+        "trips"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/backoffice/trips/{travelersTripId}",
@@ -989,7 +1092,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/trips",
+      "segments": [
+        "backoffice",
+        "trips"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/trips",
@@ -1028,7 +1134,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "backoffice/users",
+      "segments": [
+        "backoffice",
+        "users"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/backoffice/users",
@@ -1073,7 +1182,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/car-rentals",
+      "segments": [
+        "booking",
+        "car-rentals"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/booking/car-rentals/{offerReference}",
@@ -1095,7 +1207,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/car-rentals",
+      "segments": [
+        "booking",
+        "car-rentals"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/car-rentals",
@@ -1270,7 +1385,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/flights",
+      "segments": [
+        "booking",
+        "flights"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/booking/flights/{offerReference}",
@@ -1292,7 +1410,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/flights",
+      "segments": [
+        "booking",
+        "flights"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/flights",
@@ -1591,7 +1712,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/hotels",
+      "segments": [
+        "booking",
+        "hotels"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/booking/hotels/{hotelId}",
@@ -1674,7 +1798,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/hotels",
+      "segments": [
+        "booking",
+        "hotels"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/hotels",
@@ -1929,7 +2056,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/offers/requirements",
+      "segments": [
+        "booking",
+        "offers",
+        "requirements"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/offers/{offerReference}/requirements",
@@ -1950,7 +2081,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/quotes",
+      "segments": [
+        "booking",
+        "quotes"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/booking/quotes",
@@ -1964,7 +2098,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "booking/sabre/connections",
+      "segments": [
+        "booking",
+        "sabre",
+        "connections"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/sabre/connections",
@@ -1975,7 +2113,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/sabre/me",
+      "segments": [
+        "booking",
+        "sabre",
+        "me"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/sabre/me",
@@ -1988,7 +2130,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/sabre/me",
+      "segments": [
+        "booking",
+        "sabre",
+        "me"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/booking/sabre/me",
@@ -2010,7 +2156,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "booking/selections",
+      "segments": [
+        "booking",
+        "selections"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/booking/selections",
@@ -2046,7 +2195,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "booking/selections",
+      "segments": [
+        "booking",
+        "selections"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/booking/selections/{selectionId}",
@@ -2067,7 +2219,27 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/settings",
+      "segments": [
+        "booking",
+        "settings",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/booking/settings/actions",
+      "summary": "Save or test booking provider settings",
+      "description": "Changes the booking settings of the company named in `x-nicer-company`: its booking channel, a provider connection, or an advisor's Sabre agent, with optimistic concurrency through `expectedVersion`. Who may change what: a company admin, on their own company's connection, may turn it on or off and change `sessionPcc`, `credentials`, `domain`, `alias`, the agency and hotel point-of-sale addresses, `agencyProfile` and `products`, and run every agent action; only Nicer staff may send `homePcc` (the PCC the credential signs in to before working in `sessionPcc` through branch access), `secretReference`, `sabreExecutionMode`, `ticketingQueue`, `ticketingPrinter`, `hotelIataOverride` or `excludedAirlineCodes`, save a connection that has a `homePcc`, give an agent of such a connection a `pccOverride`, or run `READ_SABRE_QUEUES`; a company admin who tries any of those gets 403 BOOKING_PROVIDER_MANAGED. `SAVE_PROVIDER` with `credentials` stores them as a new secret and points the connection at it; `products` sets which products the default channel binds to the connection (omitted keeps the bindings, and a connection being created or turned on binds every product its provider sells); its `publicConfiguration` merges key by key (an absent key keeps its stored value, `null` removes it), and versions are the server's, so `configVersion` and `profileVersion` are ignored. `SAVE_SABRE_ADVISOR` with `isDefault: true` makes that agent the agency's default agent, which books for every advisor without one of their own; `DELETE_SABRE_ADVISOR` turns off every agent of an advisor; `TEST_SABRE` opens a Sabre session with the stored credentials, saves nothing else and records the result as the connection's last test; `READ_SABRE_QUEUES` reads what waits on each queue of the connection's office and what was done on it, and changes nothing in Sabre. Every change publishes its event: `booking.provider-connection-saved.v1`, `booking.channel-saved.v1`, `booking.sabre-agent-saved.v1` or `booking.sabre-agent-removed.v1`. Returns `SAVED` with the new version, `DELETED`, `TESTED` with success, latency, any error and when it ran, or `QUEUES_READ` with the office's queues. Conflicts: 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the stored one, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK.",
+      "flags": [],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "booking",
+        "settings"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/booking/settings",
@@ -2105,20 +2277,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "booking/settings/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/booking/settings/actions",
-      "summary": "Save or test booking provider settings",
-      "description": "Changes the booking settings of the company named in `x-nicer-company`: its booking channel, a provider connection, or an advisor's Sabre agent, with optimistic concurrency through `expectedVersion`. Who may change what: a company admin, on their own company's connection, may turn it on or off and change `sessionPcc`, `credentials`, `domain`, `alias`, the agency and hotel point-of-sale addresses, `agencyProfile` and `products`, and run every agent action; only Nicer staff may send `homePcc` (the PCC the credential signs in to before working in `sessionPcc` through branch access), `secretReference`, `sabreExecutionMode`, `ticketingQueue`, `ticketingPrinter`, `hotelIataOverride` or `excludedAirlineCodes`, save a connection that has a `homePcc`, give an agent of such a connection a `pccOverride`, or run `READ_SABRE_QUEUES`; a company admin who tries any of those gets 403 BOOKING_PROVIDER_MANAGED. `SAVE_PROVIDER` with `credentials` stores them as a new secret and points the connection at it; `products` sets which products the default channel binds to the connection (omitted keeps the bindings, and a connection being created or turned on binds every product its provider sells); its `publicConfiguration` merges key by key (an absent key keeps its stored value, `null` removes it), and versions are the server's, so `configVersion` and `profileVersion` are ignored. `SAVE_SABRE_ADVISOR` with `isDefault: true` makes that agent the agency's default agent, which books for every advisor without one of their own; `DELETE_SABRE_ADVISOR` turns off every agent of an advisor; `TEST_SABRE` opens a Sabre session with the stored credentials, saves nothing else and records the result as the connection's last test; `READ_SABRE_QUEUES` reads what waits on each queue of the connection's office and what was done on it, and changes nothing in Sabre. Every change publishes its event: `booking.provider-connection-saved.v1`, `booking.channel-saved.v1`, `booking.sabre-agent-saved.v1` or `booking.sabre-agent-removed.v1`. Returns `SAVED` with the new version, `DELETED`, `TESTED` with success, latency, any error and when it ran, or `QUEUES_READ` with the office's queues. Conflicts: 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the stored one, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
+      "segments": [
+        "booking",
+        "trips",
+        "insurance-quotes"
       ],
-      "hasBody": true
-    },
-    {
-      "resource": "booking/trips/insurance-quotes",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/booking/trips/{travelersTripId}/insurance-quotes",
@@ -2199,7 +2362,9 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "chat",
+      "segments": [
+        "chat"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/chat/{chatId}",
@@ -2218,7 +2383,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "chat",
+      "segments": [
+        "chat"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/chat",
@@ -2229,7 +2396,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "chat/reply",
+      "segments": [
+        "chat",
+        "reply"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/chat/{chatId}/reply",
@@ -2270,7 +2440,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "chat/toggle-archive",
+      "segments": [
+        "chat",
+        "toggle-archive"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/chat/{chatId}/toggle-archive",
@@ -2296,7 +2469,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/audit-events",
+      "segments": [
+        "commerce",
+        "audit-events"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/audit-events",
@@ -2388,7 +2564,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/checkouts",
+      "segments": [
+        "commerce",
+        "checkouts"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/checkouts",
@@ -2418,7 +2597,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/commission-exports",
+      "segments": [
+        "commerce",
+        "commission-exports"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/commission-exports",
@@ -2432,7 +2614,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/commission-exports",
+      "segments": [
+        "commerce",
+        "commission-exports"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/commission-exports/{exportId}",
@@ -2453,7 +2638,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-exports",
+      "segments": [
+        "commerce",
+        "commission-exports"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/commission-exports",
@@ -2488,7 +2676,36 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-imports",
+      "segments": [
+        "commerce",
+        "commission-imports",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/commission-imports/{importId}/actions",
+      "summary": "Run an action on an import of bookings",
+      "description": "APPLY_MAPPING re-reads the rows with a new mapping (status PARSING, then READY); MAP_ADVISORS (admins and staff) replaces the emails-to-members map and re-reads the rows; SAVE_PRESET keeps the mapping for the company's next files; COMMIT creates one booking made elsewhere with its commission item per valid row, as a resumable job (status COMMITTING, then COMMITTED; duplicates are skipped and counted; a commit that failed stays COMMITTING and resumes when COMMIT is asked again); DISCARD drops a file that was not committed. Each action is audited.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "commission-imports"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/commission-imports",
@@ -2578,7 +2795,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/commission-imports",
+      "segments": [
+        "commerce",
+        "commission-imports"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/commission-imports/{importId}",
@@ -2627,29 +2847,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-imports/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-imports/{importId}/actions",
-      "summary": "Run an action on an import of bookings",
-      "description": "APPLY_MAPPING re-reads the rows with a new mapping (status PARSING, then READY); MAP_ADVISORS (admins and staff) replaces the emails-to-members map and re-reads the rows; SAVE_PRESET keeps the mapping for the company's next files; COMMIT creates one booking made elsewhere with its commission item per valid row, as a resumable job (status COMMITTING, then COMMITTED; duplicates are skipped and counted; a commit that failed stays COMMITTING and resumes when COMMIT is asked again); DISCARD drops a file that was not committed. Each action is audited.",
-      "flags": [
-        {
-          "flag": "--import-id",
-          "wireName": "importId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "commission-invoices"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/commission-invoices",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/commission-invoices",
@@ -2702,7 +2903,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/commission-invoices",
+      "segments": [
+        "commerce",
+        "commission-invoices"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/commission-invoices/{invoiceId}",
@@ -2723,7 +2927,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-overview",
+      "segments": [
+        "commerce",
+        "commission-overview"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/commission-overview",
@@ -2736,7 +2943,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-reports",
+      "segments": [
+        "commerce",
+        "commission-reports"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/commission-reports/{reportKind}",
@@ -2915,20 +3125,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commission-settings",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-settings",
-      "summary": "Get commission settings",
-      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the Sabre import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Admins and staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
+      "segments": [
+        "commerce",
+        "commission-settings",
+        "actions"
       ],
-      "hasBody": false
-    },
-    {
-      "resource": "commerce/commission-settings/actions",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/commission-settings/actions",
@@ -2942,7 +3143,52 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/commissions",
+      "segments": [
+        "commerce",
+        "commission-settings"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/commerce/commission-settings",
+      "summary": "Get commission settings",
+      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the Sabre import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Admins and staff.",
+      "flags": [],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "commerce",
+        "commissions",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/commissions/{commissionItemId}/actions",
+      "summary": "Run an action on a commission item",
+      "description": "One action on a commission item. Advisors (on their own items), admins and staff: CHANGE_EXPECTED (on an item of a Nicer checkout it also clears `needsReview`, which such an item carries when its provider marked the rate commissionable without an amount), CHANGE_DATES (the due date follows unless it was set by hand; an item of a booking made elsewhere takes its dates from the booking's PUT, and this answers 400), SET_DUE_DATE, CANCEL, REOPEN a cancellation, CONFIRM_IMPORTED (an imported item only; a Nicer checkout item answers 409 COMMISSION_ITEM_NOT_IMPORTED), SET_FLAG, ADD_NOTE, SET_TAGS, ADD_ATTACHMENT (answers a presigned upload), REPORT_MISSING (after travel, while money is owed: the item is flagged and the note joins its notes, for whoever chases the supplier; 409 COMMISSION_ITEM_NOT_CHASEABLE otherwise). Admins and staff: SET_COMMISSIONABLE (making a Nicer checkout item commissionable with nothing expected or received puts it in review, for its amount to be entered), WRITE_OFF, REOPEN a write-off, REASSIGN_ADVISOR. Changes to money, dates and parties send the `expectationVersion` read and write a revision; a newer change answers 409 COMMISSION_RECORD_CHANGED, a cancelled or written-off item 409 COMMISSION_ITEM_CLOSED, a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED. An item Nicer collected (`collectedByNicer`: a planning fee, a Smith hotel) takes only SET_FLAG, ADD_NOTE, SET_TAGS and ADD_ATTACHMENT; anything else answers 409 COMMISSION_ITEM_NICER_COLLECTED.",
+      "flags": [
+        {
+          "flag": "--commission-item-id",
+          "wireName": "commissionItemId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "commissions"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/commissions/{commissionItemId}",
@@ -2963,7 +3209,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commissions",
+      "segments": [
+        "commerce",
+        "commissions"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/commissions",
@@ -3110,29 +3359,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/commissions/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commissions/{commissionItemId}/actions",
-      "summary": "Run an action on a commission item",
-      "description": "One action on a commission item. Advisors (on their own items), admins and staff: CHANGE_EXPECTED (on an item of a Nicer checkout it also clears `needsReview`, which such an item carries when its provider marked the rate commissionable without an amount), CHANGE_DATES (the due date follows unless it was set by hand; an item of a booking made elsewhere takes its dates from the booking's PUT, and this answers 400), SET_DUE_DATE, CANCEL, REOPEN a cancellation, CONFIRM_IMPORTED (an imported item only; a Nicer checkout item answers 409 COMMISSION_ITEM_NOT_IMPORTED), SET_FLAG, ADD_NOTE, SET_TAGS, ADD_ATTACHMENT (answers a presigned upload), REPORT_MISSING (after travel, while money is owed: the item is flagged and the note joins its notes, for whoever chases the supplier; 409 COMMISSION_ITEM_NOT_CHASEABLE otherwise). Admins and staff: SET_COMMISSIONABLE (making a Nicer checkout item commissionable with nothing expected or received puts it in review, for its amount to be entered), WRITE_OFF, REOPEN a write-off, REASSIGN_ADVISOR. Changes to money, dates and parties send the `expectationVersion` read and write a revision; a newer change answers 409 COMMISSION_RECORD_CHANGED, a cancelled or written-off item 409 COMMISSION_ITEM_CLOSED, a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED. An item Nicer collected (`collectedByNicer`: a planning fee, a Smith hotel) takes only SET_FLAG, ADD_NOTE, SET_TAGS and ADD_ATTACHMENT; anything else answers 409 COMMISSION_ITEM_NICER_COLLECTED.",
-      "flags": [
-        {
-          "flag": "--commission-item-id",
-          "wireName": "commissionItemId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "commissions",
+        "summary"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/commissions/summary",
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/commissions/summary",
@@ -3265,7 +3496,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/external-bookings",
+      "segments": [
+        "commerce",
+        "external-bookings"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/external-bookings",
@@ -3428,7 +3662,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/external-bookings",
+      "segments": [
+        "commerce",
+        "external-bookings"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/external-bookings/{externalBookingId}",
@@ -3449,7 +3686,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/external-bookings",
+      "segments": [
+        "commerce",
+        "external-bookings"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/commerce/external-bookings/{externalBookingId}",
@@ -3597,7 +3837,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/external-payments",
+      "segments": [
+        "commerce",
+        "external-payments"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/external-payments",
@@ -3611,7 +3854,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/finance/balances",
+      "segments": [
+        "commerce",
+        "finance",
+        "balances"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/finance/balances",
@@ -3645,7 +3892,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/finance/earnings",
+      "segments": [
+        "commerce",
+        "finance",
+        "earnings"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/finance/earnings",
@@ -3693,7 +3944,140 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/orders",
+      "segments": [
+        "commerce",
+        "orders",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/orders/{orderId}/actions",
+      "summary": "Submit checkout or create a payment link",
+      "description": "Runs an authenticated order action. Requires a verified user session, access to the order and an Idempotency-Key. Payment links cannot create links or cancel reservations. Access covers the agency's admins, its advisors on orders they take part in, Nicer staff, and the order's travelers (payer, participants and the trip's people). Travelers may submit checkout, make links, renew, cancel an unpaid order and release a hold; cancelling a booked reservation is refused to them with 403 ERROR_DO_NOT_HAVE_PERMISSION, because it is cancelled with the supplier and refunded. A link meant for another person is made with audience TRAVELER: a SELF link signs whoever opens it in the first minute into the pay page as its creator. RENEW_CHECKOUT reprices an unpaid checkout past its window into a successor order and returns its payment link.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "orders",
+        "advisor"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/commerce/orders/{orderId}/advisor",
+      "summary": "Assign an order's responsible advisor",
+      "description": "Admin-only local assignment with revision checks and audit. Does not call a provider, change its DK, or transfer earned commissions.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--assignment",
+          "wireName": "assignment",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--expected-version",
+          "wireName": "expectedVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "orders",
+        "checkout-actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/orders/{orderId}/checkout-actions",
+      "summary": "Submit checkout or confirm payment",
+      "description": "Submits checkout, confirms a payment, or renews expired payment access. A held flight is verified with the provider before renewal and keeps the same order, PNR and payment deadline. Expired unrevoked capabilities may only read or renew within the existing 24-hour recovery window. No order management actions are accepted.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "orders",
+        "confirmation-emails"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/orders/{orderId}/confirmation-emails",
+      "summary": "Email an order confirmation",
+      "description": "Queues the order's confirmation email to up to ten recipient addresses, deduplicated. Requires an advisor in the order's company and an `Idempotency-Key`, and is rate-limited per company. Returns how many recipients were queued.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--emails",
+          "wireName": "emails",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "orders"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/orders",
@@ -3707,7 +4091,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/orders",
+      "segments": [
+        "commerce",
+        "orders"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/orders/{orderId}",
@@ -3726,7 +4113,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/orders",
+      "segments": [
+        "commerce",
+        "orders"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/orders",
@@ -3918,121 +4308,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/orders/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/actions",
-      "summary": "Submit checkout or create a payment link",
-      "description": "Runs an authenticated order action. Requires a verified user session, access to the order and an Idempotency-Key. Payment links cannot create links or cancel reservations. Access covers the agency's admins, its advisors on orders they take part in, Nicer staff, and the order's travelers (payer, participants and the trip's people). Travelers may submit checkout, make links, renew, cancel an unpaid order and release a hold; cancelling a booked reservation is refused to them with 403 ERROR_DO_NOT_HAVE_PERMISSION, because it is cancelled with the supplier and refunded. A link meant for another person is made with audience TRAVELER: a SELF link signs whoever opens it in the first minute into the pay page as its creator. RENEW_CHECKOUT reprices an unpaid checkout past its window into a successor order and returns its payment link.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "orders",
+        "payments"
       ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/orders/advisor",
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/commerce/orders/{orderId}/advisor",
-      "summary": "Assign an order's responsible advisor",
-      "description": "Admin-only local assignment with revision checks and audit. Does not call a provider, change its DK, or transfer earned commissions.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--assignment",
-          "wireName": "assignment",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        },
-        {
-          "flag": "--expected-version",
-          "wireName": "expectedVersion",
-          "in": "body",
-          "required": true,
-          "type": "number"
-        },
-        {
-          "flag": "--reason",
-          "wireName": "reason",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/orders/checkout-actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/checkout-actions",
-      "summary": "Submit checkout or confirm payment",
-      "description": "Submits checkout, confirms a payment, or renews expired payment access. A held flight is verified with the provider before renewal and keeps the same order, PNR and payment deadline. Expired unrevoked capabilities may only read or renew within the existing 24-hour recovery window. No order management actions are accepted.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/orders/confirmation-emails",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/confirmation-emails",
-      "summary": "Email an order confirmation",
-      "description": "Queues the order's confirmation email to up to ten recipient addresses, deduplicated. Requires an advisor in the order's company and an `Idempotency-Key`, and is rate-limited per company. Returns how many recipients were queued.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--emails",
-          "wireName": "emails",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/orders/payments",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/orders/{orderId}/payments",
@@ -4070,7 +4350,36 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/payees",
+      "segments": [
+        "commerce",
+        "payees",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/payees/{payeeId}/actions",
+      "summary": "Run a payee action",
+      "description": "One action on a payee of the company (an advisor's user id, or the agency's company name). SAVE_SETTINGS (statement cycle — one to four days of the month, 31 for its last day —, statements on or off and from which date, minimum payout, payout method, legal name, tax form status) against the version read, agency admins and finance staff. START_STRIPE_ONBOARDING creates the payee's Stripe Connect Express account when it has none and answers a hosted onboarding link; REFRESH_STRIPE_ACCOUNT reads back whether Stripe lets it receive transfers. The payee runs these two for themselves; admins and staff for anyone. Returns the payee.",
+      "flags": [
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "payees"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/payees",
@@ -4127,29 +4436,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/payees/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/payees/{payeeId}/actions",
-      "summary": "Run a payee action",
-      "description": "One action on a payee of the company (an advisor's user id, or the agency's company name). SAVE_SETTINGS (statement cycle — one to four days of the month, 31 for its last day —, statements on or off and from which date, minimum payout, payout method, legal name, tax form status) against the version read, agency admins and finance staff. START_STRIPE_ONBOARDING creates the payee's Stripe Connect Express account when it has none and answers a hosted onboarding link; REFRESH_STRIPE_ACCOUNT reads back whether Stripe lets it receive transfers. The payee runs these two for themselves; admins and staff for anyone. Returns the payee.",
-      "flags": [
-        {
-          "flag": "--payee-id",
-          "wireName": "payeeId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "payment-methods",
+        "actions"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/payment-methods/actions",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/payment-methods/actions",
@@ -4162,7 +4453,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/payment-methods/card-link",
+      "segments": [
+        "commerce",
+        "payment-methods",
+        "card-link"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/payment-methods/card-link",
@@ -4173,7 +4468,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/payment-methods/complete-card-link",
+      "segments": [
+        "commerce",
+        "payment-methods",
+        "complete-card-link"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/payment-methods/complete-card-link",
@@ -4222,7 +4521,36 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/payout-runs",
+      "segments": [
+        "commerce",
+        "payout-runs",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/payout-runs/{payoutRunId}/actions",
+      "summary": "Run a payout run action",
+      "description": "One action on a payout run. RETRY (finance staff) sends its failed payouts again: a Stripe transfer is looked up by the payout before a new one is made, so nothing is paid twice. CANCEL (agency admins and finance staff) drops pending or failed payouts once the run is not being sent (409 COMMISSION_PAYOUT_RUN_BUSY while it is), leaving their statements approved for another run or for MARK_PAID on the statement. Returns the run.",
+      "flags": [
+        {
+          "flag": "--payout-run-id",
+          "wireName": "payoutRunId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "payout-runs"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/payout-runs",
@@ -4245,7 +4573,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/payout-runs",
+      "segments": [
+        "commerce",
+        "payout-runs"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/payout-runs/{payoutRunId}",
@@ -4280,7 +4611,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/payout-runs",
+      "segments": [
+        "commerce",
+        "payout-runs"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/payout-runs",
@@ -4315,16 +4649,20 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/payout-runs/actions",
+      "segments": [
+        "commerce",
+        "remittance-batches",
+        "actions"
+      ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/payout-runs/{payoutRunId}/actions",
-      "summary": "Run a payout run action",
-      "description": "One action on a payout run. RETRY (finance staff) sends its failed payouts again: a Stripe transfer is looked up by the payout before a new one is made, so nothing is paid twice. CANCEL (agency admins and finance staff) drops pending or failed payouts once the run is not being sent (409 COMMISSION_PAYOUT_RUN_BUSY while it is), leaving their statements approved for another run or for MARK_PAID on the statement. Returns the run.",
+      "path": "/commerce/remittance-batches/{batchId}/actions",
+      "summary": "Run an action on a remittance file",
+      "description": "Runs one action on a remittance file under review: APPLY_MAPPING (reads the file again), SAVE_PRESET, EDIT_LINE, EXCLUDE_LINE, INCLUDE_LINE, SET_MATCH (the items a line pays and how much), RESET_MATCHES, RERUN_MATCHING, RECONCILE (posts the money and allocates every chosen match as a resumable job), UNDO_RECONCILE (reverses every allocation and voids the remittances) and DISCARD (before reconciling). Jobs answer at once with `jobId`; poll the file (status COMMITTING while the reconcile runs, then COMMITTED; a reconcile that failed resumes when asked again). A file reconciled once cannot be reconciled again. Agency admins and finance staff; UNDO_RECONCILE Nicer staff only.",
       "flags": [
         {
-          "flag": "--payout-run-id",
-          "wireName": "payoutRunId",
+          "flag": "--batch-id",
+          "wireName": "batchId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -4337,7 +4675,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/remittance-batches",
+      "segments": [
+        "commerce",
+        "remittance-batches"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/remittance-batches",
@@ -4422,7 +4763,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/remittance-batches",
+      "segments": [
+        "commerce",
+        "remittance-batches"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/remittance-batches/{batchId}",
@@ -4464,7 +4808,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/remittance-batches",
+      "segments": [
+        "commerce",
+        "remittance-batches"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/remittance-batches",
@@ -4506,29 +4853,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/remittance-batches/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittance-batches/{batchId}/actions",
-      "summary": "Run an action on a remittance file",
-      "description": "Runs one action on a remittance file under review: APPLY_MAPPING (reads the file again), SAVE_PRESET, EDIT_LINE, EXCLUDE_LINE, INCLUDE_LINE, SET_MATCH (the items a line pays and how much), RESET_MATCHES, RERUN_MATCHING, RECONCILE (posts the money and allocates every chosen match as a resumable job), UNDO_RECONCILE (reverses every allocation and voids the remittances) and DISCARD (before reconciling). Jobs answer at once with `jobId`; poll the file (status COMMITTING while the reconcile runs, then COMMITTED; a reconcile that failed resumes when asked again). A file reconciled once cannot be reconciled again. Agency admins and finance staff; UNDO_RECONCILE Nicer staff only.",
-      "flags": [
-        {
-          "flag": "--batch-id",
-          "wireName": "batchId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "remittance-lines",
+        "claims"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/remittance-lines/claims",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/remittance-lines/{remittanceLineId}/claims",
@@ -4571,7 +4900,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/remittance-lines/suggestions",
+      "segments": [
+        "commerce",
+        "remittance-lines",
+        "suggestions"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/remittance-lines/{remittanceLineId}/suggestions",
@@ -4599,7 +4932,36 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/remittances",
+      "segments": [
+        "commerce",
+        "remittances",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/remittances/{remittanceId}/actions",
+      "summary": "Run an action on a remittance",
+      "description": "Runs one action on posted money: ALLOCATE a line's unallocated money to commission items, REVERSE_ALLOCATION (all or part; the earnings and journals reverse with it), MARK_DUPLICATE or VOID (every allocation is reversed and the deposit's journal mirrored), UNMARK_DUPLICATE, or APPROVE_CLAIM / REJECT_CLAIM a member's claim. Allocating answers 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line and 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company. Reversing, voiding and duplicates are finance staff only.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "remittances"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/remittances",
@@ -4717,7 +5079,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/remittances",
+      "segments": [
+        "commerce",
+        "remittances"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/remittances/{remittanceId}",
@@ -4752,7 +5117,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/remittances",
+      "segments": [
+        "commerce",
+        "remittances"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/remittances",
@@ -4833,29 +5201,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/remittances/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittances/{remittanceId}/actions",
-      "summary": "Run an action on a remittance",
-      "description": "Runs one action on posted money: ALLOCATE a line's unallocated money to commission items, REVERSE_ALLOCATION (all or part; the earnings and journals reverse with it), MARK_DUPLICATE or VOID (every allocation is reversed and the deposit's journal mirrored), UNMARK_DUPLICATE, or APPROVE_CLAIM / REJECT_CLAIM a member's claim. Allocating answers 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line and 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company. Reversing, voiding and duplicates are finance staff only.",
-      "flags": [
-        {
-          "flag": "--remittance-id",
-          "wireName": "remittanceId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "commerce",
+        "settings",
+        "actions"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "commerce/settings/actions",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/settings/actions",
@@ -4907,7 +5257,36 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/statements",
+      "segments": [
+        "commerce",
+        "statements",
+        "actions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commerce/statements/{statementId}/actions",
+      "summary": "Run a statement action",
+      "description": "One action on a statement. ADD_ADJUSTMENT and REMOVE_ADJUSTMENT (a credit or debit, unit amount times quantity, with a description) and RECOMPUTE (picks again the earnings its period covers) while it is OPEN or PENDING_APPROVAL; CLOSE moves an OPEN statement to approval; REOPEN takes it back; APPROVE releases its earnings and makes it payable — a negative total, or one under the payee's minimum payout, is carried to the next statement; VOID cancels an unapproved statement and frees its earnings. MARK_PAID records that an approved statement was paid outside Nicer (a check, a wire, another system) in one step: the day, optionally how and a reference; it becomes PAID with its payout and journal (409 COMMISSION_STATEMENT_ALREADY_PAID once a payout run holds it). ADD_ATTACHMENT (any status but VOID) answers a presigned upload for a document such as the payment's receipt. ADD_NOTE (Markdown, as on an item) at any time. An approved statement accepts no other change (409 COMMISSION_STATEMENT_FINAL). The payee may add notes; agency admins and finance staff run the rest. Returns the statement and, for ADD_ATTACHMENT, its upload link.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "statements"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/statements/{statementId}",
@@ -4942,7 +5321,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/statements",
+      "segments": [
+        "commerce",
+        "statements"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/statements",
@@ -5016,16 +5398,20 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/statements/actions",
+      "segments": [
+        "commerce",
+        "suppliers",
+        "actions"
+      ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/statements/{statementId}/actions",
-      "summary": "Run a statement action",
-      "description": "One action on a statement. ADD_ADJUSTMENT and REMOVE_ADJUSTMENT (a credit or debit, unit amount times quantity, with a description) and RECOMPUTE (picks again the earnings its period covers) while it is OPEN or PENDING_APPROVAL; CLOSE moves an OPEN statement to approval; REOPEN takes it back; APPROVE releases its earnings and makes it payable — a negative total, or one under the payee's minimum payout, is carried to the next statement; VOID cancels an unapproved statement and frees its earnings. MARK_PAID records that an approved statement was paid outside Nicer (a check, a wire, another system) in one step: the day, optionally how and a reference; it becomes PAID with its payout and journal (409 COMMISSION_STATEMENT_ALREADY_PAID once a payout run holds it). ADD_ATTACHMENT (any status but VOID) answers a presigned upload for a document such as the payment's receipt. ADD_NOTE (Markdown, as on an item) at any time. An approved statement accepts no other change (409 COMMISSION_STATEMENT_FINAL). The payee may add notes; agency admins and finance staff run the rest. Returns the statement and, for ADD_ATTACHMENT, its upload link.",
+      "path": "/commerce/suppliers/{supplierId}/actions",
+      "summary": "Run an action on a supplier",
+      "description": "One action on a supplier: UPDATE its profile (agency admins, the company's own; global ones by staff), ADD_CONTACT / REMOVE_CONTACT, SET_PROGRAMS (staff), MERGE into another supplier (admins for their own, staff for global ones). Every action is audited and returns the supplier as the company sees it.",
       "flags": [
         {
-          "flag": "--statement-id",
-          "wireName": "statementId",
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -5038,7 +5424,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/suppliers",
+      "segments": [
+        "commerce",
+        "suppliers"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/suppliers",
@@ -5165,7 +5554,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "commerce/suppliers",
+      "segments": [
+        "commerce",
+        "suppliers"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/commerce/suppliers/{supplierId}",
@@ -5186,7 +5578,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/suppliers",
+      "segments": [
+        "commerce",
+        "suppliers"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/commerce/suppliers",
@@ -5233,29 +5628,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "commerce/suppliers/actions",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/suppliers/{supplierId}/actions",
-      "summary": "Run an action on a supplier",
-      "description": "One action on a supplier: UPDATE its profile (agency admins, the company's own; global ones by staff), ADD_CONTACT / REMOVE_CONTACT, SET_PROGRAMS (staff), MERGE into another supplier (admins for their own, staff for global ones). Every action is audited and returns the supplier as the company sees it.",
-      "flags": [
-        {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "community",
+        "auth"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "community/auth",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/auth",
@@ -5266,7 +5642,63 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "community/channels",
+      "segments": [
+        "community",
+        "channels",
+        "archive"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/community/channels/{channelId}/archive",
+      "summary": "Delete a channel's room and group",
+      "description": "Permanently deletes the channel's the realtime service room and member group and emits a channel-archived event. The caller must be an agency admin and the channel must belong to their company. Deletion errors are swallowed, so the call reports success even when the realtime service had already removed the room. Despite the name nothing is retained.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels",
+        "browse"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/community/channels/browse",
+      "summary": "List public channels to join",
+      "description": "Lists the company's public channels regardless of the caller's membership, paginated by an opaque the realtime service cursor. Channels returned here do not carry a member count.",
+      "flags": [
+        {
+          "flag": "--cursor",
+          "wireName": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/channels",
@@ -5325,7 +5757,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "community/channels",
+      "segments": [
+        "community",
+        "channels"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/community/channels/{channelId}",
@@ -5344,7 +5779,56 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "community/channels",
+      "segments": [
+        "community",
+        "channels",
+        "join"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/community/channels/{channelId}/join",
+      "summary": "Join a public channel",
+      "description": "Adds the caller to the channel's member group. Fails for private channels, which are invite-only, and for channels outside the caller's company. Joining a channel the caller is already in is a no-op that still reports success.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels",
+        "leave"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/community/channels/{channelId}/leave",
+      "summary": "Leave a channel",
+      "description": "Removes the caller from the channel's member group. The channel must belong to the caller's company. There is no membership pre-check, so leaving a channel the caller was not in also reports success.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/channels",
@@ -5370,7 +5854,94 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "community/channels",
+      "segments": [
+        "community",
+        "channels",
+        "members"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/community/channels/{channelId}/members",
+      "summary": "Add members to a channel",
+      "description": "Adds the given users to the channel's member group and returns the full updated member list. The channel must belong to the caller's company. On private channels the caller must be an admin or an existing member; public channels accept any company user. Every user added must be an active member of that company, or nothing is added (400 ERROR_UNAUTHORIZED).",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-ids",
+          "wireName": "userIds",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "community",
+        "channels",
+        "members"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/community/channels/{channelId}/members/{userId}",
+      "summary": "Remove a member from a channel",
+      "description": "Removes the given user from the channel's member group and emits a member-removed event. The channel must belong to the caller's company. On private channels the caller must be an admin or a member; on public channels an admin, or the user removing themselves.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels",
+        "members"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/community/channels/{channelId}/members",
+      "summary": "List a channel's members",
+      "description": "Returns the member ids of the channel's the realtime service group. The channel must be one the caller may open: a channel of the company the request acts for, public or one the caller is in; any other id answers 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "community",
+        "channels"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/community/channels/{channelId}",
@@ -5419,162 +5990,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "community/channels/archive",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/archive",
-      "summary": "Delete a channel's room and group",
-      "description": "Permanently deletes the channel's the realtime service room and member group and emits a channel-archived event. The caller must be an agency admin and the channel must belong to their company. Deletion errors are swallowed, so the call reports success even when the realtime service had already removed the room. Despite the name nothing is retained.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "community",
+        "dm"
       ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/channels/browse",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/community/channels/browse",
-      "summary": "List public channels to join",
-      "description": "Lists the company's public channels regardless of the caller's membership, paginated by an opaque the realtime service cursor. Channels returned here do not carry a member count.",
-      "flags": [
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/channels/join",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/join",
-      "summary": "Join a public channel",
-      "description": "Adds the caller to the channel's member group. Fails for private channels, which are invite-only, and for channels outside the caller's company. Joining a channel the caller is already in is a no-op that still reports success.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/channels/leave",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/leave",
-      "summary": "Leave a channel",
-      "description": "Removes the caller from the channel's member group. The channel must belong to the caller's company. There is no membership pre-check, so leaving a channel the caller was not in also reports success.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/channels/members",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/members",
-      "summary": "Add members to a channel",
-      "description": "Adds the given users to the channel's member group and returns the full updated member list. The channel must belong to the caller's company. On private channels the caller must be an admin or an existing member; public channels accept any company user. Every user added must be an active member of that company, or nothing is added (400 ERROR_UNAUTHORIZED).",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-ids",
-          "wireName": "userIds",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "community/channels/members",
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/community/channels/{channelId}/members/{userId}",
-      "summary": "Remove a member from a channel",
-      "description": "Removes the given user from the channel's member group and emits a member-removed event. The channel must belong to the caller's company. On private channels the caller must be an admin or a member; on public channels an admin, or the user removing themselves.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/channels/members",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/community/channels/{channelId}/members",
-      "summary": "List a channel's members",
-      "description": "Returns the member ids of the channel's the realtime service group. The channel must be one the caller may open: a channel of the company the request acts for, public or one the caller is in; any other id answers 404 ERROR_ITEM_NOT_FOUND.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "community/dm",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/dm",
@@ -5594,7 +6013,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "community/dm",
+      "segments": [
+        "community",
+        "dm"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/dm",
@@ -5620,7 +6042,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "community/webhooks/liveblocks",
+      "segments": [
+        "community",
+        "webhooks",
+        "liveblocks"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/webhooks/liveblocks",
@@ -5631,7 +6057,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "config",
+      "segments": [
+        "config"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/config/{type}/{id}",
@@ -5657,28 +6085,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "config",
-      "verb": "submit",
-      "httpMethod": "POST",
-      "path": "/config/{type}",
-      "summary": "Config create",
-      "description": "Creates a platform-wide config row of the given type; AppVersion is the only one. An AppVersion row is the version gate of one app (versionCode, `web` for the web apps): `isUnderMaintenance` puts every user of that app on a maintenance screen and `requiresUpdate` asks the native app to update. A row that already exists is never overwritten. Only Nicer staff may create an AppVersion row; an agency admin gets 403.",
-      "flags": [
-        {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "config",
+        "promotion"
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "resource": "config/promotion",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/config/promotion",
@@ -5761,7 +6171,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "config/promotion",
+      "segments": [
+        "config",
+        "promotion"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/config/promotion/{promotionId}",
@@ -5782,7 +6195,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "config/promotion",
+      "segments": [
+        "config",
+        "promotion"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/config/promotion",
@@ -5793,7 +6209,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "config/promotion",
+      "segments": [
+        "config",
+        "promotion"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/config/promotion/{promotionId}",
@@ -5883,7 +6302,33 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/activity",
+      "segments": [
+        "config"
+      ],
+      "verb": "submit",
+      "httpMethod": "POST",
+      "path": "/config/{type}",
+      "summary": "Config create",
+      "description": "Creates a platform-wide config row of the given type; AppVersion is the only one. An AppVersion row is the version gate of one app (versionCode, `web` for the web apps): `isUnderMaintenance` puts every user of that app on a maintenance screen and `requiresUpdate` asks the native app to update. A row that already exists is never overwritten. Only Nicer staff may create an AppVersion row; an agency admin gets 403.",
+      "flags": [
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "crm",
+        "activity"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/activity",
@@ -5921,7 +6366,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/me",
+      "segments": [
+        "crm",
+        "me"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/me",
@@ -5932,7 +6380,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/me",
+      "segments": [
+        "crm",
+        "me"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/me",
@@ -5960,7 +6411,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/notes",
+      "segments": [
+        "crm",
+        "notes"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/crm/notes",
@@ -6022,7 +6476,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/notes",
+      "segments": [
+        "crm",
+        "notes"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/crm/notes/{noteId}",
@@ -6043,7 +6500,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/notes",
+      "segments": [
+        "crm",
+        "notes"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/notes",
@@ -6089,7 +6549,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/notes",
+      "segments": [
+        "crm",
+        "notes"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/notes/{noteId}",
@@ -6141,7 +6604,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/profile-forms",
+      "segments": [
+        "crm",
+        "profile-forms"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/crm/profile-forms/{token}",
@@ -6160,7 +6626,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/profile-forms",
+      "segments": [
+        "crm",
+        "profile-forms"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/profile-forms/{token}",
@@ -6319,7 +6788,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/settings",
+      "segments": [
+        "crm",
+        "settings"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/settings",
@@ -6332,7 +6804,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/settings",
+      "segments": [
+        "crm",
+        "settings"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/settings",
@@ -6398,7 +6873,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/task-templates/apply",
+      "segments": [
+        "crm",
+        "task-templates",
+        "apply"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/crm/task-templates/{templateId}/apply",
@@ -6436,7 +6915,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/tasks",
+      "segments": [
+        "crm",
+        "tasks"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/crm/tasks",
@@ -6499,7 +6981,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/tasks",
+      "segments": [
+        "crm",
+        "tasks"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/crm/tasks/{taskId}",
@@ -6520,7 +7005,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/tasks",
+      "segments": [
+        "crm",
+        "tasks"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/tasks",
@@ -6582,7 +7070,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/tasks",
+      "segments": [
+        "crm",
+        "tasks"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/tasks/{taskId}",
@@ -6643,7 +7134,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/travelers",
+      "segments": [
+        "crm",
+        "travelers"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/crm/travelers",
@@ -6831,7 +7325,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/travelers",
+      "segments": [
+        "crm",
+        "travelers"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/crm/travelers/{travelerId}",
@@ -6852,7 +7349,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/travelers",
+      "segments": [
+        "crm",
+        "travelers"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/crm/travelers/{travelerId}",
@@ -6881,7 +7381,84 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/travelers",
+      "segments": [
+        "crm",
+        "travelers",
+        "import"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/crm/travelers/import",
+      "summary": "Import travelers",
+      "description": "Adds up to 200 travelers in one call, for example from a spreadsheet. A row whose email or phone belongs to a traveler of the agency is MATCHED, not duplicated; each row reports its own outcome. Requires an Idempotency-Key header. Errors: 400 ERROR_BODY_VALIDATION, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "flags": [
+        {
+          "flag": "--rows",
+          "wireName": "rows",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "crm",
+        "travelers",
+        "invitation"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/crm/travelers/{travelerId}/invitation",
+      "summary": "Invite a traveler",
+      "description": "Invites the traveler by email or SMS: to create a Nicer account (ACCOUNT), or to fill their own profile from a link that works for 14 days without an account (PROFILE_FORM). When they sign up, their account is linked to this traveler. Requires an Idempotency-Key header: a retry with the same key answers the first invitation, without its profileFormToken, which Nicer keeps only as a hash. Errors: 400 CRM_INVITATION_NO_CHANNEL when the traveler has no email or phone for the channel, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "flags": [
+        {
+          "flag": "--traveler-id",
+          "wireName": "travelerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "EMAIL",
+            "SMS"
+          ]
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ACCOUNT",
+            "PROFILE_FORM"
+          ]
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "crm",
+        "travelers"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/travelers",
@@ -6975,7 +7552,52 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/travelers",
+      "segments": [
+        "crm",
+        "travelers",
+        "merge"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/crm/travelers/{travelerId}/merge",
+      "summary": "Merge a duplicate into a traveler",
+      "description": "Merges duplicateTravelerId into this traveler and returns the traveler that stays: it keeps its values, fills its empty fields from the duplicate and takes its documents, notes, tasks, relationships, trips and account; the duplicate is removed and its id answers as this one. Without expand the answer is the traveler's own fields; expand adds members exactly as on GET /crm/travelers/{travelerId}, read once the merge is done. Requires an Idempotency-Key header: a retry with the same key, duplicate and expand answers the first result. Errors: 400 CRM_MERGE_SAME_TRAVELER, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for either traveler, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "flags": [
+        {
+          "flag": "--traveler-id",
+          "wireName": "travelerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The members to add to the answer, comma-separated, e.g. profile,documents. Without it the answer has none of them. Each member costs its own database reads, and the members asked for are read at the same time: profile, documents, importantDates and trips one read each; relationships up to two (the links, then the related travelers' names); possibleDuplicates up to four (one per email, phone and name with birth date the traveler has, then the travelers found). Ask only for what you show. A name that is not a member is 400 ERROR_INVALID_QUERY."
+        },
+        {
+          "flag": "--duplicate-traveler-id",
+          "wireName": "duplicateTravelerId",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The traveler's id in the CRM, e.g. TRV01JD4Q9W0Y5X3M2K8B7N6P4R1T."
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "crm",
+        "travelers"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/travelers/{travelerId}",
@@ -7226,111 +7848,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/travelers/import",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/crm/travelers/import",
-      "summary": "Import travelers",
-      "description": "Adds up to 200 travelers in one call, for example from a spreadsheet. A row whose email or phone belongs to a traveler of the agency is MATCHED, not duplicated; each row reports its own outcome. Requires an Idempotency-Key header. Errors: 400 ERROR_BODY_VALIDATION, 409 CRM_IDEMPOTENCY_CONFLICT.",
-      "flags": [
-        {
-          "flag": "--rows",
-          "wireName": "rows",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        }
+      "segments": [
+        "crm",
+        "trips"
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "crm/travelers/invitation",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/crm/travelers/{travelerId}/invitation",
-      "summary": "Invite a traveler",
-      "description": "Invites the traveler by email or SMS: to create a Nicer account (ACCOUNT), or to fill their own profile from a link that works for 14 days without an account (PROFILE_FORM). When they sign up, their account is linked to this traveler. Requires an Idempotency-Key header: a retry with the same key answers the first invitation, without its profileFormToken, which Nicer keeps only as a hash. Errors: 400 CRM_INVITATION_NO_CHANNEL when the traveler has no email or phone for the channel, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
-      "flags": [
-        {
-          "flag": "--traveler-id",
-          "wireName": "travelerId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--channel",
-          "wireName": "channel",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "EMAIL",
-            "SMS"
-          ]
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "ACCOUNT",
-            "PROFILE_FORM"
-          ]
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "crm/travelers/merge",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/crm/travelers/{travelerId}/merge",
-      "summary": "Merge a duplicate into a traveler",
-      "description": "Merges duplicateTravelerId into this traveler and returns the traveler that stays: it keeps its values, fills its empty fields from the duplicate and takes its documents, notes, tasks, relationships, trips and account; the duplicate is removed and its id answers as this one. Without expand the answer is the traveler's own fields; expand adds members exactly as on GET /crm/travelers/{travelerId}, read once the merge is done. Requires an Idempotency-Key header: a retry with the same key, duplicate and expand answers the first result. Errors: 400 CRM_MERGE_SAME_TRAVELER, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for either traveler, 409 CRM_IDEMPOTENCY_CONFLICT.",
-      "flags": [
-        {
-          "flag": "--traveler-id",
-          "wireName": "travelerId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--expand",
-          "wireName": "expand",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The members to add to the answer, comma-separated, e.g. profile,documents. Without it the answer has none of them. Each member costs its own database reads, and the members asked for are read at the same time: profile, documents, importantDates and trips one read each; relationships up to two (the links, then the related travelers' names); possibleDuplicates up to four (one per email, phone and name with birth date the traveler has, then the travelers found). Ask only for what you show. A name that is not a member is 400 ERROR_INVALID_QUERY."
-        },
-        {
-          "flag": "--duplicate-traveler-id",
-          "wireName": "duplicateTravelerId",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The traveler's id in the CRM, e.g. TRV01JD4Q9W0Y5X3M2K8B7N6P4R1T."
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "crm/trips",
       "verb": "get",
       "httpMethod": "GET",
       "path": "/crm/trips/{travelersTripId}",
@@ -7351,7 +7872,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/trips",
+      "segments": [
+        "crm",
+        "trips"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/crm/trips",
@@ -7407,7 +7931,57 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "crm/trips",
+      "segments": [
+        "crm",
+        "trips",
+        "travelers"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/crm/trips/{travelersTripId}/travelers",
+      "summary": "Add a traveler to a trip",
+      "description": "Puts one existing traveler of the agency on the trip with their part in it, and leaves the trip's other travelers as they are. Nobody is messaged. A traveler already on the trip is left as they are, so the same call again changes nothing and answers the same trip. A trip keeps at most 20 travelers and one PRIMARY. Only the trip's advisor or an agency admin adds a traveler, one they may see in the CRM. Returns the trip with its travelers as GET /crm/trips/{travelersTripId} does; the addition publishes crm.trip-updated.v1. Errors: 400 ERROR_BODY_VALIDATION, also for a trip with 20 travelers already or a second PRIMARY; 404 ERROR_ITEM_NOT_FOUND for a trip or a traveler the caller may not see; 409 CRM_REVISION_CONFLICT only when other changes to the trip kept landing through three tries.",
+      "flags": [
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--relationship",
+          "wireName": "relationship",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "BILLING_CONTACT",
+            "PAYER",
+            "PRIMARY",
+            "TRAVELER"
+          ],
+          "description": "The traveler's part in the trip; PRIMARY is the traveler the trip is for."
+        },
+        {
+          "flag": "--traveler-id",
+          "wireName": "travelerId",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The traveler's id in the CRM (TRV…)."
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "crm",
+        "trips"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/crm/trips/{travelersTripId}",
@@ -7461,50 +8035,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "crm/trips/travelers",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/crm/trips/{travelersTripId}/travelers",
-      "summary": "Add a traveler to a trip",
-      "description": "Puts one existing traveler of the agency on the trip with their part in it, and leaves the trip's other travelers as they are. Nobody is messaged. A traveler already on the trip is left as they are, so the same call again changes nothing and answers the same trip. A trip keeps at most 20 travelers and one PRIMARY. Only the trip's advisor or an agency admin adds a traveler, one they may see in the CRM. Returns the trip with its travelers as GET /crm/trips/{travelersTripId} does; the addition publishes crm.trip-updated.v1. Errors: 400 ERROR_BODY_VALIDATION, also for a trip with 20 travelers already or a second PRIMARY; 404 ERROR_ITEM_NOT_FOUND for a trip or a traveler the caller may not see; 409 CRM_REVISION_CONFLICT only when other changes to the trip kept landing through three tries.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--relationship",
-          "wireName": "relationship",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "BILLING_CONTACT",
-            "PAYER",
-            "PRIMARY",
-            "TRAVELER"
-          ],
-          "description": "The traveler's part in the trip; PRIMARY is the traveler the trip is for."
-        },
-        {
-          "flag": "--traveler-id",
-          "wireName": "travelerId",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The traveler's id in the CRM (TRV…)."
-        }
+      "segments": [
+        "cruises",
+        "sso-url"
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "cruises/sso-url",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/cruises/sso-url",
@@ -7515,7 +8049,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "favorites",
+      "segments": [
+        "favorites"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/favorites",
@@ -7545,7 +8081,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "favorites",
+      "segments": [
+        "favorites"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/favorites",
@@ -7568,7 +8106,81 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "favorites",
+      "segments": [
+        "favorites",
+        "share"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/favorites/share",
+      "summary": "Stop sharing the caller's saved list",
+      "description": "Stops sharing the caller's saved list: the link stops working at once, and sharing again creates a new one. Idempotent.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "favorites",
+        "share"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/favorites/share",
+      "summary": "Get the caller's shared list link",
+      "description": "Returns the link id of the caller's shared list and the photo it greets with, or nulls when they are not sharing it.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "favorites",
+        "share"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/favorites/share",
+      "summary": "Share the caller's saved list",
+      "description": "Shares the caller's saved list through a link and returns its id. One link per person: sharing again returns the same link, with the greeting name and photo refreshed. Anyone with the link can read the list.",
+      "flags": [
+        {
+          "flag": "--avatar-url",
+          "wireName": "avatarUrl",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "favorites",
+        "shared"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/favorites/shared/{shareId}",
+      "summary": "Get a shared saved list",
+      "description": "Returns a shared saved list, newest first, with its owner's first name and photo. Reachable without a token: the link id is the only credential, and it stops working the moment its owner stops sharing.",
+      "flags": [
+        {
+          "flag": "--share-id",
+          "wireName": "shareId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "favorites"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/favorites",
@@ -7662,67 +8274,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "favorites/share",
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/favorites/share",
-      "summary": "Stop sharing the caller's saved list",
-      "description": "Stops sharing the caller's saved list: the link stops working at once, and sharing again creates a new one. Idempotent.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "favorites/share",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/favorites/share",
-      "summary": "Get the caller's shared list link",
-      "description": "Returns the link id of the caller's shared list and the photo it greets with, or nulls when they are not sharing it.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "favorites/share",
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/favorites/share",
-      "summary": "Share the caller's saved list",
-      "description": "Shares the caller's saved list through a link and returns its id. One link per person: sharing again returns the same link, with the greeting name and photo refreshed. Anyone with the link can read the list.",
-      "flags": [
-        {
-          "flag": "--avatar-url",
-          "wireName": "avatarUrl",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
+      "segments": [
+        "identity",
+        "admin",
+        "hosts"
       ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "favorites/shared",
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/favorites/shared/{shareId}",
-      "summary": "Get a shared saved list",
-      "description": "Returns a shared saved list, newest first, with its owner's first name and photo. Reachable without a token: the link id is the only credential, and it stops working the moment its owner stops sharing.",
-      "flags": [
-        {
-          "flag": "--share-id",
-          "wireName": "shareId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/admin/hosts",
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/admin/hosts",
@@ -7761,7 +8317,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/admin/user",
+      "segments": [
+        "identity",
+        "admin",
+        "user"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/admin/user/{id}",
@@ -7826,7 +8386,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/agreement",
+      "segments": [
+        "identity",
+        "agreement"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/agreement",
@@ -7846,7 +8409,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/agreement",
+      "segments": [
+        "identity",
+        "agreement"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/agreement",
@@ -7857,7 +8423,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/agreement/sign",
+      "segments": [
+        "identity",
+        "agreement",
+        "sign"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/agreement/sign",
@@ -7883,7 +8453,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/agreement/user",
+      "segments": [
+        "identity",
+        "agreement",
+        "user"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/agreement/user/{userId}",
@@ -7904,7 +8478,78 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/booking-site",
+      "segments": [
+        "identity",
+        "booking-site",
+        "hosts"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/identity/booking-site/hosts",
+      "summary": "Add a booking-site hostname",
+      "description": "Adds a Nicer subdomain or a custom domain to the agency's booking site, or to an advisor's site when the agency allows advisor pages. A custom domain may instead open the agency's portal or Pay (`app`), which only its admins add. A custom domain starts in PENDING_DNS with the CNAME target to create.",
+      "flags": [],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "identity",
+        "booking-site",
+        "hosts"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/identity/booking-site/hosts/{host}",
+      "summary": "Remove a booking-site hostname",
+      "description": "Removes a hostname. A Nicer subdomain becomes an alias (handles are never released); a custom domain moves to REMOVING while its CloudFront tenant and certificate are deleted.",
+      "flags": [
+        {
+          "flag": "--host",
+          "wireName": "host",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "identity",
+        "booking-site",
+        "hosts",
+        "retry"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/identity/booking-site/hosts/{host}/retry",
+      "summary": "Retry a custom domain",
+      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll and answers with what it shows instead of the CNAME in `lastError`.",
+      "flags": [
+        {
+          "flag": "--host",
+          "wireName": "host",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "identity",
+        "booking-site"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/booking-site",
@@ -7917,7 +8562,42 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/booking-site",
+      "segments": [
+        "identity",
+        "booking-site",
+        "pages"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/identity/booking-site/pages/{advisorUserId}",
+      "summary": "Turn an advisor page on or off",
+      "description": "Turns an advisor's own booking page on or off: an advisor their own, while the agency offers advisor pages; an admin any advisor's.",
+      "flags": [
+        {
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--enabled",
+          "wireName": "enabled",
+          "in": "body",
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "identity",
+        "booking-site"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/booking-site",
@@ -7959,29 +8639,20 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/booking-site/hosts",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/booking-site/hosts",
-      "summary": "Add a booking-site hostname",
-      "description": "Adds a Nicer subdomain or a custom domain to the agency's booking site, or to an advisor's site when the agency allows advisor pages. A custom domain may instead open the agency's portal or Pay (`app`), which only its admins add. A custom domain starts in PENDING_DNS with the CNAME target to create.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
+      "segments": [
+        "identity",
+        "company",
+        "agreements"
       ],
-      "hasBody": true
-    },
-    {
-      "resource": "identity/booking-site/hosts",
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/booking-site/hosts/{host}",
-      "summary": "Remove a booking-site hostname",
-      "description": "Removes a hostname. A Nicer subdomain becomes an alias (handles are never released); a custom domain moves to REMOVING while its CloudFront tenant and certificate are deleted.",
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/identity/company/{companyName}/agreements",
+      "summary": "Company agreement list",
+      "description": "Lists the agreement acceptances of an agency, each with the signer's name and email and a short-lived link to the signed PDF. Agency admins for their own agency, and Nicer staff for any.",
       "flags": [
         {
-          "flag": "--host",
-          "wireName": "host",
+          "flag": "--company-name",
+          "wireName": "companyName",
           "in": "path",
           "required": true,
           "type": "string"
@@ -7993,56 +8664,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/booking-site/hosts/retry",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/booking-site/hosts/{host}/retry",
-      "summary": "Retry a custom domain",
-      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll and answers with what it shows instead of the CNAME in `lastError`.",
-      "flags": [
-        {
-          "flag": "--host",
-          "wireName": "host",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "identity",
+        "company"
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/booking-site/pages",
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/booking-site/pages/{advisorUserId}",
-      "summary": "Turn an advisor page on or off",
-      "description": "Turns an advisor's own booking page on or off: an advisor their own, while the agency offers advisor pages; an admin any advisor's.",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--enabled",
-          "wireName": "enabled",
-          "in": "body",
-          "required": true,
-          "type": "boolean"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "identity/company",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/company",
@@ -8074,7 +8699,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/company",
+      "segments": [
+        "identity",
+        "company"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/company/{companyName}",
@@ -8093,7 +8721,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/company",
+      "segments": [
+        "identity",
+        "company"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/company",
@@ -8104,7 +8735,95 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/company",
+      "segments": [
+        "identity",
+        "company",
+        "member"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/identity/company/{companyName}/member/{userId}",
+      "summary": "Remove a member from an agency",
+      "description": "Removes a person from an agency's staff. The membership is kept with status removed, so the person's next token, when it is issued or refreshed, no longer carries the agency, and app.CompanyMember.removed is published, which tells the CRM to leave the travelers they served for an admin to reassign. The person's account, and their memberships in other agencies, are untouched. Only an admin of the agency, or Nicer staff, may call it; staff must name the agency, and companyName in the path must be the agency the request acts for (x-nicer-company). The legacy company-level superadmin membership is Nicer staff's, and only staff remove it. An admin may remove themself unless they are the agency's last admin. Errors: 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff, or the path names another agency), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin removing the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while it was removed: read it again).",
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "identity",
+        "company",
+        "member"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/identity/company/{companyName}/member/{userId}",
+      "summary": "Company member",
+      "description": "Returns a person's membership in an agency with the onboarding flags the portal reads: role, status, settings, documents, and whether they must still sign the current agreement, with its text. A person reads their own in the agency they act for; an admin or Nicer staff anyone's there.",
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "identity",
+        "company",
+        "switch"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/identity/company/{companyName}/switch",
+      "summary": "Company switch",
+      "description": "Makes an agency the one the caller acts for: checks they are an active member with portal access (Nicer staff enter any agency), writes it as their active company and role on their account and publishes the switch. The portal refreshes its token afterwards.",
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "identity",
+        "company"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/company/{companyName}",
@@ -8149,101 +8868,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/company/agreements",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/company/{companyName}/agreements",
-      "summary": "Company agreement list",
-      "description": "Lists the agreement acceptances of an agency, each with the signer's name and email and a short-lived link to the signed PDF. Agency admins for their own agency, and Nicer staff for any.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "identity",
+        "company",
+        "users"
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/company/member",
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/company/{companyName}/member/{userId}",
-      "summary": "Remove a member from an agency",
-      "description": "Removes a person from an agency's staff. The membership is kept with status removed, so the person's next token, when it is issued or refreshed, no longer carries the agency, and app.CompanyMember.removed is published, which tells the CRM to leave the travelers they served for an admin to reassign. The person's account, and their memberships in other agencies, are untouched. Only an admin of the agency, or Nicer staff, may call it; staff must name the agency, and companyName in the path must be the agency the request acts for (x-nicer-company). The legacy company-level superadmin membership is Nicer staff's, and only staff remove it. An admin may remove themself unless they are the agency's last admin. Errors: 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff, or the path names another agency), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin removing the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while it was removed: read it again).",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/company/member",
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/company/{companyName}/member/{userId}",
-      "summary": "Company member",
-      "description": "Returns a person's membership in an agency with the onboarding flags the portal reads: role, status, settings, documents, and whether they must still sign the current agreement, with its text. A person reads their own in the agency they act for; an admin or Nicer staff anyone's there.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/company/switch",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/company/{companyName}/switch",
-      "summary": "Company switch",
-      "description": "Makes an agency the one the caller acts for: checks they are an active member with portal access (Nicer staff enter any agency), writes it as their active company and role on their account and publishes the switch. The portal refreshes its token afterwards.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "identity/company/users",
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/company/users",
@@ -8256,7 +8885,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/email-domain",
+      "segments": [
+        "identity",
+        "email-domain"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/identity/email-domain",
@@ -8269,7 +8901,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/email-domain",
+      "segments": [
+        "identity",
+        "email-domain"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/email-domain",
@@ -8282,7 +8917,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/email-domain",
+      "segments": [
+        "identity",
+        "email-domain"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/email-domain",
@@ -8303,7 +8941,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/email-preview",
+      "segments": [
+        "identity",
+        "email-preview"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/email-preview/{templateName}",
@@ -8324,7 +8965,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/email-test",
+      "segments": [
+        "identity",
+        "email-test"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/email-test",
@@ -8360,7 +9004,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/flag",
+      "segments": [
+        "identity",
+        "flag"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/flag",
@@ -8371,7 +9018,12 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/invitations/registration/accept",
+      "segments": [
+        "identity",
+        "invitations",
+        "registration",
+        "accept"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/invitations/registration/accept",
@@ -8433,7 +9085,12 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/invitations/registration/lookup",
+      "segments": [
+        "identity",
+        "invitations",
+        "registration",
+        "lookup"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/invitations/registration/lookup",
@@ -8474,7 +9131,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/invite",
+      "segments": [
+        "identity",
+        "invite"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/invite",
@@ -8484,7 +9144,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/invite",
+      "segments": [
+        "identity",
+        "invite"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/identity/{userId}/invite/{inviteId}",
@@ -8510,7 +9173,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/invite/resend",
+      "segments": [
+        "identity",
+        "invite",
+        "resend"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/invite/resend",
@@ -8520,7 +9187,12 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/join/registration/status",
+      "segments": [
+        "identity",
+        "join",
+        "registration",
+        "status"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/join/registration/status",
@@ -8539,7 +9211,11 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/member/search",
+      "segments": [
+        "identity",
+        "member",
+        "search"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/member/search",
@@ -8565,7 +9241,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/onboarding/status",
+      "segments": [
+        "identity",
+        "onboarding",
+        "status"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/onboarding/status",
@@ -8576,7 +9256,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/public/company",
+      "segments": [
+        "identity",
+        "public",
+        "company"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/public/company/{companyName}",
@@ -8595,7 +9279,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/public/site",
+      "segments": [
+        "identity",
+        "public",
+        "site"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/public/site/{host}",
@@ -8621,7 +9309,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/referral/claim",
+      "segments": [
+        "identity",
+        "referral",
+        "claim"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/referral/claim",
@@ -8647,7 +9339,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "identity/referrals",
+      "segments": [
+        "identity",
+        "referrals"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/{userId}/referrals",
@@ -8665,7 +9360,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/user",
+      "segments": [
+        "identity",
+        "user"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/identity/user/{id}",
@@ -8683,7 +9381,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/user",
+      "segments": [
+        "identity",
+        "user"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/user/{id}",
@@ -8702,7 +9403,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/user",
+      "segments": [
+        "identity",
+        "user"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/user",
@@ -8713,7 +9417,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/user",
+      "segments": [
+        "identity",
+        "user"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/user",
@@ -8723,7 +9430,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/users",
+      "segments": [
+        "identity",
+        "users"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/users",
@@ -8733,7 +9443,11 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "identity/users/resolve",
+      "segments": [
+        "identity",
+        "users",
+        "resolve"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/users/resolve",
@@ -8753,7 +9467,9 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "internova",
+      "segments": [
+        "internova"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/internova/{internovaId}",
@@ -8772,7 +9488,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "internova",
+      "segments": [
+        "internova"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/internova",
@@ -8783,7 +9501,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "maintenance-tasks/send-email",
+      "segments": [
+        "maintenance-tasks",
+        "send-email"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/maintenance-tasks/send-email",
@@ -8794,7 +9515,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "search/carriers",
+      "segments": [
+        "search",
+        "carriers"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/search/carriers",
@@ -8823,7 +9547,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "search/flights",
+      "segments": [
+        "search",
+        "flights"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/search/flights/{flightNumber}",
@@ -8850,7 +9577,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "search/places",
+      "segments": [
+        "search",
+        "places"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/search/places/{placeId}",
@@ -8869,7 +9599,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "search/places",
+      "segments": [
+        "search",
+        "places"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/search/places",
@@ -8925,7 +9658,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "stripe-support/webhook",
+      "segments": [
+        "stripe-support",
+        "webhook"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/stripe-support/webhook",
@@ -8936,7 +9672,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "tokenization",
+      "segments": [
+        "tokenization"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/tokenization",
@@ -8976,7 +9714,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "tokenization/intake-key",
+      "segments": [
+        "tokenization",
+        "intake-key"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/tokenization/intake-key",
@@ -8987,7 +9728,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "tour-viator/destinations",
+      "segments": [
+        "tour-viator",
+        "destinations"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/tour-viator/destinations",
@@ -9020,7 +9764,10 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "tour-viator/products",
+      "segments": [
+        "tour-viator",
+        "products"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/tour-viator/products",
@@ -9075,7 +9822,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "tour-viator/products",
+      "segments": [
+        "tour-viator",
+        "products"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/tour-viator/products/{productCode}",
@@ -9094,7 +9844,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "travelers-trip",
+      "segments": [
+        "travelers-trip"
+      ],
       "verb": "create",
       "httpMethod": "POST",
       "path": "/travelers-trip",
@@ -9285,7 +10037,9 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "travelers-trip",
+      "segments": [
+        "travelers-trip"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/travelers-trip/{travelersTripId}",
@@ -9304,7 +10058,81 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "travelers-trip",
+      "segments": [
+        "travelers-trip",
+        "header-photos"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/travelers-trip/{travelersTripId}/header-photos",
+      "summary": "Refresh a trip's header photos",
+      "description": "Gives each destination a header photo it can show: one without a photo, with an expiring Google photo, with the old picker's 500 px thumbnail or with a photo the media CDN can no longer serve gets a landscape hero picked for the place. An advisor's own upload is kept while it loads. Anyone who can see the trip may ask; nothing they send is stored, and the trip comes back as it is now.",
+      "flags": [
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "travelers-trip",
+        "invite"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/travelers-trip/{travelersTripId}/invite",
+      "summary": "Invite a traveler to a trip",
+      "description": "Invites a travel companion to a trip. A phone number, an email address or a name is enough. A person with a Nicer account joins the trip at once; a person without one becomes a traveler of the agency on the trip in the CRM, and joins the trip when they sign up, so a group can be assembled before everyone has an account. Returns the trip.",
+      "flags": [
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--phone-number",
+          "wireName": "phoneNumber",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "travelers-trip"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/travelers-trip",
@@ -9360,7 +10188,38 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "travelers-trip",
+      "segments": [
+        "travelers-trip",
+        "toggle-archive"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/travelers-trip/{travelersTripId}/toggle-archive",
+      "summary": "Archive or restore a trip",
+      "description": "Archives or restores a trip for the caller only. Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it. Nothing is deleted.",
+      "flags": [
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--is-archived",
+          "wireName": "isArchived",
+          "in": "body",
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "travelers-trip"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/travelers-trip/{travelersTripId}",
@@ -9470,16 +10329,19 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "travelers-trip/header-photos",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/header-photos",
-      "summary": "Refresh a trip's header photos",
-      "description": "Gives each destination a header photo it can show: one without a photo, with an expiring Google photo, with the old picker's 500 px thumbnail or with a photo the media CDN can no longer serve gets a landscape hero picked for the place. An advisor's own upload is kept while it loads. Anyone who can see the trip may ask; nothing they send is stored, and the trip comes back as it is now.",
+      "segments": [
+        "trip-itinerary",
+        "agent-view"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/trip-itinerary/{tripItineraryId}/agent-view",
+      "summary": "Compact itinerary with lock reasons",
+      "description": "A compact view of one trip: its dates, destinations and travellers, plus one line per segment with the reason it is frozen when it is. A frozen segment has been paid for, held or booked — plan around it, never change or remove it. Carries no prices, commissions or provider payloads.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -9489,80 +10351,43 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "travelers-trip/invite",
+      "segments": [
+        "trip-itinerary",
+        "documents"
+      ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/invite",
-      "summary": "Invite a traveler to a trip",
-      "description": "Invites a travel companion to a trip. A phone number, an email address or a name is enough. A person with a Nicer account joins the trip at once; a person without one becomes a traveler of the agency on the trip in the CRM, and joins the trip when they sign up, so a group can be assembled before everyone has an account. Returns the trip.",
+      "path": "/trip-itinerary/{tripItineraryId}/documents",
+      "summary": "Upload an itinerary PDF for import",
+      "description": "Starts importing an itinerary PDF: returns a presigned S3 form that the browser posts one PDF of up to 25 MB to. Once it is uploaded, the segments read from the PDF are added to the itinerary (mode merge) or replace its segments (mode replace). Requires the trip's advisor or an admin.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--email",
-          "wireName": "email",
+          "flag": "--mode",
+          "wireName": "mode",
           "in": "body",
           "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--family-name",
-          "wireName": "familyName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--given-name",
-          "wireName": "givenName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--phone-number",
-          "wireName": "phoneNumber",
-          "in": "body",
-          "required": false,
-          "type": "string"
+          "type": "string",
+          "values": [
+            "merge",
+            "replace"
+          ],
+          "default": "merge"
         }
       ],
       "headers": [],
       "hasBody": true
     },
     {
-      "resource": "travelers-trip/toggle-archive",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/toggle-archive",
-      "summary": "Archive or restore a trip",
-      "description": "Archives or restores a trip for the caller only. Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it. Nothing is deleted.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--is-archived",
-          "wireName": "isArchived",
-          "in": "body",
-          "required": true,
-          "type": "boolean"
-        }
+      "segments": [
+        "trip-itinerary"
       ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary",
       "verb": "get",
       "httpMethod": "GET",
       "path": "/trip-itinerary/{tripItineraryId}",
@@ -9589,7 +10414,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "trip-itinerary",
+      "segments": [
+        "trip-itinerary"
+      ],
       "verb": "list",
       "httpMethod": "GET",
       "path": "/trip-itinerary",
@@ -9600,7 +10427,175 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "trip-itinerary",
+      "segments": [
+        "trip-itinerary",
+        "offers"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trip-itinerary/{tripItineraryId}/offers",
+      "summary": "Add a live offer to the itinerary",
+      "description": "Adds a live offer (hotel room, flight or car rental) to the itinerary as a bookable segment: it re-validates the offer with the provider, saves it as a booking selection and writes the segment, in one call. Adding the same offer to the same trip again returns the segment already there. `status` is `OK` with the segment id, or `UNAVAILABLE` when the offer is gone (search again). A Sabre offer with no DK to book with (the advisor has none and the agency has no default DK) is refused with 422 `BOOKING_SABRE_DK_REQUIRED`.",
+      "flags": [
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--group-id",
+          "wireName": "groupId",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Add it among the alternatives of this itinerary slot."
+        },
+        {
+          "flag": "--offer-reference",
+          "wireName": "offerReference",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The live offer: a room's offerReference from getHotelRooms, or a flight's or car rental's offerReference from its search."
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trip-itinerary",
+        "public",
+        "approve-segment"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trip-itinerary/{tripItineraryId}/public/approve-segment",
+      "summary": "Approve a segment from a shared link",
+      "description": "Marks one segment of a shared itinerary as approved by the traveler. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
+      "flags": [
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trip-itinerary",
+        "public",
+        "select-option-segment"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trip-itinerary/{tripItineraryId}/public/select-option-segment",
+      "summary": "Choose an option from a shared link",
+      "description": "Records the traveler's choice among the options offered on a segment of a shared itinerary. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
+      "flags": [
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trip-itinerary",
+        "segment"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trip-itinerary/{tripItineraryId}/segment",
+      "summary": "Add, edit or remove segments",
+      "description": "Applies a list of operations to one itinerary's segments and re-synchronises the trip dates. `add` may omit the segment id — the API derives a stable one from the content, so repeating the same add is a no-op rather than a duplicate. A segment that is paid, held or booked is frozen: `update` and `delete` on it are refused. Prices are minor units (cents).",
+      "flags": [
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--body",
+          "wireName": "body",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trip-itinerary",
+        "send"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trip-itinerary/{tripItineraryId}/send",
+      "summary": "Send an itinerary to travelers",
+      "description": "Emails the itinerary to the travelers and records the delivery, returning the itinerary together with the addresses it went to. Requires an advisor.",
+      "flags": [
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--emails",
+          "wireName": "emails",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--skip-notification",
+          "wireName": "skipNotification",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trip-itinerary"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/trip-itinerary/{tripItineraryId}",
@@ -9658,206 +10653,10 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "trip-itinerary/agent-view",
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/trip-itinerary/{tripItineraryId}/agent-view",
-      "summary": "Compact itinerary with lock reasons",
-      "description": "A compact view of one trip: its dates, destinations and travellers, plus one line per segment with the reason it is frozen when it is. A frozen segment has been paid for, held or booked — plan around it, never change or remove it. Carries no prices, commissions or provider payloads.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
+      "segments": [
+        "trip-itinerary",
+        "webhook"
       ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "resource": "trip-itinerary/documents",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/documents",
-      "summary": "Upload an itinerary PDF for import",
-      "description": "Starts importing an itinerary PDF: returns a presigned S3 form that the browser posts one PDF of up to 25 MB to. Once it is uploaded, the segments read from the PDF are added to the itinerary (mode merge) or replace its segments (mode replace). Requires the trip's advisor or an admin.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--mode",
-          "wireName": "mode",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "merge",
-            "replace"
-          ],
-          "default": "merge"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/offers",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/offers",
-      "summary": "Add a live offer to the itinerary",
-      "description": "Adds a live offer (hotel room, flight or car rental) to the itinerary as a bookable segment: it re-validates the offer with the provider, saves it as a booking selection and writes the segment, in one call. Adding the same offer to the same trip again returns the segment already there. `status` is `OK` with the segment id, or `UNAVAILABLE` when the offer is gone (search again). A Sabre offer with no DK to book with (the advisor has none and the agency has no default DK) is refused with 422 `BOOKING_SABRE_DK_REQUIRED`.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--group-id",
-          "wireName": "groupId",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "description": "Add it among the alternatives of this itinerary slot."
-        },
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The live offer: a room's offerReference from getHotelRooms, or a flight's or car rental's offerReference from its search."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/public/approve-segment",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/public/approve-segment",
-      "summary": "Approve a segment from a shared link",
-      "description": "Marks one segment of a shared itinerary as approved by the traveler. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--segment-id",
-          "wireName": "segmentId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/public/select-option-segment",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/public/select-option-segment",
-      "summary": "Choose an option from a shared link",
-      "description": "Records the traveler's choice among the options offered on a segment of a shared itinerary. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--segment-id",
-          "wireName": "segmentId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/segment",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/segment",
-      "summary": "Add, edit or remove segments",
-      "description": "Applies a list of operations to one itinerary's segments and re-synchronises the trip dates. `add` may omit the segment id — the API derives a stable one from the content, so repeating the same add is a no-op rather than a duplicate. A segment that is paid, held or booked is frozen: `update` and `delete` on it are refused. Prices are minor units (cents).",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--body",
-          "wireName": "body",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/send",
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/send",
-      "summary": "Send an itinerary to travelers",
-      "description": "Emails the itinerary to the travelers and records the delivery, returning the itinerary together with the addresses it went to. Requires an advisor.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--emails",
-          "wireName": "emails",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--skip-notification",
-          "wireName": "skipNotification",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "resource": "trip-itinerary/webhook",
       "verb": "create",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/webhook",
@@ -9883,7 +10682,9 @@ export const table: CommandTable = {
       "hasBody": true
     },
     {
-      "resource": "user-places",
+      "segments": [
+        "user-places"
+      ],
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/user-places/{id}",
@@ -9902,7 +10703,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "user-places",
+      "segments": [
+        "user-places"
+      ],
       "verb": "get",
       "httpMethod": "GET",
       "path": "/user-places/{id}",
@@ -9921,7 +10724,9 @@ export const table: CommandTable = {
       "hasBody": false
     },
     {
-      "resource": "user-places",
+      "segments": [
+        "user-places"
+      ],
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/user-places/{id}",

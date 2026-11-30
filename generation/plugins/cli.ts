@@ -51,9 +51,13 @@ type Flag = {
 };
 
 type Command = {
-  /** `travelers`, or `commission/items` for a nested group. */
-  readonly resource: string;
-  /** `list`. */
+  /**
+   * The group's segments, from the operation's declared name: `commerce.orders.payments`
+   * is `["commerce", "orders", "payments"]`, and the command is
+   * `nicer commerce orders payments create`. A group can be two to four deep.
+   */
+  readonly segments: readonly string[];
+  /** The last segment of the operation's name: `list`. */
   readonly verb: string;
   readonly httpMethod: string;
   /** The path template, such as `/crm/travelers/{traveler_id}`. */
@@ -221,7 +225,7 @@ const toCommand = (method: Method): Command => {
     .filter((field) => !field.readOnly)
     .map((field) => toFlag(method, field));
   return {
-    resource: method.group.path.map((name) => name.kebab()).join("/"),
+    segments: method.group.path.map((name) => name.kebab()),
     verb: method.name.kebab(),
     httpMethod: method.httpMethod,
     path: method.path,
@@ -256,11 +260,9 @@ export const { generate } = definePlugin({
         commands.push(toCommand(method));
       }
     }
-    commands.sort((a, b) =>
-      a.resource === b.resource
-        ? a.verb.localeCompare(b.verb)
-        : a.resource.localeCompare(b.resource)
-    );
+    const address = (command: Command): string =>
+      [...command.segments, command.verb].join(" ");
+    commands.sort((a, b) => address(a).localeCompare(address(b)));
     const ungrouped = forge.groups[0]?.methods.length ?? 0;
     const table = {
       baseUrl: forge.baseUrl,
@@ -305,7 +307,8 @@ export const { generate } = definePlugin({
           "};",
           "",
           "export type Command = {",
-          "  readonly resource: string;",
+          "  /** The group's segments: `nicer commerce orders payments create`. */",
+          "  readonly segments: readonly string[];",
           "  readonly verb: string;",
           "  readonly httpMethod: string;",
           "  readonly path: string;",
