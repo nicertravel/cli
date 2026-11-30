@@ -17,6 +17,8 @@
  * gaps). Until that exists, the token comes from the environment, which is
  * what a server, a script or a developer with a token already has.
  */
+import { readFile } from "node:fs/promises";
+
 import { table } from "./generated/commands";
 import type { Command } from "./generated/commands";
 
@@ -44,6 +46,15 @@ const commands = table.commands as readonly Command[];
 const die: (message: string, code?: number) => never = (message, code = 1) => {
   process.stderr.write(`nicer: ${message}\n`);
   process.exit(code);
+};
+
+/** Everything on standard input, for `--input -`. */
+const readStdin = async (): Promise<string> => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) {
+    chunks.push(chunk as Buffer);
+  }
+  return Buffer.concat(chunks).toString("utf8");
 };
 
 /** The address a command answers to: `commerce orders payments create`. */
@@ -274,10 +285,13 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
         continue;
       case "--input": {
         const path = next();
+        // Node's own APIs: this is bundled for Node, where `Bun` does not
+        // exist. Reading a file with Bun.file here threw at the first
+        // `--input`.
         const text =
           path === "-"
-            ? await new Response(process.stdin as unknown as ReadableStream).text()
-            : await Bun.file(path).text();
+            ? await readStdin()
+            : await readFile(path, "utf8");
         try {
           input = JSON.parse(text);
         } catch {
