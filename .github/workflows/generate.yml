@@ -12,7 +12,12 @@ name: Generate
 # Started by repository_dispatch from nicertravel/backend when a deploy of that
 # environment finished ('backend-deployed'), or by hand. There is no schedule yet:
 # it is added with publishing, so that a lost signal costs a delay and not a
-# release. The branch picks the environment: dev reads DEV's document, main PROD's.
+# release.
+#
+# The environment picks the branch, not the other way round: GitHub runs a
+# repository_dispatch workflow from the default branch whatever the payload says, so
+# a DEV deploy arrives on main and has to check out dev itself. Refusing by
+# github.ref_name instead would mean DEV betas never regenerate.
 on:
   repository_dispatch:
     types: [backend-deployed, sdk-release]
@@ -31,8 +36,24 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Pick the branch from the environment
+        id: target
+        env:
+          # workflow_dispatch runs on the branch it was started from; a dispatch
+          # from the backend names the environment and always arrives on main.
+          ENVIRONMENT: ${{ github.event.client_payload.environment || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && 'prod') || (github.event_name == 'workflow_dispatch' && 'dev') || 'dev' }}
+        run: |
+          case "$ENVIRONMENT" in
+            prod) branch=main ;;
+            dev) branch=dev ;;
+            *) echo "::error::Unknown environment $ENVIRONMENT"; exit 1 ;;
+          esac
+          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "::notice::$ENVIRONMENT deployed: regenerating $branch"
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
         with:
+          ref: ${{ steps.target.outputs.branch }}
           persist-credentials: false
       - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
         with:
@@ -41,18 +62,8 @@ jobs:
       - name: Compare the document
         id: openapi
         env:
-          ENVIRONMENT: ${{ github.event.client_payload.environment || (github.ref_name == 'main' && 'prod' || 'dev') }}
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
         run: |
-          if [ "$ENVIRONMENT" = prod ] && [ "$GITHUB_REF_NAME" != main ]; then
-            echo "::notice::A PROD deploy regenerates main, not $GITHUB_REF_NAME: nothing to do."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$ENVIRONMENT" != prod ] && [ "$GITHUB_REF_NAME" = main ]; then
-            echo "::notice::A DEV deploy regenerates dev, not main: nothing to do."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           bun run openapi "$ENVIRONMENT"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
@@ -94,7 +105,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
           REPOSITORY: ${{ github.repository }}
-          BRANCH: ${{ github.ref_name }}
+          BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           release="$(jq -r .release src/generated/generation.json)"
           git add -A src
