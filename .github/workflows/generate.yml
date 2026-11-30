@@ -1,0 +1,107 @@
+name: Generate
+
+# Regenerates the commands from the live OpenAPI document when the API's content
+# changed, and commits the result.
+#
+# What decides: the SHA-256 of the document with info.version removed
+# (scripts/openapi-hash.ts), compared with openapiContentSha256 in
+# src/generated/generation.json. Same hash, no commit, whatever started the run —
+# the API's version changes on every build, so comparing the whole document would
+# regenerate for a deploy that changed no operation.
+#
+# Started by repository_dispatch from nicertravel/backend when a deploy of that
+# environment finished ('backend-deployed'), or by hand. There is no schedule yet:
+# it is added with publishing, so that a lost signal costs a delay and not a
+# release. The branch picks the environment: dev reads DEV's document, main PROD's.
+on:
+  repository_dispatch:
+    types: [backend-deployed, sdk-release]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: generate
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile
+      - name: Compare the document
+        id: openapi
+        env:
+          ENVIRONMENT: ${{ github.event.client_payload.environment || (github.ref_name == 'main' && 'prod' || 'dev') }}
+        run: |
+          if [ "$ENVIRONMENT" = prod ] && [ "$GITHUB_REF_NAME" != main ]; then
+            echo "::notice::A PROD deploy regenerates main, not $GITHUB_REF_NAME: nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$ENVIRONMENT" != prod ] && [ "$GITHUB_REF_NAME" = main ]; then
+            echo "::notice::A DEV deploy regenerates dev, not main: nothing to do."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          bun run openapi "$ENVIRONMENT"
+          current="$(bun scripts/openapi-hash.ts openapi.json)"
+          recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
+          served="$(jq -r .info.version openapi.json)"
+          if [ "$current" = "$recorded" ]; then
+            echo "::notice::The document's content is unchanged (sha256 $current, served as $served): nothing to regenerate."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Regenerating: ${recorded:-none recorded} -> $current ($served)"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate
+        id: generate
+        if: steps.openapi.outputs.changed == 'true'
+        run: |
+          bun run generate
+          bun run verify
+          git status --short
+          echo "dirty=$(test -n "$(git status --porcelain)" && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Check the bot
+        if: steps.generate.outputs.dirty == 'true'
+        env:
+          CLIENT_ID: ${{ vars.NICER_BOT_CLIENT_ID }}
+          HAS_KEY: ${{ secrets.NICER_BOT_PRIVATE_KEY != '' }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ "$HAS_KEY" != true ]; then
+            echo "::error::Committing needs the nicer-ai GitHub App: the variable NICER_BOT_CLIENT_ID and the secret NICER_BOT_PRIVATE_KEY, with the App installed here."
+            exit 1
+          fi
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: bot
+        if: steps.generate.outputs.dirty == 'true'
+        with:
+          client-id: ${{ vars.NICER_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.NICER_BOT_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Commit
+        if: steps.generate.outputs.dirty == 'true'
+        env:
+          GITHUB_TOKEN: ${{ steps.bot.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          release="$(jq -r .release src/generated/generation.json)"
+          git add -A src
+          git -c user.name=nicer-ai -c user.email=bot@nicer.travel \
+            commit -q -m "chore: Regenerate the commands from the $BRANCH OpenAPI document
+
+          Nicer API $release."
+          git -c credential.helper= \
+            -c "credential.helper=!f() { echo username=x-access-token; echo \"password=\$GITHUB_TOKEN\"; }; f" \
+            push "https://github.com/${REPOSITORY}.git" "HEAD:$BRANCH"

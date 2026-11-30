@@ -1,0 +1,40 @@
+{
+  "name": "@nicertravel/cli",
+  "version": "0.0.0",
+  "description": "The nicer command line: every published operation of the Nicer API from a terminal, with its commands generated from the API's own OpenAPI document.",
+  "keywords": ["nicer", "cli", "api", "openapi", "travel"],
+  "homepage": "https://github.com/nicertravel/cli#readme",
+  "bugs": {
+    "url": "https://github.com/nicertravel/cli/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nicertravel/cli.git"
+  },
+  "bin": {
+    "nicer": "./dist/index.js"
+  },
+  "files": ["dist", "README.md"],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "openapi": "bun scripts/openapi.ts",
+    "generate": "bun scripts/generate.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "bun scripts/build.ts",
+    "verify": "bun run typecheck && bun run build"
+  },
+  "devDependencies": {
+    "@bytecodealliance/jco": "1.42.0",
+    "@cloudflare/forge": "0.3.0",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "packageManager": "bun@1.4.2"
+}

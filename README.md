@@ -1,0 +1,96 @@
+# nicer
+
+The Nicer API from a terminal. Every published operation is a command, named by the operation's
+own public name, and the commands are generated from the API's OpenAPI document — so a new
+operation becomes a command without anyone writing one.
+
+```sh
+nicer travelers list --limit 25
+nicer travelers get trv_123 --expand profile
+nicer travelers create --name '{"legal":"Ada Lovelace"}' --stage LEAD
+nicer commission-items list --status PENDING
+```
+
+`nicer --help` lists every resource and its commands, and the count grows on its own: the table
+is regenerated whenever the API publishes an operation.
+
+## What works today, and what does not
+
+**Signing in is not built.** Nothing outside Nicer can yet obtain a token the API accepts: the
+authorization server issues tokens for the hosted MCP servers, and only Nicer's own server can
+trade one for something the API takes. Until that gap is closed, the token comes from the
+environment:
+
+```sh
+export NICER_TOKEN=…        # a token the API accepts
+export NICER_COMPANY=acme   # the agency a call acts in, or pass --company
+nicer travelers list
+```
+
+`nicer auth login` exits with a message saying so. Everything that does not need a token works
+now: `--help` for any resource or command, every flag with its type and its allowed values, input
+validation, and `--dry-run`, which prints the exact request without sending it.
+
+| | |
+| --- | --- |
+| Built | the command table, the runtime, help, validation, `--dry-run`, the release chain |
+| Not built | `nicer auth login`, publishing to npm, the standalone per-platform executables |
+
+## Flags
+
+Every field of an operation is a flag, spelled in kebab case: `travelerId` is `--traveler-id`. A
+command with one path parameter also takes it bare, so `nicer travelers get trv_123` works.
+
+| Flag | |
+| --- | --- |
+| `--input <file.json>` | the whole request body as JSON; `-` reads standard input |
+| `--company <name>` | the agency the call acts in (`x-nicer-company`) |
+| `--dry-run` | print the request and send nothing |
+| `--yes` | run a command that cannot be undone, without being asked |
+| `--base-url <url>` | another API origin; the default is the one the document names |
+
+A field that is a real object or a list of objects is given as JSON (`--name '{"legal":"…"}'`).
+A field that is nullable, or a named scalar, is spelled as its underlying type, so most fields are
+plain strings, numbers, dates and enumerations.
+
+Every write sends a fresh `Idempotency-Key`, so a retried call is the same call.
+
+**Deletions ask before they run.** The document declares no confirmation on any operation yet, so
+the command line asks on any `DELETE` of its own accord, rather than erasing a record because an
+extension is missing. A script passes `--yes`.
+
+## How it is generated
+
+```text
+api.<env>/openapi.json
+   → scripts/openapi.ts          fetches the document
+   → scripts/generate.ts         builds the plugin, runs forge, records generation.json
+   → src/generated/commands.ts   the table: one entry per operation, its flags and their values
+   → src/index.ts                the runtime, written once, reads the table
+```
+
+`generation/plugins/cli.ts` is a [Cloudflare Forge](https://github.com/cloudflare/forge) plugin:
+one function from Forge's model of the document to the files it writes. It writes data, not a
+program, which is what keeps it small. Forge is pinned exactly, because before 1.0 a minor version
+may change what it generates.
+
+```sh
+bun install
+bun run openapi      # fetch the DEV document
+bun run generate     # rebuild src/generated/
+bun run verify       # typecheck and build
+```
+
+`src/generated/generation.json` records the release, the Forge version, and the document's content
+hash: its SHA-256 with `info.version` removed. That hash is what decides whether there is anything
+to release — the API's version changes on every build, so comparing the whole document would
+publish a new client for a deploy that changed no operation.
+
+## Releases
+
+A finished deploy of the backend tells this repository, which regenerates and compares the hash;
+an unchanged API releases nothing. `dev` follows the DEV document and publishes betas, `main`
+follows PROD. Publishing to npm is not set up yet.
+
+The design, the release chain and what is still open:
+`docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.
