@@ -68,7 +68,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/agent/chat/{chatId}/suggestions",
       "summary": "Suggest places for a chat message",
-      "description": "Runs a read-only assistant turn over the selected message plus recent messages, the trip's destinations and its existing itinerary, and returns candidate itinerary segments, or null when nothing usable came back. The caller must be a participant and the trip must have an itinerary, returning 409 otherwise. Results are computed live and never cached.",
+      "description": "Suggests places to add to a trip's itinerary from one message of its chat (conversationId): the assistant reads that message and the ones before it, the trip's destinations and its itinerary, steered by ask when it is sent, runs one place search and answers up to three places the itinerary does not have yet, as activity segments, or null when none came back. Computed on every call and never stored. Only a participant of the chat may call it, for a chat of a trip that has an itinerary. Errors: 403 ERROR_UNAUTHORIZED for a caller who is not a participant or a chat without a trip; 409 ERROR_INVALID_REQUEST for a trip without an itinerary.",
       "flags": [
         {
           "flag": "--chat-id",
@@ -106,7 +106,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/agent/documents",
       "summary": "Create a private downloadable document",
-      "description": "Renders the given content as a PDF, Markdown, text or CSV file in the caller's private document storage and returns its name, key and media type. Only the caller can open it, through `POST /agent/documents/download`.",
+      "description": "Renders the given content as a PDF, Markdown, text or CSV file in the caller's private document storage and returns its name, key and media type. Only the caller can open it, through `POST /agent/documents/download`. Any signed-in person may call it.",
       "flags": [
         {
           "flag": "--name",
@@ -142,14 +142,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "agent",
-        "documents",
-        "download"
+        "documents"
       ],
-      "verb": "create",
+      "verb": "download",
       "httpMethod": "POST",
       "path": "/agent/documents/download",
-      "summary": "Open a private assistant document",
-      "description": "Returns a download URL, valid for five minutes, for a document the caller created with `POST /agent/documents`. A key that belongs to another person answers 403.",
+      "summary": "Get an assistant document's download link",
+      "description": "Returns a download link, valid for five minutes, for a document the caller made with the assistant (`POST /agent/documents`), by its key. Any signed-in person may call it, for their own documents only. Errors: 403 ERROR_UNAUTHORIZED for a key of another person's document.",
       "flags": [
         {
           "flag": "--key",
@@ -164,14 +163,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "agent",
-        "email-connection"
+        "agent"
       ],
-      "verb": "create",
+      "verb": "email-connection",
       "httpMethod": "POST",
       "path": "/agent/email-connection",
       "summary": "Connect the email assistant with an email code",
-      "description": "Connect or revoke the current user's delegated Cognito session. Tokens remain encrypted on the server and are never returned to the browser.",
+      "description": "Connects the caller's email to the email assistant, reports whether it is connected, or disconnects it, by action: status answers whether it is connected; start checks the captcha token and emails the caller a six-digit code, answering a session; finish takes that session and the code and, when they match the caller's account, keeps a sign-in for the email assistant on the server; disconnect ends it. The sign-in it keeps is encrypted on the server and never sent back. Any signed-in person with an email on their account may call it, for their own email only. Errors: 400 ERROR_EMAIL_REQUIRED for an account without an email; 403 ERROR_UNAUTHORIZED for a captcha that fails or a code of another account; 400 ERROR_INVALID_CODE for a code that expired.",
       "flags": [],
       "headers": [],
       "hasBody": true
@@ -185,7 +183,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/agent/knowledge",
       "summary": "Search Nicer's knowledge",
-      "description": "Searches what Nicer knows as a whole, rather than what it knows about this traveller: itineraries that advisors actually built and sent, community threads where somebody answered a question, and Nicer's own product documentation. Ask it the way you would ask a colleague — \"four nights in Cartagena with two children\", \"how do I send a proposal for approval\" — and quote what comes back rather than inventing around it. Results are limited to the caller's own agencies plus what is public; there is no way to reach another agency's knowledge and no argument that widens it.",
+      "description": "Searches what Nicer knows as a whole, rather than what it knows about one traveler: itineraries that advisors actually built and sent, community threads where somebody answered a question, and Nicer's own product documentation, narrowed to one kind of source when kind says so. Ask it in words, the way you would ask a colleague (\"four nights in Cartagena with two children\", \"how do I send a proposal for approval\"), and quote what comes back rather than inventing around it. Any signed-in person may call it, travelers included: results come only from the caller's own agencies and what is public, and no argument reaches another agency's knowledge.",
       "flags": [
         {
           "flag": "--kind",
@@ -221,8 +219,8 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/agent/mcp/authorizations/{requestId}",
-      "summary": "Read an MCP authorization request",
-      "description": "Reads what an AI client asks for, for the portal's consent page: the client's name and client id as the client states them, the host its code would be sent to (`redirectHost`) and whether that is a program on the person's own computer (`isLocalRedirect`), the MCP server it would open (`surface`), the access its scopes preselect (`access`, `READ` or `WRITE`) and when the request expires. `requestId` is the last segment of the consent page's address, where Nicer's authorization server sent the person. Errors: 404 `ERROR_ITEM_NOT_FOUND` for a request that does not exist, has expired (ten minutes after the client made it) or was already approved or denied; 403 `ERROR_MCP_SESSION_REQUIRED` for a token minted from a connection.",
+      "summary": "Get an MCP authorization request",
+      "description": "Reads what an AI client asks for, for the portal's consent page: the client's name and client id as the client states them, the host its code would be sent to (`redirectHost`) and whether that is a program on the person's own computer (`isLocalRedirect`), the MCP server it would open (`surface`), the access its scopes preselect (`access`, `READ` or `WRITE`) and when the request expires. `requestId` is the last segment of the consent page's address, where Nicer's authorization server sent the person. Any signed-in person may read it with their own session, never with a token minted from a connection. Errors: 404 `ERROR_ITEM_NOT_FOUND` for a request that does not exist, has expired (ten minutes after the client made it) or was already approved or denied; 403 `ERROR_MCP_SESSION_REQUIRED` for a token minted from a connection.",
       "flags": [
         {
           "flag": "--request-id",
@@ -241,7 +239,7 @@ export const table: CommandTable = {
         "mcp",
         "authorizations"
       ],
-      "verb": "submit",
+      "verb": "update",
       "httpMethod": "POST",
       "path": "/agent/mcp/authorizations/{requestId}",
       "summary": "Approve or deny an MCP authorization request",
@@ -293,7 +291,8 @@ export const table: CommandTable = {
       "httpMethod": "DELETE",
       "path": "/agent/mcp/connections/{connectionId}",
       "summary": "Revoke an MCP connection",
-      "description": "Revokes one of the caller's MCP connections. Its access token and refresh token stop working on their next request: the MCP server checks the token on every request, so a client already connected is refused too, and must be approved again to reconnect. Another person's connection is a 404. A token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
+      "description": "Revokes one of the caller's MCP connections. Its access token and refresh token stop working on their next request: the MCP server checks the token on every request, so a client already connected is refused too, and must be approved again to reconnect. Any signed-in person may call it, for their own connections, with their own session: another person's connection is a 404, and a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
+      "confirmation": "Revoke an MCP connection. This deletes it.",
       "flags": [
         {
           "flag": "--connection-id",
@@ -316,21 +315,20 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/agent/mcp/connections",
       "summary": "List my MCP connections",
-      "description": "Lists the AI clients the caller has connected to Nicer's MCP servers, newest first: the client's name and client id, the host it receives its codes at (`redirectHost`), the server it opens (`surface`), the most it may do (`access`), and when it was connected, last used and ends. Connections that have ended are left out. Never a token. A token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
+      "description": "Lists the AI clients the caller has connected to Nicer's MCP servers, newest first: the client's name and client id, the host it receives its codes at (`redirectHost`), the server it opens (`surface`), the most it may do (`access`), and when it was connected, last used and ends. Connections that have ended are left out. Never a token. Any signed-in person may call it, for their own connections, with their own session: a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
       "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "agent",
-        "rephrase"
+        "agent"
       ],
-      "verb": "create",
+      "verb": "rephrase",
       "httpMethod": "POST",
       "path": "/agent/rephrase",
       "summary": "Rewrite a description with AI",
-      "description": "Sends the given text to the model with a fixed instruction to rewrite it more engagingly and professionally, and returns only the rewritten text. Nothing is persisted.",
+      "description": "Rewrites the text sent (16,000 characters at most), such as an itinerary segment's description, to read more engaging and professional, with one model call and a fixed instruction, and answers only the rewritten text. Nothing is stored. Any signed-in person may call it.",
       "flags": [
         {
           "flag": "--text",
@@ -345,14 +343,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "agent",
-        "room-description"
+        "agent"
       ],
-      "verb": "create",
+      "verb": "room-description",
       "httpMethod": "POST",
       "path": "/agent/room-description",
       "summary": "Structure a raw hotel room description",
-      "description": "Parses a raw, often uppercase, supplier room description into a clean title and categorized bullet sections with one model call, cached for 30 days by description and currency. Public, so the login-free Pay page can call it, and rate-limited per IP per hour.",
+      "description": "Turns a raw hotel room description, often in capitals, into a clean room title and sections of bullet points (highlights, meals, amenities, cancellation, beds, bathroom and the rest), with one model call. Answers are kept for 30 days by description and currency; noCache=true asks for a fresh one. Anyone may call it without a token, so the Pay page can, up to 50 times an hour per IP address.",
       "flags": [
         {
           "flag": "--no-cache",
@@ -391,6 +388,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/agent/skills",
       "summary": "Read an assistant workflow",
+      "description": "Returns one of the workflow guides Nicer's assistant follows, by its name, as Markdown: how to plan an itinerary, take a hotel or a flight to a trip, collect a payment, follow up an order, work with the traveler CRM and the rest. The same guides are what the MCP servers serve as skills. Any signed-in person may call it.",
       "flags": [
         {
           "flag": "--name",
@@ -438,6 +436,7 @@ export const table: CommandTable = {
       "path": "/agent/users/{userId}/mcp/connections/{connectionId}",
       "summary": "Revoke a person's MCP connection",
       "description": "Revokes one person's MCP connection, for Nicer staff: for a lost laptop or a client that should not have access. Its tokens stop working on their next request, because the MCP server checks the token on every request. A connection the person does not hold is a 404. A caller without the superadmin platform role gets 403 `ERROR_FORBIDDEN`; a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
+      "confirmation": "Revoke a person's MCP connection. This deletes it.",
       "flags": [
         {
           "flag": "--user-id",
@@ -483,14 +482,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "assets",
-        "create-get-url"
+        "assets"
       ],
-      "verb": "create",
+      "verb": "create-get-url",
       "httpMethod": "POST",
       "path": "/assets/create-get-url",
-      "summary": "Create get url",
-      "description": "Returns a presigned link, valid for an hour, to download one private file: an itinerary file to a traveler on the trip, its advisor, an admin of its agency or Nicer staff; the caller's own assistant attachment, uploaded ID document or raw avatar; and to Nicer staff any assistant attachment, ID document, avatar, private asset or itinerary import output.",
+      "summary": "Get a private file's download link",
+      "description": "Returns a presigned link, valid for an hour, to download one private file: an itinerary file to a traveler on the trip, its advisor, an admin of its agency or Nicer staff; the caller's own assistant attachment, uploaded ID document or raw avatar; and to Nicer staff any assistant attachment, ID document, avatar, private asset or itinerary import output. Errors: 403 ERROR_UNAUTHORIZED for a file the caller may not download.",
       "flags": [
         {
           "flag": "--asset-type",
@@ -522,14 +520,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "assets",
-        "create-put-url"
+        "assets"
       ],
-      "verb": "create",
+      "verb": "create-put-url",
       "httpMethod": "POST",
       "path": "/assets/create-put-url",
-      "summary": "Create put url",
-      "description": "Returns a presigned POST form to upload one file of the given asset type and media type, the object key it will have and, for a public type, its final URL. Itinerary types require a tripItineraryId the caller may edit.",
+      "summary": "Get a file upload form",
+      "description": "Returns a form to upload one file of the given asset type and media type straight to storage: the presigned POST (its url and the fields to send with the file, valid for an hour), the key the file will have and, for a public type, the URL it will be served at; the metadata sent comes back in the answer too. Itinerary types need a tripItineraryId the caller may edit. Any signed-in person may call it. Errors: 400 ERROR_ASSET_INVALID_TYPE for an asset type that cannot be uploaded this way; 400 ERROR_ASSET_INVALID_MEDIA_TYPE for a media type the asset type does not take.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -537,14 +534,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "assets",
-        "public",
-        "create-get-url"
+        "public"
       ],
-      "verb": "create",
+      "verb": "create-get-url",
       "httpMethod": "POST",
       "path": "/assets/public/create-get-url",
-      "summary": "Public get url",
-      "description": "Returns a presigned link, valid for five minutes, to download a file attached to an itinerary the caller may see: anyone with the shared itinerary while it is visible, its participants and advisor when it is hidden. The file must be listed on the itinerary; intake files and other keys stay private.",
+      "summary": "Get a shared itinerary file's download link",
+      "description": "Returns a presigned link, valid for five minutes, to download a file attached to an itinerary the caller may see: anyone with the shared itinerary while it is visible, its participants and advisor when it is hidden. The file must be listed on the itinerary; intake files and other keys stay private. Anyone may call it, with or without a token. Errors: 403 ERROR_UNAUTHORIZED for a file the caller may not download.",
       "flags": [
         {
           "flag": "--asset-type",
@@ -2140,6 +2136,7 @@ export const table: CommandTable = {
       "path": "/booking/sabre/me",
       "summary": "Activate my Sabre agent",
       "description": "The signed-in advisor or admin sets the DK their own Sabre searches and bookings carry at the agency they act in (x-nicer-company); sending a different DK later changes it. The caller is always the token's person: there is no user id, PCC, corporate profile or default flag to send, and an admin who activates their own DK books under it like any advisor. A DK that reservation import already found at this agency and nobody owns becomes the caller's, together with the imported bookings made under it. The change reaches searches within about 30 seconds. Errors: 400 ERROR_BODY_VALIDATION (a DK is 1 to 10 letters and digits), 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency has no Sabre connection that is on, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK, 409 BOOKING_DEFAULT_AGENT_MANAGED when the caller holds the agency's default agent (an admin changes that one in the agency's settings), 422 ASSIGNMENT_MEMBER_REQUIRED when the caller is not an active advisor or admin of the agency.",
+      "confirmation": "Activate my Sabre agent. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--dk-number",
@@ -2229,6 +2226,7 @@ export const table: CommandTable = {
       "path": "/booking/settings/actions",
       "summary": "Save or test booking provider settings",
       "description": "Changes the booking settings of the company named in `x-nicer-company`: its booking channel, a provider connection, or an advisor's Sabre agent, with optimistic concurrency through `expectedVersion`. Who may change what: a company admin, on their own company's connection, may turn it on or off and change `sessionPcc`, `credentials`, `domain`, `alias`, the agency and hotel point-of-sale addresses, `agencyProfile` and `products`, and run every agent action; only Nicer staff may send `homePcc` (the PCC the credential signs in to before working in `sessionPcc` through branch access), `secretReference`, `sabreExecutionMode`, `ticketingQueue`, `ticketingPrinter`, `hotelIataOverride` or `excludedAirlineCodes`, save a connection that has a `homePcc`, give an agent of such a connection a `pccOverride`, or run `READ_SABRE_QUEUES`; a company admin who tries any of those gets 403 BOOKING_PROVIDER_MANAGED. `SAVE_PROVIDER` with `credentials` stores them as a new secret and points the connection at it; `products` sets which products the default channel binds to the connection (omitted keeps the bindings, and a connection being created or turned on binds every product its provider sells); its `publicConfiguration` merges key by key (an absent key keeps its stored value, `null` removes it), and versions are the server's, so `configVersion` and `profileVersion` are ignored. `SAVE_SABRE_ADVISOR` with `isDefault: true` makes that agent the agency's default agent, which books for every advisor without one of their own; `DELETE_SABRE_ADVISOR` turns off every agent of an advisor; `TEST_SABRE` opens a Sabre session with the stored credentials, saves nothing else and records the result as the connection's last test; `READ_SABRE_QUEUES` reads what waits on each queue of the connection's office and what was done on it, and changes nothing in Sabre. Every change publishes its event: `booking.provider-connection-saved.v1`, `booking.channel-saved.v1`, `booking.sabre-agent-saved.v1` or `booking.sabre-agent-removed.v1`. Returns `SAVED` with the new version, `DELETED`, `TESTED` with success, latency, any error and when it ran, or `QUEUES_READ` with the office's queues. Conflicts: 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the stored one, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK.",
+      "confirmation": "Save or test booking provider settings. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -2397,10 +2395,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "chat",
-        "reply"
+        "chat"
       ],
-      "verb": "create",
+      "verb": "reply",
       "httpMethod": "POST",
       "path": "/chat/{chatId}/reply",
       "summary": "Post a message to a chat",
@@ -2441,10 +2438,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "chat",
-        "toggle-archive"
+        "chat"
       ],
-      "verb": "create",
+      "verb": "toggle-archive",
       "httpMethod": "POST",
       "path": "/chat/{chatId}/toggle-archive",
       "summary": "Archive or unarchive a chat",
@@ -2686,6 +2682,7 @@ export const table: CommandTable = {
       "path": "/commerce/commission-imports/{importId}/actions",
       "summary": "Run an action on an import of bookings",
       "description": "APPLY_MAPPING re-reads the rows with a new mapping (status PARSING, then READY); MAP_ADVISORS (admins and staff) replaces the emails-to-members map and re-reads the rows; SAVE_PRESET keeps the mapping for the company's next files; COMMIT creates one booking made elsewhere with its commission item per valid row, as a resumable job (status COMMITTING, then COMMITTED; duplicates are skipped and counted; a commit that failed stays COMMITTING and resumes when COMMIT is asked again); DISCARD drops a file that was not committed. Each action is audited.",
+      "confirmation": "Run an action on an import of bookings. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--import-id",
@@ -2856,6 +2853,7 @@ export const table: CommandTable = {
       "path": "/commerce/commission-invoices",
       "summary": "Issue a commission invoice",
       "description": "Issues a default (one item) or combined (many items) commission invoice of the company that receives the commission: to the supplier (its balance, the estimate or the gross of each item) or to the client. Every item is the company's to receive, in one currency, and a supplier invoice names one supplier (422 COMMISSION_INVOICE_ITEMS otherwise). `replacesInvoiceId` issues the next version of an invoice. The PDF is rendered right after; the invoice answers its link once ready. Agency admins and finance staff.",
+      "confirmation": "Issue a commission invoice. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--amount-basis",
@@ -2935,7 +2933,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/commerce/commission-overview",
       "summary": "Get a company's commission overview",
-      "description": "Everything one company's commission tracking holds, in one read: how it is set up (settings, identifiers, the host relationships and split plan assignments in force today, how many payees can be paid out), the current year's production, what suppliers owe today with its aging and the ten suppliers that owe the most, the money received in the last 90 days and the lines still to reconcile, what it owes its payees and the ten owed the most, its statements by status and the next cycle day, the payouts of the last 90 days, and its files in progress or failed. Amounts are integer minor units, per currency; the receivables, the money received and the production also come in the reporting currency (`reporting…` fields, US dollars, counted as Sion counts them: each booking at its rate frozen when it was paid, today's until then, and the commission of a paid one what it received). A hosted member's money is received and reconciled by its host: its own remittances count here, and its items' received amounts show what arrived through the host. Admins of the company, and Nicer staff for any company they name in `x-nicer-company` (each staff read is audited).",
+      "description": "Everything one company's commission tracking holds, in one read: how it is set up (settings, identifiers, the host relationships and split plan assignments in force today, how many payees can be paid out), the current year's production, what suppliers owe today with its aging and the ten suppliers that owe the most, the money received in the last 90 days and the lines still to reconcile, what it owes its payees and the ten owed the most, its statements by status and the next cycle day, the payouts of the last 90 days, and its files in progress or failed. Amounts are integer minor units, per currency; the receivables, the money received and the production also come in the reporting currency (`reporting…` fields, US dollars: each booking at its rate frozen when it was paid, today's until then, and the commission of a paid one what it received). A hosted member's money is received and reconciled by its host: its own remittances count here, and its items' received amounts show what arrived through the host. Admins of the company, and Nicer staff for any company they name in `x-nicer-company` (each staff read is audited).",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -3134,7 +3132,8 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/commerce/commission-settings/actions",
       "summary": "Save commission settings",
-      "description": "Saves one section of the company's commission settings against the version the caller read (SAVE_TERMS, SAVE_ARCHIVE_RULES, SAVE_PAYOUTS — enabling Stripe Connect transfers is staff work — and SAVE_GDS_IMPORT — whether the Sabre import records the commission of the reservations it finds, also staff work — and SAVE_TRACKING — whether the agency's members may use commission tracking at all, staff work too), creates, edits or removes an agency identifier (SAVE_IDENTIFIER, REMOVE_IDENTIFIER — a real IATA, ARC, CLIA, TIDS or TRUE number has one owner), for staff links a member company to a host's identifier from one day until another, the end exclusive, or ends or suspends the link by setting that end (SAVE_HOST_RELATIONSHIP), or manages split plans: CREATE_SPLIT_PLAN writes a plan with its rules, which never change (to change shares or the markup, create another plan and assign it from a day): SHARE rules split money received, a MARKUP rule sets the rate Nicer charges over a Smith hotel's net price (15 % when no plan sets one); ASSIGN_SPLIT_PLAN applies a plan, or none, from a date to the company itself, one advisor or, for staff, a member company the host hosts that day. An advisor's own plan answers before the company's, the markup and each share on their own. SAVE_EXPORT_PRESET keeps an export's columns under a name (replacing the company's preset of that name; an import preset is saved from a mapped file, with SAVE_PRESET on its import or remittance batch), REMOVE_IMPORT_PRESET and REMOVE_EXPORT_PRESET delete one of the company's own (built-in presets cannot be removed: 404). Returns the whole settings document. Admins and staff.",
+      "description": "Saves one section of the company's commission settings against the version the caller read (SAVE_TERMS, SAVE_ARCHIVE_RULES, SAVE_PAYOUTS — enabling payout transfers is staff work — and SAVE_GDS_IMPORT — whether the GDS reservation import records the commission of the reservations it finds, also staff work — and SAVE_TRACKING — whether the agency's members may use commission tracking at all, staff work too), creates, edits or removes an agency identifier (SAVE_IDENTIFIER, REMOVE_IDENTIFIER — a real IATA, ARC, CLIA, TIDS or TRUE number has one owner), for staff links a member company to a host's identifier from one day until another, the end exclusive, or ends or suspends the link by setting that end (SAVE_HOST_RELATIONSHIP), or manages split plans: CREATE_SPLIT_PLAN writes a plan with its rules, which never change (to change shares or the markup, create another plan and assign it from a day): SHARE rules split money received, a MARKUP rule sets the rate Nicer charges over a net-rate hotel's price (15 % when no plan sets one); ASSIGN_SPLIT_PLAN applies a plan, or none, from a date to the company itself, one advisor or, for staff, a member company the host hosts that day. An advisor's own plan answers before the company's, the markup and each share on their own. SAVE_EXPORT_PRESET keeps an export's columns under a name (replacing the company's preset of that name; an import preset is saved from a mapped file, with SAVE_PRESET on its import or remittance batch), REMOVE_IMPORT_PRESET and REMOVE_EXPORT_PRESET delete one of the company's own (built-in presets cannot be removed: 404). Returns the whole settings document. Admins and staff.",
+      "confirmation": "Save commission settings. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
         "Idempotency-Key",
@@ -3151,7 +3150,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/commerce/commission-settings",
       "summary": "Get commission settings",
-      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the Sabre import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Admins and staff.",
+      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the GDS reservation import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Admins and staff.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -3169,6 +3168,7 @@ export const table: CommandTable = {
       "path": "/commerce/commissions/{commissionItemId}/actions",
       "summary": "Run an action on a commission item",
       "description": "One action on a commission item. Advisors (on their own items), admins and staff: CHANGE_EXPECTED (on an item of a Nicer checkout it also clears `needsReview`, which such an item carries when its provider marked the rate commissionable without an amount), CHANGE_DATES (the due date follows unless it was set by hand; an item of a booking made elsewhere takes its dates from the booking's PUT, and this answers 400), SET_DUE_DATE, CANCEL, REOPEN a cancellation, CONFIRM_IMPORTED (an imported item only; a Nicer checkout item answers 409 COMMISSION_ITEM_NOT_IMPORTED), SET_FLAG, ADD_NOTE, SET_TAGS, ADD_ATTACHMENT (answers a presigned upload), REPORT_MISSING (after travel, while money is owed: the item is flagged and the note joins its notes, for whoever chases the supplier; 409 COMMISSION_ITEM_NOT_CHASEABLE otherwise). Admins and staff: SET_COMMISSIONABLE (making a Nicer checkout item commissionable with nothing expected or received puts it in review, for its amount to be entered), WRITE_OFF, REOPEN a write-off, REASSIGN_ADVISOR. Changes to money, dates and parties send the `expectationVersion` read and write a revision; a newer change answers 409 COMMISSION_RECORD_CHANGED, a cancelled or written-off item 409 COMMISSION_ITEM_CLOSED, a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED. An item Nicer collected (`collectedByNicer`: a planning fee, a Smith hotel) takes only SET_FLAG, ADD_NOTE, SET_TAGS and ADD_ATTACHMENT; anything else answers 409 COMMISSION_ITEM_NICER_COLLECTED.",
+      "confirmation": "Run an action on a commission item. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--commission-item-id",
@@ -3695,6 +3695,7 @@ export const table: CommandTable = {
       "path": "/commerce/external-bookings/{externalBookingId}",
       "summary": "Edit a booking made elsewhere",
       "description": "Edits the facts of a booking made elsewhere (supplier, confirmation, client, dates, quantity, identifier, advisor, trip) with the `bookingVersion` read and a reason. Every item of the booking follows in the same transaction, writing a revision; due dates move with the travel end unless they were set by hand. Money changes go through the item actions. A newer edit answers 409 COMMISSION_RECORD_CHANGED; a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED.",
+      "confirmation": "Edit a booking made elsewhere. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--external-booking-id",
@@ -3846,6 +3847,7 @@ export const table: CommandTable = {
       "path": "/commerce/external-payments",
       "summary": "Record or reverse an outside payment",
       "description": "Books a payment that happened outside the platform, by bank transfer, cash, cheque or card, against an order or an itinerary item, with a receipt asset and its checksum; or reverses a previously recorded one with a reason. Requires an authenticated company user and an `Idempotency-Key`.",
+      "confirmation": "Record or reverse an outside payment. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
         "Idempotency-Key",
@@ -3954,6 +3956,7 @@ export const table: CommandTable = {
       "path": "/commerce/orders/{orderId}/actions",
       "summary": "Submit checkout or create a payment link",
       "description": "Runs an authenticated order action. Requires a verified user session, access to the order and an Idempotency-Key. Payment links cannot create links or cancel reservations. Access covers the agency's admins, its advisors on orders they take part in, Nicer staff, and the order's travelers (payer, participants and the trip's people). Travelers may submit checkout, make links, renew, cancel an unpaid order and release a hold; cancelling a booked reservation is refused to them with 403 ERROR_DO_NOT_HAVE_PERMISSION, because it is cancelled with the supplier and refunded. A link meant for another person is made with audience TRAVELER: a SELF link signs whoever opens it in the first minute into the pay page as its creator. RENEW_CHECKOUT reprices an unpaid checkout past its window into a successor order and returns its payment link.",
+      "confirmation": "Submit checkout or create a payment link. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--order-id",
@@ -3979,6 +3982,7 @@ export const table: CommandTable = {
       "path": "/commerce/orders/{orderId}/advisor",
       "summary": "Assign an order's responsible advisor",
       "description": "Admin-only local assignment with revision checks and audit. Does not call a provider, change its DK, or transfer earned commissions.",
+      "confirmation": "Assign an order's responsible advisor. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--order-id",
@@ -4023,8 +4027,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/commerce/orders/{orderId}/checkout-actions",
-      "summary": "Submit checkout or confirm payment",
-      "description": "Submits checkout, confirms a payment, or renews expired payment access. A held flight is verified with the provider before renewal and keeps the same order, PNR and payment deadline. Expired unrevoked capabilities may only read or renew within the existing 24-hour recovery window. No order management actions are accepted.",
+      "summary": "Submit, confirm or renew a checkout",
+      "description": "The pay page's checkout actions on one order. The caller is whoever holds the order's payment link (its token as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`), a checkout session made from that link, or a signed-in person with access to the order; a link that expired without being revoked may still renew, within 24 hours of its end. SUBMIT_CHECKOUT commits the travelers and the accepted terms, and starts a flight's hold or a booking that needs no payment. CONFIRM_NICER_PAYMENT reports that a payment attempt of the order finished: an authorized or succeeded one sends the order on to be booked. Neither charges a card: `POST /commerce/orders/{orderId}/payments` does. RENEW_CHECKOUT renews expired payment access: an unpaid checkout is priced again into a successor order, and a held flight is verified with the provider and keeps the same order, reservation and payment deadline. EXCHANGE_CHECKOUT_SESSION trades the one-time code of a link its creator made for themselves for a checkout session in that person's name. Order management (payment links, cancellation) is not accepted here: it is `POST /commerce/orders/{orderId}/actions`. Requires an Idempotency-Key; at most 30 calls a minute from one address.",
       "flags": [
         {
           "flag": "--order-id",
@@ -4360,6 +4364,7 @@ export const table: CommandTable = {
       "path": "/commerce/payees/{payeeId}/actions",
       "summary": "Run a payee action",
       "description": "One action on a payee of the company (an advisor's user id, or the agency's company name). SAVE_SETTINGS (statement cycle — one to four days of the month, 31 for its last day —, statements on or off and from which date, minimum payout, payout method, legal name, tax form status) against the version read, agency admins and finance staff. START_STRIPE_ONBOARDING creates the payee's Stripe Connect Express account when it has none and answers a hosted onboarding link; REFRESH_STRIPE_ACCOUNT reads back whether Stripe lets it receive transfers. The payee runs these two for themselves; admins and staff for anyone. Returns the payee.",
+      "confirmation": "Run a payee action. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--payee-id",
@@ -4446,6 +4451,7 @@ export const table: CommandTable = {
       "path": "/commerce/payment-methods/actions",
       "summary": "List or set up payment methods",
       "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. Requires an `Idempotency-Key`. Requires a verified user session.",
+      "confirmation": "List or set up payment methods. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
         "Idempotency-Key"
@@ -4462,7 +4468,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/commerce/payment-methods/card-link",
       "summary": "Get a card authorization link",
-      "description": "Reads a live card authorization link before the card page shows consent: the exact statement the person accepts, when the link expires, and what completing it grants. The link's capability travels as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`, as on the completing route.",
+      "description": "Reads a live card authorization link before the card page shows consent: the exact statement the person accepts, when the link expires, and what completing it grants. Whoever holds the link may read it: its capability travels as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`, as on the completing route, and a signed-in caller changes nothing. Errors: 401 ERROR_AUTHENTICATION_REQUIRED without a capability; 404 COMMERCE_PAYMENT_METHOD_LINK_NOT_FOUND for a link that is missing, expired or revoked, or whose advisor is no longer an active advisor of the agency.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -4470,14 +4476,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "commerce",
-        "payment-methods",
-        "complete-card-link"
+        "payment-methods"
       ],
-      "verb": "create",
+      "verb": "complete-card-link",
       "httpMethod": "POST",
       "path": "/commerce/payment-methods/complete-card-link",
       "summary": "Complete a card authorization",
-      "description": "Completes a single-use card authorization using its live collection capability and explicit consent: the body echoes the exact statement the page showed, and a statement that changed since is refused.",
+      "description": "Completes a single-use card authorization link with the card the card page has just stored: the body names that card (`paymentMethodId`) and echoes the exact statement the page showed, which must still be the link's. No card number travels on this route. Whoever holds the link may complete it: its capability travels as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`, and a link for a personal card also needs its owner signed in. The card is then authorized to whom the link names (the advisor who made it, its trip, or its owner), and the answer is COMPLETED with the card's paymentMethodId. Requires an Idempotency-Key. Errors: 401 ERROR_AUTHENTICATION_REQUIRED without a capability; 409 COMMERCE_PAYMENT_METHOD_CONSENT_CHANGED when the statement changed since the page showed it; 409 COMMERCE_PAYMENT_METHOD_LINK_CONSUMED for a link already completed with another card.",
       "flags": [
         {
           "flag": "--consent-accepted",
@@ -4530,7 +4535,8 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/commerce/payout-runs/{payoutRunId}/actions",
       "summary": "Run a payout run action",
-      "description": "One action on a payout run. RETRY (finance staff) sends its failed payouts again: a Stripe transfer is looked up by the payout before a new one is made, so nothing is paid twice. CANCEL (agency admins and finance staff) drops pending or failed payouts once the run is not being sent (409 COMMISSION_PAYOUT_RUN_BUSY while it is), leaving their statements approved for another run or for MARK_PAID on the statement. Returns the run.",
+      "description": "One action on a payout run. RETRY (finance staff) sends its failed payouts again: the transfer already made for a payout is looked up before a new one is made, so nothing is paid twice. CANCEL (agency admins and finance staff) drops pending or failed payouts once the run is not being sent (409 COMMISSION_PAYOUT_RUN_BUSY while it is), leaving their statements approved for another run or for MARK_PAID on the statement. Returns the run.",
+      "confirmation": "Run a payout run action. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--payout-run-id",
@@ -4556,6 +4562,7 @@ export const table: CommandTable = {
       "path": "/commerce/payout-runs",
       "summary": "Create a payout run",
       "description": "Pays approved statements of payees paid by Stripe Connect: one payout per statement, then a job sends each as a Stripe Connect transfer from the platform balance (when the company has transfers enabled and the payee finished onboarding). A statement paid by check or by hand is recorded with MARK_PAID on the statement instead; a payee with another payout method answers 422 COMMISSION_PAYOUT_NOT_READY. Every payee needs a legal name and a tax form on file. A statement already in a live payout answers 409 COMMISSION_STATEMENT_ALREADY_PAID. Finance staff only. Poll `GET /payout-runs/{payoutRunId}`.",
+      "confirmation": "Create a payout run. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--statement-ids",
@@ -4659,6 +4666,7 @@ export const table: CommandTable = {
       "path": "/commerce/remittance-batches/{batchId}/actions",
       "summary": "Run an action on a remittance file",
       "description": "Runs one action on a remittance file under review: APPLY_MAPPING (reads the file again), SAVE_PRESET, EDIT_LINE, EXCLUDE_LINE, INCLUDE_LINE, SET_MATCH (the items a line pays and how much), RESET_MATCHES, RERUN_MATCHING, RECONCILE (posts the money and allocates every chosen match as a resumable job), UNDO_RECONCILE (reverses every allocation and voids the remittances) and DISCARD (before reconciling). Jobs answer at once with `jobId`; poll the file (status COMMITTING while the reconcile runs, then COMMITTED; a reconcile that failed resumes when asked again). A file reconciled once cannot be reconciled again. Agency admins and finance staff; UNDO_RECONCILE Nicer staff only.",
+      "confirmation": "Run an action on a remittance file. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--batch-id",
@@ -4942,6 +4950,7 @@ export const table: CommandTable = {
       "path": "/commerce/remittances/{remittanceId}/actions",
       "summary": "Run an action on a remittance",
       "description": "Runs one action on posted money: ALLOCATE a line's unallocated money to commission items, REVERSE_ALLOCATION (all or part; the earnings and journals reverse with it), MARK_DUPLICATE or VOID (every allocation is reversed and the deposit's journal mirrored), UNMARK_DUPLICATE, or APPROVE_CLAIM / REJECT_CLAIM a member's claim. Allocating answers 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line and 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company. Reversing, voiding and duplicates are finance staff only.",
+      "confirmation": "Run an action on a remittance. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--remittance-id",
@@ -4967,6 +4976,7 @@ export const table: CommandTable = {
       "path": "/commerce/remittances",
       "summary": "Record a payment",
       "description": "Records a payment by hand: one remittance, posted, with up to 100 lines and where each line's money goes. One atomic write posts the deposit and its fee journal, the allocations, the earnings their split plan gives each party, the audit rows and the events; a line left unallocated stays claimable. Agency admins for the money they received, and finance staff.",
+      "confirmation": "Record a payment. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--channel",
@@ -5211,6 +5221,7 @@ export const table: CommandTable = {
       "path": "/commerce/settings/actions",
       "summary": "Save the commerce settlement",
       "description": "Nicer staff mutation on the company's Stripe settlement account, the account checkout collects into. Agency admins pass the route scope but are refused with 403 ERROR_DO_NOT_HAVE_PERMISSION. Uses `expectedVersion` for optimistic concurrency and returns the new version. Commission shares and the Smith markup are split plans, saved through `POST /commerce/commission-settings/actions` (CREATE_SPLIT_PLAN, ASSIGN_SPLIT_PLAN).",
+      "confirmation": "Save the commerce settlement. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--enabled",
@@ -5267,6 +5278,7 @@ export const table: CommandTable = {
       "path": "/commerce/statements/{statementId}/actions",
       "summary": "Run a statement action",
       "description": "One action on a statement. ADD_ADJUSTMENT and REMOVE_ADJUSTMENT (a credit or debit, unit amount times quantity, with a description) and RECOMPUTE (picks again the earnings its period covers) while it is OPEN or PENDING_APPROVAL; CLOSE moves an OPEN statement to approval; REOPEN takes it back; APPROVE releases its earnings and makes it payable — a negative total, or one under the payee's minimum payout, is carried to the next statement; VOID cancels an unapproved statement and frees its earnings. MARK_PAID records that an approved statement was paid outside Nicer (a check, a wire, another system) in one step: the day, optionally how and a reference; it becomes PAID with its payout and journal (409 COMMISSION_STATEMENT_ALREADY_PAID once a payout run holds it). ADD_ATTACHMENT (any status but VOID) answers a presigned upload for a document such as the payment's receipt. ADD_NOTE (Markdown, as on an item) at any time. An approved statement accepts no other change (409 COMMISSION_STATEMENT_FINAL). The payee may add notes; agency admins and finance staff run the rest. Returns the statement and, for ADD_ATTACHMENT, its upload link.",
+      "confirmation": "Run a statement action. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--statement-id",
@@ -5408,6 +5420,7 @@ export const table: CommandTable = {
       "path": "/commerce/suppliers/{supplierId}/actions",
       "summary": "Run an action on a supplier",
       "description": "One action on a supplier: UPDATE its profile (agency admins, the company's own; global ones by staff), ADD_CONTACT / REMOVE_CONTACT, SET_PROGRAMS (staff), MERGE into another supplier (admins for their own, staff for global ones). Every action is audited and returns the supplier as the company sees it.",
+      "confirmation": "Run an action on a supplier. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--supplier-id",
@@ -5629,14 +5642,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "auth"
+        "community"
       ],
-      "verb": "create",
+      "verb": "auth",
       "httpMethod": "POST",
       "path": "/community/auth",
-      "summary": "Issue a the realtime service session token",
-      "description": "Identifies the caller to the realtime service with their company organization and channel group memberships, always including the company-wide group, and returns the raw the realtime service identify response. Requires a signed-in user who is an active member of the company the request acts for (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise), and carries that company's groups only; the client forwards the returned body verbatim to the the realtime service client.",
+      "summary": "Open a realtime community session",
+      "description": "Opens a session with the realtime service behind the community for the caller: it names them, the agency the request acts for and the channels they are in, always with the agency-wide group, and answers the service's own reply, which holds a session token the portal's realtime client uses as it is. The session carries that agency's channels only. Any member of the agency may call it. Errors: 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -5644,14 +5656,14 @@ export const table: CommandTable = {
     {
       "segments": [
         "community",
-        "channels",
-        "archive"
+        "channels"
       ],
-      "verb": "create",
+      "verb": "archive",
       "httpMethod": "POST",
       "path": "/community/channels/{channelId}/archive",
-      "summary": "Delete a channel's room and group",
-      "description": "Permanently deletes the channel's the realtime service room and member group and emits a channel-archived event. The caller must be an agency admin and the channel must belong to their company. Deletion errors are swallowed, so the call reports success even when the realtime service had already removed the room. Despite the name nothing is retained.",
+      "summary": "Delete a community channel",
+      "description": "Deletes one of the agency's channels for good, with its messages and its member list: nothing is archived, whatever the path says. Publishes app.CommunityChannel.archived and answers archived true. Only the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for a caller who is not an admin or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "confirmation": "Delete a community channel. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5673,8 +5685,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/channels/browse",
-      "summary": "List public channels to join",
-      "description": "Lists the company's public channels regardless of the caller's membership, paginated by an opaque the realtime service cursor. Channels returned here do not carry a member count.",
+      "summary": "List public community channels",
+      "description": "Lists the agency's public channels, whether or not the caller is in them, to find one to join: 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. Channels here carry no memberCount. Any member of the agency the request acts for may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
       "flags": [
         {
           "flag": "--cursor",
@@ -5702,8 +5714,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/channels",
-      "summary": "Create a company channel",
-      "description": "Creates a the realtime service group and room for a new channel, seeded with the creator plus any `initialMemberIds`, and with every non-deleted company user when `autoJoin` is set on a public channel. Emits a channel-created event. The caller must be an agency admin. Every `initialMemberIds` entry must be an active member of the company (400 ERROR_UNAUTHORIZED otherwise), and auto-join seeds active members only. Returns the channel including its member count.",
+      "summary": "Create a community channel",
+      "description": "Creates a channel in the agency's community and answers it with its memberCount. The creator is always a member; initialMemberIds adds people by userId, and autoJoin on a public channel adds everyone active in the agency. private makes it invite-only; writePolicy creator-only lets only the creator and the writers added later with PUT /community/channels/{channelId} post. Publishes app.CommunityChannel.created. Only the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for a caller who is not an admin, or for an initialMemberIds entry who is not an active member of the agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--auto-join",
@@ -5764,8 +5776,8 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/community/channels/{channelId}",
-      "summary": "Get a channel with members and writers",
-      "description": "Returns the channel, its member list and its writers, meaning the creator plus users granted explicit write access. Returns 404 when the room or group is missing. The channel must belong to the caller's company and the caller must be a member unless the channel is public.",
+      "summary": "Get a community channel",
+      "description": "Returns one channel of the agency's community with its memberCount, the userIds of its members, and its writers: its creator (isCreator) and anyone granted posting on a creator-only channel. A public channel answers to anyone in the agency, a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not; 400 ERROR_UNAUTHORIZED for a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5781,14 +5793,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "community",
-        "channels",
-        "join"
+        "channels"
       ],
-      "verb": "create",
+      "verb": "join",
       "httpMethod": "POST",
       "path": "/community/channels/{channelId}/join",
-      "summary": "Join a public channel",
-      "description": "Adds the caller to the channel's member group. Fails for private channels, which are invite-only, and for channels outside the caller's company. Joining a channel the caller is already in is a no-op that still reports success.",
+      "summary": "Join a community channel",
+      "description": "Adds the caller to a public channel of the agency's community; joining a channel they are already in changes nothing and still answers joined true. A private channel cannot be joined: one of its members or an admin adds people with POST /community/channels/{channelId}/members. Any member of the agency may call it. Errors: 400 ERROR_UNAUTHORIZED for a private channel or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5804,14 +5815,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "community",
-        "channels",
-        "leave"
+        "channels"
       ],
-      "verb": "create",
+      "verb": "leave",
       "httpMethod": "POST",
       "path": "/community/channels/{channelId}/leave",
-      "summary": "Leave a channel",
-      "description": "Removes the caller from the channel's member group. The channel must belong to the caller's company. There is no membership pre-check, so leaving a channel the caller was not in also reports success.",
+      "summary": "Leave a community channel",
+      "description": "Removes the caller from a channel of the agency's community and answers left true, also when they were not in it. Any member of the agency may call it. Errors: 400 ERROR_UNAUTHORIZED for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5832,8 +5842,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/channels",
-      "summary": "List the caller's channels",
-      "description": "Lists the company channels the caller can see: public ones through the company-wide group, and private ones they belong to, paginated by an opaque cursor. Channels returned here do not carry a member count.",
+      "summary": "List community channels",
+      "description": "Lists the channels of the agency's community that the caller can see: every public channel and the private ones they belong to, 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. Channels here carry no memberCount. Any member of the agency the request acts for may call it: the x-nicer-company header names it, or the caller's only agency. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
       "flags": [
         {
           "flag": "--cursor",
@@ -5862,8 +5872,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/channels/{channelId}/members",
-      "summary": "Add members to a channel",
-      "description": "Adds the given users to the channel's member group and returns the full updated member list. The channel must belong to the caller's company. On private channels the caller must be an admin or an existing member; public channels accept any company user. Every user added must be an active member of that company, or nothing is added (400 ERROR_UNAUTHORIZED).",
+      "summary": "Add people to a community channel",
+      "description": "Adds people of the agency, by userId (500 at most), to a channel of its community and answers the channel's whole member list. Anyone in the agency may add to a public channel; a private one takes one of its members or an admin. Adding someone already in it changes nothing. Errors: 400 ERROR_UNAUTHORIZED for a caller who may not add to a private channel, for a channel of another agency, or for a userId who is not an active member of the agency, and then nobody is added; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5893,8 +5903,9 @@ export const table: CommandTable = {
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/community/channels/{channelId}/members/{userId}",
-      "summary": "Remove a member from a channel",
-      "description": "Removes the given user from the channel's member group and emits a member-removed event. The channel must belong to the caller's company. On private channels the caller must be an admin or a member; on public channels an admin, or the user removing themselves.",
+      "summary": "Remove someone from a community channel",
+      "description": "Removes one person (userId) from a channel of the agency's community and publishes app.CommunityChannelMember.removed. On a public channel only an admin removes someone else, and anyone may remove themselves; on a private channel any of its members or an admin may remove anyone. Errors: 400 ERROR_UNAUTHORIZED for a caller who may not, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "confirmation": "Remove someone from a community channel. This deletes it.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5923,8 +5934,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/channels/{channelId}/members",
-      "summary": "List a channel's members",
-      "description": "Returns the member ids of the channel's the realtime service group. The channel must be one the caller may open: a channel of the company the request acts for, public or one the caller is in; any other id answers 404 ERROR_ITEM_NOT_FOUND.",
+      "summary": "List a community channel's members",
+      "description": "Returns the userIds of everyone in one channel of the agency's community. A public channel answers to anyone in the agency, a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not, a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5945,8 +5956,9 @@ export const table: CommandTable = {
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/community/channels/{channelId}",
-      "summary": "Update a channel's name or writers",
-      "description": "Patches the channel's name and description and/or its explicit writer list. Name and description changes require the creator or an admin. Writer changes additionally require the channel to use the creator-only write policy and are rejected otherwise, and the creator cannot be removed; every writer added must be an active member of the company (400 ERROR_UNAUTHORIZED otherwise). Returns the updated channel without a member count.",
+      "summary": "Update a community channel",
+      "description": "Changes a channel's name or description, or, on a creator-only channel, who may post (writersToAdd and writersToRemove, by userId), and answers the channel without a memberCount. Only the channel's creator or the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for any other caller, for writer changes on a channel where all members post, for removing the creator from the writers, for a writer who is not an active member of the agency, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "confirmation": "Update a community channel. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--channel-id",
@@ -5997,8 +6009,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/dm",
-      "summary": "Get or create a direct-message room",
-      "description": "Returns the direct-message room for the caller plus the given participants, deduplicated and sorted, creating it when it does not exist. The room id is a hash of the participant set, so repeated calls with the same participants return the same room. At least one other participant is required, and every participant must be an active member of the company the request acts for (400 ERROR_UNAUTHORIZED otherwise).",
+      "summary": "Open a community direct message",
+      "description": "Answers the direct-message conversation between the caller and the people in userIds, creating it when it does not exist yet: the same people always get the same conversation, so calling again never makes a second one. Every participant must be an active member of the agency the request acts for. Any member of the agency may call it. Errors: 400 ERROR_BODY_VALIDATION for a conversation with nobody but the caller; 400 ERROR_UNAUTHORIZED for a participant who is not an active member of the agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
       "flags": [
         {
           "flag": "--user-ids",
@@ -6020,8 +6032,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/community/dm",
-      "summary": "List the caller's direct messages",
-      "description": "Lists the company direct-message rooms the caller has access to, paginated by an opaque cursor. Rooms with fewer than two parsable participants are skipped.",
+      "summary": "List community direct messages",
+      "description": "Lists the direct-message conversations the caller is in at the agency the request acts for, 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. A conversation with fewer than two people is left out. Any member of the agency may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
       "flags": [
         {
           "flag": "--cursor",
@@ -6050,8 +6062,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/community/webhooks/liveblocks",
-      "summary": "Receive the realtime service webhook events",
-      "description": "Routes the realtime service events, covering thread and comment creation, notifications and room deletion, into community events. Not anonymous: the handler verifies the the realtime service webhook signature over the raw request body and rejects anything that fails.",
+      "summary": "Receive the community's realtime events",
+      "description": "Receives the events of the realtime service behind the community (new threads and comments, notifications, deleted rooms) and publishes them as community events. Only that service calls it: the handler verifies its signature over the raw request body and refuses anything that fails, so it is not anonymous.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -6063,7 +6075,7 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/config/{type}/{id}",
-      "summary": "Config get",
+      "summary": "Get a platform config row",
       "description": "Returns one platform-wide config row by type and id; AppVersion is the only type, by versionCode (`web` for the web apps). The web apps and the native app read it to show a maintenance screen (`isUnderMaintenance`) or ask for an update (`requiresUpdate`). Any signed-in caller may read it.",
       "flags": [
         {
@@ -6093,7 +6105,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/config/promotion",
       "summary": "Create a promotion",
-      "description": "Creates a promotion for the caller's company from a title, description, images, button label and optional price, tag and date window. Requires a company admin. Company, author and status are taken from the caller rather than the body.",
+      "description": "Creates a promotion for the agency the request acts for from a title, description, images and button label, with an optional price, tag and date window, and answers it with its promotionId. It is saved as a draft unless status says otherwise; the agency, its author and its last editor come from the caller, never from the body. Only the agency's admins may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
       "flags": [
         {
           "flag": "--button-name",
@@ -6179,7 +6191,8 @@ export const table: CommandTable = {
       "httpMethod": "DELETE",
       "path": "/config/promotion/{promotionId}",
       "summary": "Delete a promotion",
-      "description": "Deletes a promotion of the caller's company and returns the row as it was. Requires a company admin.",
+      "description": "Deletes one of the agency's promotions for good and answers it as it was. Only the agency's admins may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
+      "confirmation": "Delete a promotion. This deletes it.",
       "flags": [
         {
           "flag": "--promotion-id",
@@ -6203,7 +6216,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/config/promotion",
       "summary": "List promotions",
-      "description": "Returns the promotions of the caller's company. Available to any signed-in role, including travelers.",
+      "description": "Returns the promotions of the agency the request acts for, which its advisors see on the portal's Discover page. The agency's admins get every promotion, drafts and deactivated ones included; anyone else signed in to the agency, travelers included, gets only the published ones that have not ended. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -6217,7 +6230,8 @@ export const table: CommandTable = {
       "httpMethod": "PUT",
       "path": "/config/promotion/{promotionId}",
       "summary": "Update a promotion",
-      "description": "Patches any subset of a promotion's editable fields, leaving the rest untouched. Requires a company admin.",
+      "description": "Changes any of the editable fields of one of the agency's promotions, leaving the rest as they are, and answers the promotion as saved. Only the agency's admins may call it. Errors: 404 ERROR_ITEM_NOT_FOUND for a promotion the agency does not have; 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
+      "confirmation": "Update a promotion. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--promotion-id",
@@ -6305,10 +6319,10 @@ export const table: CommandTable = {
       "segments": [
         "config"
       ],
-      "verb": "submit",
+      "verb": "update",
       "httpMethod": "POST",
       "path": "/config/{type}",
-      "summary": "Config create",
+      "summary": "Create a platform config row",
       "description": "Creates a platform-wide config row of the given type; AppVersion is the only one. An AppVersion row is the version gate of one app (versionCode, `web` for the web apps): `isUnderMaintenance` puts every user of that app on a maintenance screen and `requiresUpdate` asks the native app to update. A row that already exists is never overwritten. Only Nicer staff may create an AppVersion row; an agency admin gets 403.",
       "flags": [
         {
@@ -6485,6 +6499,7 @@ export const table: CommandTable = {
       "path": "/crm/notes/{noteId}",
       "summary": "Delete a note",
       "description": "Deletes a note for good and publishes crm.note-changed.v1 with action DELETED. Answers the note's id with deleted set to true; deleting it again answers 404. Errors: 404 ERROR_ITEM_NOT_FOUND for a note there is not, or about a traveler or trip the caller may not see.",
+      "confirmation": "Delete a note. This deletes it.",
       "flags": [
         {
           "flag": "--note-id",
@@ -6558,6 +6573,7 @@ export const table: CommandTable = {
       "path": "/crm/notes/{noteId}",
       "summary": "Update a note",
       "description": "Replaces a note's text, kind or pin. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
+      "confirmation": "Update a note. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--note-id",
@@ -6813,6 +6829,7 @@ export const table: CommandTable = {
       "path": "/crm/settings",
       "summary": "Update the CRM settings",
       "description": "Replaces the sections of the settings the body names (customFields, defaultVisibility, segments, taskTemplates, webhooks) if the settings are still at the revision sent, and answers the settings as GET /crm/settings does, at the next revision. Each list sent replaces the stored one whole: an item sent with its id keeps it, one without is new and gets an id, and a stored item left out is deleted; a section left out stays as it is. A webhook sent without the webhookId of a stored one is new: its signing secret is in this answer, as that webhook's secret, and in no answer again, so store it now. Every delivery to the webhook is signed with it (X-Nicer-Signature). The change publishes crm.settings-updated.v1 with the sections it replaced. Admins only. Errors: 400 ERROR_BODY_VALIDATION, also for a body with the revision alone or two custom fields with one key; 403 ERROR_UNAUTHORIZED for anyone but an admin; 409 CRM_REVISION_CONFLICT when the settings changed since they were read: read them again.",
+      "confirmation": "Update the CRM settings. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--custom-fields",
@@ -6875,10 +6892,9 @@ export const table: CommandTable = {
     {
       "segments": [
         "crm",
-        "task-templates",
-        "apply"
+        "task-templates"
       ],
-      "verb": "create",
+      "verb": "apply",
       "httpMethod": "POST",
       "path": "/crm/task-templates/{templateId}/apply",
       "summary": "Apply a task template to a trip",
@@ -6990,6 +7006,7 @@ export const table: CommandTable = {
       "path": "/crm/tasks/{taskId}",
       "summary": "Delete a task",
       "description": "Deletes a task for good, taking it off its assignee's list and its day's reminders, and publishes crm.task-changed.v1 with action DELETED. Answers the task's id with deleted set to true; deleting it again answers 404. To close a task that was done, mark it completed with PUT /crm/tasks/{taskId} instead. Errors: 404 ERROR_ITEM_NOT_FOUND for a task there is not, or about a traveler or trip the caller may not see.",
+      "confirmation": "Delete a task. This deletes it.",
       "flags": [
         {
           "flag": "--task-id",
@@ -7334,6 +7351,7 @@ export const table: CommandTable = {
       "path": "/crm/travelers/{travelerId}",
       "summary": "Erase a traveler",
       "description": "Erases a traveler for good: their profile, documents, dates, relationships, notes, tasks, trips and timeline. Bookings already made keep their own copy of the travelers in commerce. To keep the traveler but hide them, archive them instead (isArchived on update). Answers the traveler's id with deleted set to true. Admins only. Errors: 403 ERROR_UNAUTHORIZED, 404 ERROR_ITEM_NOT_FOUND.",
+      "confirmation": "Erase a traveler. This deletes it.",
       "flags": [
         {
           "flag": "--traveler-id",
@@ -7383,10 +7401,9 @@ export const table: CommandTable = {
     {
       "segments": [
         "crm",
-        "travelers",
-        "import"
+        "travelers"
       ],
-      "verb": "create",
+      "verb": "import",
       "httpMethod": "POST",
       "path": "/crm/travelers/import",
       "summary": "Import travelers",
@@ -7409,10 +7426,9 @@ export const table: CommandTable = {
     {
       "segments": [
         "crm",
-        "travelers",
-        "invitation"
+        "travelers"
       ],
-      "verb": "create",
+      "verb": "invitation",
       "httpMethod": "POST",
       "path": "/crm/travelers/{travelerId}/invitation",
       "summary": "Invite a traveler",
@@ -7554,14 +7570,14 @@ export const table: CommandTable = {
     {
       "segments": [
         "crm",
-        "travelers",
-        "merge"
+        "travelers"
       ],
-      "verb": "create",
+      "verb": "merge",
       "httpMethod": "POST",
       "path": "/crm/travelers/{travelerId}/merge",
       "summary": "Merge a duplicate into a traveler",
       "description": "Merges duplicateTravelerId into this traveler and returns the traveler that stays: it keeps its values, fills its empty fields from the duplicate and takes its documents, notes, tasks, relationships, trips and account; the duplicate is removed and its id answers as this one. Without expand the answer is the traveler's own fields; expand adds members exactly as on GET /crm/travelers/{travelerId}, read once the merge is done. Requires an Idempotency-Key header: a retry with the same key, duplicate and expand answers the first result. Errors: 400 CRM_MERGE_SAME_TRAVELER, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for either traveler, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "confirmation": "Merge a duplicate into a traveler. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--traveler-id",
@@ -7603,6 +7619,7 @@ export const table: CommandTable = {
       "path": "/crm/travelers/{travelerId}",
       "summary": "Update a traveler",
       "description": "Replaces the sections of a traveler the body names and returns the traveler as it is now. Send the revision you read: a traveler changed since answers 409 CRM_REVISION_CONFLICT. An omitted section is kept, null clears it, and a list replaces the stored one; relationships are written on both travelers, and documents is the whole list of travel documents to keep. Only admins change the advisors. Without expand the answer is the traveler's own fields, with no read beyond the one that checks the traveler; expand adds members exactly as on GET /crm/travelers/{travelerId}, each read once the change is saved. Errors: 400 ERROR_BODY_VALIDATION (a documentId or dateId that is not the traveler's included), 400 ERROR_INVALID_QUERY for an expand name that is not a member, 400 CRM_RELATED_TRAVELER_NOT_FOUND, 403 ERROR_UNAUTHORIZED for an advisor changing the advisors, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_REVISION_CONFLICT.",
+      "confirmation": "Update a traveler. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--traveler-id",
@@ -8036,14 +8053,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "cruises",
-        "sso-url"
+        "cruises"
       ],
-      "verb": "create",
+      "verb": "sso-url",
       "httpMethod": "POST",
       "path": "/cruises/sso-url",
-      "summary": "Create a the cruise booking tool SSO link",
-      "description": "Authenticates with the the cruise partner using the platform API key and returns a single sign-on URL for the the cruise booking tool program for the calling user. Requires an authenticated user. The request body is accepted but ignored: the program is fixed and `userId` is never read. Upstream failures surface as 500 `GTC_AUTHENTICATION_FAILED` or `GTC_SSO_URL_FAILED`.",
+      "summary": "Get a cruise booking sign-on link",
+      "description": "Signs in to the cruise booking partner with Nicer's own credentials and answers a single sign-on link that opens its booking tool as the caller. Any signed-in person may call it. The body is accepted but ignored: the program is fixed and userId is never read. When the partner fails, the answer is a 500 error.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -8057,6 +8073,7 @@ export const table: CommandTable = {
       "path": "/favorites",
       "summary": "Remove a saved place",
       "description": "Removes a saved place from the caller's list. Removing a place that is not saved succeeds too, so a double tap never errors.",
+      "confirmation": "Remove a saved place. This deletes it.",
       "flags": [
         {
           "flag": "--kind",
@@ -8115,6 +8132,7 @@ export const table: CommandTable = {
       "path": "/favorites/share",
       "summary": "Stop sharing the caller's saved list",
       "description": "Stops sharing the caller's saved list: the link stops working at once, and sharing again creates a new one. Idempotent.",
+      "confirmation": "Stop sharing the caller's saved list. This deletes it.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -8283,7 +8301,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/identity/admin/hosts",
       "summary": "List booking-site hostnames",
-      "description": "Every agency hostname on the platform (booking sites, portals and Pay), for support.",
+      "description": "Every agency hostname on the platform (booking sites, portals and Pay), for support, filtered by app and status when they are sent. Nicer staff only.",
       "flags": [
         {
           "flag": "--app",
@@ -8327,6 +8345,7 @@ export const table: CommandTable = {
       "path": "/identity/admin/user/{id}",
       "summary": "Change a member's settings or role in an agency",
       "description": "Changes a person's membership in the agency the request acts for (x-nicer-company): the settings noLeads, bookingAccessEnabled, hasAdvisorPortalAccess and isTestUser, and the role, between advisor and admin. It never changes the person's account, their contact details or their memberships in other agencies. Only the agency's admins and Nicer staff may call it, and staff must name the agency. The legacy company-level superadmin membership is Nicer staff's: only staff change its settings, and its role stays. The agency always keeps at least one admin; an admin may change themself under the same rule. A change of role publishes identity.company-member-role-changed.v1, a change of a setting identity.company-member-settings-changed.v1, and turning an advisor's portal access off app.CompanyMember.removed; the person's next token reflects the membership as it now stands. A request that changes nothing writes nothing. Answers the membership as it now stands. Errors: 400 ERROR_MALFORMED_BODY (not JSON), 400 ERROR_BODY_VALIDATION (an unknown field, a value of the wrong type, or nothing to change), 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin changing the legacy superadmin membership), 409 ERROR_IDENTITY_INVALID_ROLE (a role change on the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while this change was made: read it again).",
+      "confirmation": "Change a member's settings or role in an agency. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--id",
@@ -8393,7 +8412,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/agreement",
-      "summary": "Agreement create",
+      "summary": "Publish an advisor agreement",
+      "description": "Publishes a new version of the advisor agreement of the agency the request acts for, with the text sent: it is numbered after the existing versions, every earlier draft or published version is terminated, and every advisor must sign the new one. Answers the new version. Agency admins and Nicer staff only.",
       "flags": [
         {
           "flag": "--content",
@@ -8416,8 +8436,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/agreement",
-      "summary": "Agreement get",
-      "description": "Returns the published advisor agreement of the agency the caller acts for, with its text and version.",
+      "summary": "List the published advisor agreements",
+      "description": "Returns the published advisor agreement of the agency the caller acts for, with its text and version; items is empty while the agency has none. Any signed-in member of the agency the request acts for may read it.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -8425,14 +8445,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "identity",
-        "agreement",
-        "sign"
+        "agreement"
       ],
-      "verb": "create",
+      "verb": "sign",
       "httpMethod": "POST",
       "path": "/identity/agreement/sign",
-      "summary": "Agreement sign",
-      "description": "Signs the agency's published agreement for the calling advisor: stores their signature (their name as they typed it), their IP address and the signed PDF. An agreement is signed once.",
+      "summary": "Sign the advisor agreement",
+      "description": "Signs the agency's published agreement for the calling advisor: stores their signature (their name as they typed it), their IP address and the signed PDF. An agreement is signed once. Answers the signature without the IP address or where the PDF is stored. Advisors and admins of the agency the request acts for sign for themselves. Errors: 400 ERROR_ITEM_NOT_FOUND for an agreement the agency does not have, 400 AGREEMENT_NOT_PUBLISHED for a version that is not the published one, 400 AGREEMENT_ALREADY_ACCEPTED when the caller signed it already.",
       "flags": [
         {
           "flag": "--agreement-id",
@@ -8461,7 +8480,7 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/agreement/user/{userId}",
-      "summary": "Agreement user status",
+      "summary": "Get a member's agreement signatures",
       "description": "Lists every agreement version of the active agency with whether the given user signed it, their acceptance and a short-lived link to the signed PDF. Agency admins and Nicer staff only.",
       "flags": [
         {
@@ -8487,7 +8506,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/identity/booking-site/hosts",
       "summary": "Add a booking-site hostname",
-      "description": "Adds a Nicer subdomain or a custom domain to the agency's booking site, or to an advisor's site when the agency allows advisor pages. A custom domain may instead open the agency's portal or Pay (`app`), which only its admins add. A custom domain starts in PENDING_DNS with the CNAME target to create.",
+      "description": "Adds a Nicer subdomain or a custom domain to the agency's booking site, or to an advisor's site when the agency allows advisor pages. A custom domain may instead open the agency's portal or Pay (`app`), which only its admins add. A custom domain starts in PENDING_DNS with the CNAME target to create. Admins add any hostname for the agency; an advisor adds one only for their own page, while the agency allows advisor pages.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -8504,7 +8523,8 @@ export const table: CommandTable = {
       "httpMethod": "DELETE",
       "path": "/identity/booking-site/hosts/{host}",
       "summary": "Remove a booking-site hostname",
-      "description": "Removes a hostname. A Nicer subdomain becomes an alias (handles are never released); a custom domain moves to REMOVING while its CloudFront tenant and certificate are deleted.",
+      "description": "Removes a hostname. A Nicer subdomain becomes an alias (handles are never released); a custom domain moves to REMOVING while its certificate and delivery setup are deleted. Admins remove any of the agency's hostnames, a portal or Pay domain included; an advisor removes only their own page's, while the agency allows advisor pages.",
+      "confirmation": "Remove a booking-site hostname. This deletes it.",
       "flags": [
         {
           "flag": "--host",
@@ -8523,14 +8543,13 @@ export const table: CommandTable = {
       "segments": [
         "identity",
         "booking-site",
-        "hosts",
-        "retry"
+        "hosts"
       ],
-      "verb": "create",
+      "verb": "retry",
       "httpMethod": "POST",
       "path": "/identity/booking-site/hosts/{host}/retry",
       "summary": "Retry a custom domain",
-      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll and answers with what it shows instead of the CNAME in `lastError`.",
+      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll and answers with what it shows instead of the CNAME in `lastError`. Admins retry any of the agency's custom domains, a portal or Pay domain included; an advisor retries only their own page's, while the agency allows advisor pages.",
       "flags": [
         {
           "flag": "--host",
@@ -8554,7 +8573,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/identity/booking-site",
       "summary": "Get the booking site",
-      "description": "The active agency's booking site: theme, switches, advisor-pages policy, the link the caller shares, and the agency's hostnames, each with the app it opens (booking site, portal or Pay).",
+      "description": "The active agency's booking site: theme, switches, advisor-pages policy, the link the caller shares, and the agency's hostnames, each with the app it opens (booking site, portal or Pay). Advisors and admins of the agency: an admin sees every hostname and every advisor page, an advisor the agency's booking-site hostnames and their own page's.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -8602,7 +8621,8 @@ export const table: CommandTable = {
       "httpMethod": "PUT",
       "path": "/identity/booking-site",
       "summary": "Update the booking site",
-      "description": "Updates the active agency's booking-site theme, advisor-pages policy, Nicer subdomain or on/off switch.",
+      "description": "Updates the active agency's booking-site theme, advisor-pages policy, Nicer subdomain or on/off switch, and answers the booking site as it now stands. branding replaces the whole theme. Agency admins and Nicer staff only.",
+      "confirmation": "Update the booking site. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--advisor-sites",
@@ -8647,7 +8667,7 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/company/{companyName}/agreements",
-      "summary": "Company agreement list",
+      "summary": "List agreement signatures",
       "description": "Lists the agreement acceptances of an agency, each with the signer's name and email and a short-lived link to the signed PDF. Agency admins for their own agency, and Nicer staff for any.",
       "flags": [
         {
@@ -8671,7 +8691,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/company",
-      "summary": "Company create",
+      "summary": "Create an agency",
+      "description": "Creates an agency, active, with the companyName and displayName sent and an optional starting config, makes the caller its first member, and publishes both. Answers the new agency. Nicer staff only. Errors: 400 COMPANY_ALREADY_EXISTS for a companyName already taken.",
       "flags": [
         {
           "flag": "--company-name",
@@ -8706,7 +8727,7 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/company/{companyName}",
-      "summary": "Company get",
+      "summary": "Get an agency",
       "description": "Returns an agency's company record: display name, status and configuration (locale, timezone, branding, booking-site switches, and for its admins and Nicer staff the email sending domain). Any active member of the agency, and Nicer staff.",
       "flags": [
         {
@@ -8728,7 +8749,7 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/company",
-      "summary": "Company list mine",
+      "summary": "List my agencies",
       "description": "Lists the agencies the caller is an active member of, each with their role in it and its company record, and names the agency the request acts for. The record carries the email sending domain only for the agencies where the caller is an admin; Nicer staff get every agency, each whole.",
       "flags": [],
       "headers": [],
@@ -8745,6 +8766,7 @@ export const table: CommandTable = {
       "path": "/identity/company/{companyName}/member/{userId}",
       "summary": "Remove a member from an agency",
       "description": "Removes a person from an agency's staff. The membership is kept with status removed, so the person's next token, when it is issued or refreshed, no longer carries the agency, and app.CompanyMember.removed is published, which tells the CRM to leave the travelers they served for an admin to reassign. The person's account, and their memberships in other agencies, are untouched. Only an admin of the agency, or Nicer staff, may call it; staff must name the agency, and companyName in the path must be the agency the request acts for (x-nicer-company). The legacy company-level superadmin membership is Nicer staff's, and only staff remove it. An admin may remove themself unless they are the agency's last admin. Errors: 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff, or the path names another agency), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin removing the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while it was removed: read it again).",
+      "confirmation": "Remove a member from an agency. This deletes it.",
       "flags": [
         {
           "flag": "--company-name",
@@ -8775,7 +8797,7 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/company/{companyName}/member/{userId}",
-      "summary": "Company member",
+      "summary": "Get a member's settings",
       "description": "Returns a person's membership in an agency with the onboarding flags the portal reads: role, status, settings, documents, and whether they must still sign the current agreement, with its text. A person reads their own in the agency they act for; an admin or Nicer staff anyone's there.",
       "flags": [
         {
@@ -8799,14 +8821,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "identity",
-        "company",
-        "switch"
+        "company"
       ],
-      "verb": "create",
+      "verb": "switch",
       "httpMethod": "POST",
       "path": "/identity/company/{companyName}/switch",
-      "summary": "Company switch",
-      "description": "Makes an agency the one the caller acts for: checks they are an active member with portal access (Nicer staff enter any agency), writes it as their active company and role on their account and publishes the switch. The portal refreshes its token afterwards.",
+      "summary": "Switch the active agency",
+      "description": "Makes an agency the one the caller acts for: checks they are an active member with portal access (Nicer staff enter any agency, a suspended one included), writes it as their active company and role on their account and publishes the switch. The portal refreshes its token afterwards. Any signed-in person, for themself. Errors: 400 COMPANY_NOT_AVAILABLE for an agency there is not or one that is suspended, 400 ERROR_UNAUTHORIZED for an agency the caller is not an active member of or whose portal is closed to them.",
       "flags": [
         {
           "flag": "--company-name",
@@ -8827,7 +8848,8 @@ export const table: CommandTable = {
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/company/{companyName}",
-      "summary": "Company update",
+      "summary": "Update an agency",
+      "description": "Changes the agency's display name and its card: of config, only locale, timezone and the branding's logoUrl, faviconUrl and primaryColor are written, and those three are replaced by what is sent, so one left out is cleared. The rest of the theme, the booking-site switches and the email sending domain are kept: they change through their own routes. Only Nicer staff change status (active or suspended). Publishes the change and answers the agency as it now stands. Agency admins and Nicer staff, for the agency the request acts for only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a status change by anyone but Nicer staff, 400 ERROR_ITEM_NOT_FOUND for another agency or one there is not.",
       "flags": [
         {
           "flag": "--company-name",
@@ -8876,7 +8898,7 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/company/users",
-      "summary": "Company users list",
+      "summary": "List the agency's team",
       "description": "Lists the active agency's staff (advisors and admins) with their membership settings, and its pending staff invitations. Agency admins; Nicer staff may name another agency with companyName.",
       "flags": [],
       "headers": [
@@ -8893,7 +8915,8 @@ export const table: CommandTable = {
       "httpMethod": "DELETE",
       "path": "/identity/email-domain",
       "summary": "Remove the email sending domain",
-      "description": "Stops sending from the agency's own domain: its emails come from Nicer's domain again and the domain is removed from SES. Agency admins only.",
+      "description": "Stops sending from the agency's own domain: its emails come from Nicer's domain again and the domain is removed from the email service, so using it again means setting it and adding its DNS records anew. Answers status NONE. Agency admins only.",
+      "confirmation": "Remove the email sending domain. This deletes it.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -8909,7 +8932,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/identity/email-domain",
       "summary": "Get the email sending domain",
-      "description": "The agency's own email sending domain: the DKIM records to add at its DNS provider and whether SES has verified them. Checks SES again while the domain is pending. Agency admins only.",
+      "description": "The agency's own email sending domain: the DKIM records to add at its DNS provider and whether the email service has verified them. Asks the email service again while the domain is pending. Agency admins only.",
       "flags": [],
       "headers": [
         "x-nicer-company"
@@ -8925,7 +8948,8 @@ export const table: CommandTable = {
       "httpMethod": "PUT",
       "path": "/identity/email-domain",
       "summary": "Set the email sending domain",
-      "description": "Starts sending the agency's emails from its own domain: registers the domain with SES under the agency's own tenant and returns the three DKIM records to add. Emails keep coming from Nicer's domain until they verify. Agency admins only.",
+      "description": "Starts sending the agency's emails from its own domain: registers the domain with the email service under a sender identity of the agency's own and returns the three DKIM records to add. Emails keep coming from Nicer's domain until they verify. A different domain replaces the current one; the same domain again changes nothing. Agency admins only.",
+      "confirmation": "Set the email sending domain. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--domain",
@@ -8966,10 +8990,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "identity",
-        "email-test"
+        "identity"
       ],
-      "verb": "create",
+      "verb": "email-test",
       "httpMethod": "POST",
       "path": "/identity/email-test",
       "summary": "Send a test email",
@@ -9011,8 +9034,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/flag",
-      "summary": "Flag list",
-      "description": "Returns the feature flags that apply to the caller (their own, their active agency's and the global ones), one per flag, with a true value winning.",
+      "summary": "List my feature flags",
+      "description": "Returns the feature flags that apply to the caller (their own, their active agency's and the global ones), one per flag, with a true value winning. Any signed-in person, for themself.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9021,10 +9044,9 @@ export const table: CommandTable = {
       "segments": [
         "identity",
         "invitations",
-        "registration",
-        "accept"
+        "registration"
       ],
-      "verb": "create",
+      "verb": "accept",
       "httpMethod": "POST",
       "path": "/identity/invitations/registration/accept",
       "summary": "Accept a portal invitation after email OTP verification",
@@ -9088,10 +9110,9 @@ export const table: CommandTable = {
       "segments": [
         "identity",
         "invitations",
-        "registration",
-        "lookup"
+        "registration"
       ],
-      "verb": "create",
+      "verb": "lookup",
       "httpMethod": "POST",
       "path": "/identity/invitations/registration/lookup",
       "summary": "Find the portal invitation for a contact the caller verified",
@@ -9138,7 +9159,8 @@ export const table: CommandTable = {
       "verb": "create",
       "httpMethod": "POST",
       "path": "/identity/invite",
-      "summary": "Invite create",
+      "summary": "Invite a person to the agency's staff",
+      "description": "Invites a person to the staff of the agency the request acts for, as an advisor or an admin (role), by email, phoneNumber, givenName and familyName, and sends them the invitation unless sendMessage is false. A person who already has a staff account joins the agency at once instead, with the role sent, and the answer is that membership with alreadyMember true; otherwise the answer is the pending invitation. Travelers are invited from the CRM (POST /crm/travelers/{travelerId}/invitation), and a contact that belongs to a traveler's account is refused with 409 ERROR_USER_IS_TRAVELER unless that account was opened from a staff invitation. Agency admins only; only Nicer staff name another agency with companyName.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9151,8 +9173,9 @@ export const table: CommandTable = {
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/identity/{userId}/invite/{inviteId}",
-      "summary": "Invite delete",
+      "summary": "Cancel a staff invitation",
       "description": "Cancels a pending staff invitation of the acting agency and frees its email and phone lookup rows when nothing else uses them. An admin cancels any of the agency's; anyone else only one they sent.",
+      "confirmation": "Cancel a staff invitation. This deletes it.",
       "flags": [
         {
           "flag": "--user-id",
@@ -9175,13 +9198,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "identity",
-        "invite",
-        "resend"
+        "invite"
       ],
-      "verb": "create",
+      "verb": "resend",
       "httpMethod": "POST",
       "path": "/identity/invite/resend",
-      "summary": "Invite resend",
+      "summary": "Resend a staff invitation",
+      "description": "Sends a pending staff invitation of the agency the request acts for again, found by the email or the phoneNumber it went to, and gives it seven more days; at most four times. Agency admins only. Errors: 400 ERROR_MALFORMED_BODY without an email or a phone number, 404 ERROR_ITEM_NOT_FOUND without a pending staff invitation for it that the caller may resend, 403 ERROR_UNAUTHORIZED for a caller who is not an admin, 409 ERROR_INVITE_RESEND_LIMIT_EXCEEDED past the fourth time.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9190,14 +9213,13 @@ export const table: CommandTable = {
       "segments": [
         "identity",
         "join",
-        "registration",
-        "status"
+        "registration"
       ],
-      "verb": "create",
+      "verb": "status",
       "httpMethod": "POST",
       "path": "/identity/join/registration/status",
       "summary": "Check a paid application using its private browser reference",
-      "description": "Tells the Join page whether a paid application, found by its private browser reference, is ready to register, still pending or expired.",
+      "description": "Tells the Join page whether a paid application, found by its private browser reference, is ready to register, still pending or expired; once it is ready, registrationUrl is the address where the applicant registers. Anyone holding the reference may call it, without a token.",
       "flags": [
         {
           "flag": "--reference",
@@ -9219,7 +9241,7 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/member/search",
-      "summary": "Member search",
+      "summary": "Search the agency's advisors",
       "description": "Searches the active agency's advisors and admins by part of their name, email, phone, username or id and returns their names and avatars, led by the agency's AI assistant user. Any signed-in caller with an active agency.",
       "flags": [
         {
@@ -9249,8 +9271,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/onboarding/status",
-      "summary": "Onboarding status",
-      "description": "Returns the caller's onboarding status at the agency they act for, computed on read: profile complete, documents uploaded, the current agreement signed and when, onboarding completed and the Join fee paid.",
+      "summary": "Get my onboarding status",
+      "description": "Returns the caller's onboarding status at the agency they act for, computed on read: profile complete, documents uploaded, the current agreement signed and when, onboarding completed and the Join fee paid. Any signed-in person, for themself, at the agency the request acts for.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9264,8 +9286,8 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/public/company/{companyName}",
-      "summary": "Company public get",
-      "description": "Returns an agency's display name, booking-site theme and addresses (its booking site, portal and Pay, on its own domains once live) to anyone, for the Pay page and booking site that paint the agency and link to its other apps before anyone signs in.",
+      "summary": "Get an agency's public profile",
+      "description": "Returns an agency's display name, booking-site theme and addresses (its booking site, portal and Pay, on its own domains once live) to anyone, for the Pay page and booking site that paint the agency and link to its other apps before anyone signs in. Anyone may call it, without a token. Errors: 404 ERROR_ITEM_NOT_FOUND for an agency there is not.",
       "flags": [
         {
           "flag": "--company-name",
@@ -9288,7 +9310,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/identity/public/site/{host}",
       "summary": "Resolve a booking site",
-      "description": "Resolves a live hostname to the app it opens (booking site, portal or Pay), its agency, theme, addresses and, on a booking site, its advisor. With `ref`, a booking site also returns that advisor's card when they are an active member of the site's agency.",
+      "description": "Resolves a live hostname to the app it opens (booking site, portal or Pay), its agency, theme, addresses and, on a booking site, its advisor. With `ref`, a booking site also returns that advisor's card when they are an active member of the site's agency. Anyone may call it, without a token; the answer is cached at the edge.",
       "flags": [
         {
           "flag": "--host",
@@ -9311,14 +9333,13 @@ export const table: CommandTable = {
     {
       "segments": [
         "identity",
-        "referral",
-        "claim"
+        "referral"
       ],
-      "verb": "create",
+      "verb": "claim",
       "httpMethod": "POST",
       "path": "/identity/referral/claim",
       "summary": "Claim a booking-site referral",
-      "description": "Links the signed-in traveler to the referring advisor of a booking site when the traveler has no deliberate advisor yet.",
+      "description": "Links the signed-in traveler to the referring advisor of a booking site when the traveler has no deliberate advisor yet; a traveler who already has one is never moved. result says what happened, and companyChanged that the session must be refreshed before the next call. Any signed-in person, for themself.",
       "flags": [
         {
           "flag": "--host",
@@ -9346,7 +9367,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/{userId}/referrals",
-      "summary": "Referral list",
+      "summary": "List a person's referrals",
+      "description": "Lists the people someone referred to the agency the request acts for: those they invited who joined (type User) and their invitations not accepted yet (type Invite), each with its date and name. Pages with limit and nextToken. Advisors and admins read their own; an admin also those of an active member of the agency, and Nicer staff anyone's. Errors: 400 ERROR_UNAUTHORIZED for someone else's referrals the caller may not read.",
       "flags": [
         {
           "flag": "--user-id",
@@ -9367,7 +9389,9 @@ export const table: CommandTable = {
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/identity/user/{id}",
-      "summary": "User delete",
+      "summary": "Close an account",
+      "description": "Closes a person's account everywhere: marks it deleted, removes their sign-in, frees their email and phone number, and publishes their removal from every agency they worked for, which leaves the travelers they served there for its admins to reassign. Answers the account as it was marked. A person may close their own account; an agency admin only the account of someone who belongs to the agency the request acts for and to no other; Nicer staff anyone's. Errors: 403 ERROR_UNAUTHORIZED for an account the caller may not close.",
+      "confirmation": "Close an account. This deletes it.",
       "flags": [
         {
           "flag": "--id",
@@ -9388,7 +9412,7 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/identity/user/{id}",
-      "summary": "User by id get",
+      "summary": "Get a person's profile",
       "description": "Returns a person's profile by user id. Anyone, signed in or not, gets their name, avatar, biography and Instagram, as a shared itinerary shows the advisor behind it. Their email, phone, agency and role go only to the person themself, to Nicer staff, and to the advisors and admins of an agency the person is an active member of.",
       "flags": [
         {
@@ -9410,7 +9434,7 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/user",
-      "summary": "User get",
+      "summary": "Get my account",
       "description": "Returns the signed-in person's own account profile: names, contact, avatar, biography, location, time zone, and the agency and role of their last switch.",
       "flags": [],
       "headers": [],
@@ -9424,7 +9448,8 @@ export const table: CommandTable = {
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/identity/user",
-      "summary": "User update",
+      "summary": "Update my account",
+      "description": "Changes the signed-in person's own account: givenName, familyName, email, biography, calendarUrl, instagram, location, zoneinfo and tourProgress; companyName, only as the agency the request acts for; and their bookingAccessEnabled and onboardingCompleted settings at that agency, which need it to be named (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise). A new email is also the one they sign in with, in every agency. Any other field is refused. Answers the account as it now stands. Any signed-in person, for their own account only.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9437,7 +9462,8 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/identity/users",
-      "summary": "Users list",
+      "summary": "List the agency's people",
+      "description": "Lists people of the agency the request acts for, a page at a time with limit and nextToken; hasMore says whether another page follows. An admin gets the agency's users, each with their membership settings there, and its pending invitations in items; an advisor gets the accounts of the travelers they serve at the agency. For an admin, the where and fields query parameters narrow the rows and the fields each one carries. Advisors and admins only. Errors: 400 ERROR_UNAUTHORIZED for any other caller.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9445,13 +9471,12 @@ export const table: CommandTable = {
     {
       "segments": [
         "identity",
-        "users",
-        "resolve"
+        "users"
       ],
-      "verb": "create",
+      "verb": "resolve",
       "httpMethod": "POST",
       "path": "/identity/users/resolve",
-      "summary": "Users resolve",
+      "summary": "Get the names of users",
       "description": "Returns the names and avatars of up to 200 users by id, with the agency's AI assistant user first when its id is among them. Only the caller and the people who share an active agency with them are resolved (anyone for Nicer staff); the other ids are left out, as unknown ones are.",
       "flags": [
         {
@@ -9473,8 +9498,8 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/internova/{internovaId}",
-      "summary": "Internova get",
-      "description": "Returns one hotel of the Internova SELECT and CURATED program, as stored by the nightly catalog sync, with an absolute URL for each photo. Any signed-in caller may read it; 404 ERROR_ITEM_NOT_FOUND when no hotel has that id.",
+      "summary": "Get a preferred hotel",
+      "description": "Returns one hotel of the preferred hotel programs (program SELECT or CURATED), as the nightly catalog sync stores it, with an absolute URL for each photo. Any signed-in person may call it. Errors: 404 ERROR_ITEM_NOT_FOUND when no hotel has that id.",
       "flags": [
         {
           "flag": "--internova-id",
@@ -9494,18 +9519,17 @@ export const table: CommandTable = {
       "verb": "list",
       "httpMethod": "GET",
       "path": "/internova",
-      "summary": "Internova list",
-      "description": "Lists the hotels of the Internova SELECT and CURATED program for the portal's Internova hotels page, filtered by the portal's encoded `where` tree, reduced to `fields` and paged by `limit` and the page number in `nextToken`, with the total count. Reads the whole catalog on every call. Any signed-in caller may read it.",
+      "summary": "List preferred hotels",
+      "description": "Lists the hotels of the preferred hotel programs (program SELECT or CURATED) as the nightly catalog sync stores them, filtered by the encoded `where` tree the portal sends, reduced to the attributes in `fields` (comma-separated), 10 a page unless `limit` says otherwise, with `nextToken` the page number counted from 0. The answer carries the page's items, `nextToken` and `prevToken` (null at either end), the total count (`countHotel`), the number of pages (`countPages`) and how many items it shows (`showing`). Reads the whole catalog on every call. Any signed-in person may call it.",
       "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "maintenance-tasks",
-        "send-email"
+        "maintenance-tasks"
       ],
-      "verb": "create",
+      "verb": "send-email",
       "httpMethod": "POST",
       "path": "/maintenance-tasks/send-email",
       "summary": "Send email",
@@ -9659,10 +9683,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "stripe-support",
-        "webhook"
+        "stripe-support"
       ],
-      "verb": "create",
+      "verb": "webhook",
       "httpMethod": "POST",
       "path": "/stripe-support/webhook",
       "summary": "Stripe webhook",
@@ -9679,7 +9702,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/tokenization",
       "summary": "Tokenize a sealed card",
-      "description": "Opens a card envelope the checkout sealed in the browser to the card intake key, validates the card and stores it encrypted, and answers its brand, last four digits and payment method id. The caller is authorized through commerce before the envelope is opened; the same handler serves `POST /tokenization/payment-link` for a payment-link session.",
+      "description": "Opens a card envelope the checkout sealed in the browser to the card intake key, validates the card and stores it encrypted, and answers its brand, last four digits and payment method id. Any signed-in person may call it: commerce authorizes the card for them before the envelope is opened. The same handler serves `POST /tokenization/payment-link` for a payment-link session.",
       "flags": [
         {
           "flag": "--sealed",
@@ -9722,7 +9745,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/tokenization/intake-key",
       "summary": "Card intake public key",
-      "description": "Returns the public key the checkout seals card data to before calling the tokenization routes, with the algorithm and key id the envelope must carry. Cacheable for an hour.",
+      "description": "Returns the public key the checkout seals card data to before calling the tokenization routes, with the algorithm and key id the envelope must carry. Cacheable for an hour. Anyone may call it, without a token: the key is public.",
       "flags": [],
       "headers": [],
       "hasBody": false
@@ -9851,7 +9874,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/travelers-trip",
       "summary": "Create a trip",
-      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it.",
+      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it. Any signed-in person may call it.",
       "flags": [
         {
           "flag": "--assigned-advisor-user-id",
@@ -10066,7 +10089,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/travelers-trip/{travelersTripId}/header-photos",
       "summary": "Refresh a trip's header photos",
-      "description": "Gives each destination a header photo it can show: one without a photo, with an expiring Google photo, with the old picker's 500 px thumbnail or with a photo the media CDN can no longer serve gets a landscape hero picked for the place. An advisor's own upload is kept while it loads. Anyone who can see the trip may ask; nothing they send is stored, and the trip comes back as it is now.",
+      "description": "Gives each destination of the trip a header photo it can show: a destination without a photo, with a place photo that expires, with the old picker's 500 px thumbnail or with a photo the media CDN can no longer serve gets a landscape photo picked for the place, saved on the trip. An advisor's own upload is kept while it loads. Anyone who can see the trip may call it; nothing they send is stored, and the answer is the trip as it is now.",
       "flags": [
         {
           "flag": "--travelers-trip-id",
@@ -10081,14 +10104,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip",
-        "invite"
+        "travelers-trip"
       ],
-      "verb": "create",
+      "verb": "invite",
       "httpMethod": "POST",
       "path": "/travelers-trip/{travelersTripId}/invite",
       "summary": "Invite a traveler to a trip",
-      "description": "Invites a travel companion to a trip. A phone number, an email address or a name is enough. A person with a Nicer account joins the trip at once; a person without one becomes a traveler of the agency on the trip in the CRM, and joins the trip when they sign up, so a group can be assembled before everyone has an account. Returns the trip.",
+      "description": "Invites a travel companion to a trip. A phone number, an email address or a name is enough. A person with a Nicer account joins the trip at once; a person without one becomes a traveler of the agency on the trip in the CRM, and joins the trip when they sign up, so a group can be assembled before everyone has an account. Returns the trip. Anyone who can see the trip may call it: the people on it, its advisor of record, the admins of the agency that owns it and Nicer staff.",
       "flags": [
         {
           "flag": "--travelers-trip-id",
@@ -10189,14 +10211,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip",
-        "toggle-archive"
+        "travelers-trip"
       ],
-      "verb": "create",
+      "verb": "toggle-archive",
       "httpMethod": "POST",
       "path": "/travelers-trip/{travelersTripId}/toggle-archive",
       "summary": "Archive or restore a trip",
-      "description": "Archives or restores a trip for the caller only. Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it. Nothing is deleted.",
+      "description": "Archives or restores a trip for the caller only. Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it. Nothing is deleted. Anyone who can see the trip may call it: the people on it, its advisor of record, the admins of the agency that owns it and Nicer staff.",
       "flags": [
         {
           "flag": "--travelers-trip-id",
@@ -10224,7 +10245,7 @@ export const table: CommandTable = {
       "httpMethod": "PUT",
       "path": "/travelers-trip/{travelersTripId}",
       "summary": "Update a trip",
-      "description": "Edits a trip in place. Every field is optional; only what you send changes. Moving `tripStartDate` or `tripEndDate` is checked against the segments already in the itinerary, so a date change that would orphan a booked segment is rejected instead of silently breaking the trip.",
+      "description": "Edits a trip in place. Every field is optional; only what you send changes. Moving `tripStartDate` or `tripEndDate` is checked against the segments already in the itinerary, so a date change that would orphan a booked segment is rejected instead of silently breaking the trip. The trip's primary traveler, its advisor of record (or the advisor who booked it for themselves), the admins of the agency that owns it and Nicer staff may call it; anyone else is refused (ERROR_UNAUTHORIZED).",
       "flags": [
         {
           "flag": "--travelers-trip-id",
@@ -10469,10 +10490,9 @@ export const table: CommandTable = {
     {
       "segments": [
         "trip-itinerary",
-        "public",
-        "approve-segment"
+        "public"
       ],
-      "verb": "create",
+      "verb": "approve-segment",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/public/approve-segment",
       "summary": "Approve a segment from a shared link",
@@ -10499,14 +10519,14 @@ export const table: CommandTable = {
     {
       "segments": [
         "trip-itinerary",
-        "public",
-        "select-option-segment"
+        "public"
       ],
-      "verb": "create",
+      "verb": "select-option-segment",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/public/select-option-segment",
       "summary": "Choose an option from a shared link",
       "description": "Records the traveler's choice among the options offered on a segment of a shared itinerary. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
+      "confirmation": "Choose an option from a shared link. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--trip-itinerary-id",
@@ -10528,14 +10548,14 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary",
-        "segment"
+        "trip-itinerary"
       ],
-      "verb": "create",
+      "verb": "segment",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/segment",
       "summary": "Add, edit or remove segments",
       "description": "Applies a list of operations to one itinerary's segments and re-synchronises the trip dates. `add` may omit the segment id — the API derives a stable one from the content, so repeating the same add is a no-op rather than a duplicate. A segment that is paid, held or booked is frozen: `update` and `delete` on it are refused. Prices are minor units (cents).",
+      "confirmation": "Add, edit or remove segments. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--trip-itinerary-id",
@@ -10557,10 +10577,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary",
-        "send"
+        "trip-itinerary"
       ],
-      "verb": "create",
+      "verb": "send",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/send",
       "summary": "Send an itinerary to travelers",
@@ -10601,6 +10620,7 @@ export const table: CommandTable = {
       "path": "/trip-itinerary/{tripItineraryId}",
       "summary": "Update a trip itinerary",
       "description": "Changes the itinerary's status, mode, trip cost, notes or attachments, and re-synchronizes the trip's start and end dates with the segments. A field left out keeps its stored value; in AUTO mode the trip cost is always the sum of the segments. Requires an advisor.",
+      "confirmation": "Update a trip itinerary. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--trip-itinerary-id",
@@ -10654,10 +10674,9 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary",
-        "webhook"
+        "trip-itinerary"
       ],
-      "verb": "create",
+      "verb": "webhook",
       "httpMethod": "POST",
       "path": "/trip-itinerary/{tripItineraryId}/webhook",
       "summary": "Add itinerary segments from a partner",
@@ -10688,8 +10707,9 @@ export const table: CommandTable = {
       "verb": "delete",
       "httpMethod": "DELETE",
       "path": "/user-places/{id}",
-      "summary": "Delete a saved place",
-      "description": "Deletes one saved place and returns the row as it was.",
+      "summary": "Delete a gallery photo",
+      "description": "Deletes one of the caller's own gallery photos for good, with its image, and answers the place as it was. Only the photo's owner may call it: the place is looked up under the caller.",
+      "confirmation": "Delete a gallery photo. This deletes it.",
       "flags": [
         {
           "flag": "--id",
@@ -10709,8 +10729,8 @@ export const table: CommandTable = {
       "verb": "get",
       "httpMethod": "GET",
       "path": "/user-places/{id}",
-      "summary": "List a user's saved places",
-      "description": "Returns the places a user has saved, either grouped into albums by country, with the cities and the last visit date of each, or as a flat paginated list with a total count. Only the owner gets where each photo was taken exactly (latitude, longitude, street address and postal code); anyone else gets the city, state and country.",
+      "summary": "List a person's travel gallery",
+      "description": "Lists the places of a person's travel gallery (userId): each photo they uploaded with where it was taken. With format byCountry the answer is one album per country, each with its cities, its last visit date and a representative location; otherwise it is one list with a total count. Any signed-in person may read anyone's gallery by userId: only its owner gets where each photo was taken exactly (latitude, longitude, street address and postal code), anyone else gets the city, state and country.",
       "flags": [
         {
           "flag": "--id",
@@ -10730,8 +10750,8 @@ export const table: CommandTable = {
       "verb": "update",
       "httpMethod": "PUT",
       "path": "/user-places/{id}",
-      "summary": "Update a saved place",
-      "description": "Patches the editable fields of a saved place, such as its city and country, and returns the stored row.",
+      "summary": "Update a gallery photo's place",
+      "description": "Corrects where one of the caller's own gallery photos was taken (city, state, country, country code, street address, postal code, latitude and longitude) or its description, and answers the place as stored. A changed country is looked up again for the photo's album. Only the photo's owner may call it: the place is looked up under the caller.",
       "flags": [
         {
           "flag": "--id",
