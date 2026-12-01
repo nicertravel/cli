@@ -18,7 +18,19 @@ operation is: `commerce.orders.payments.create` is
 `nicer --help` lists every resource and its commands, and the count grows on its own: the table
 is regenerated whenever the API publishes an operation.
 
-## What works today, and what does not
+## Install the development CLI
+
+On macOS or Linux, download the current DEV installer. It selects the native binary and verifies its SHA-256 before installing it in `~/.local/bin`. The immutable release includes `SHA256SUMS` and the Windows x64 executable. [Native releases](https://github.com/nicertravel/cli/releases).
+
+```sh
+curl -fsS https://cli.dev.nicer.travel/install.sh -o install-nicer.sh
+sh install-nicer.sh
+~/.local/bin/nicer --version
+```
+
+The [DEV channel](https://cli.dev.nicer.travel/beta.json) records the exact version, Git commit and download prefix. npm publication is tracked separately in the [release runbook](https://github.com/nicertravel/backend/blob/dev/docs/ecosystem/12-dev-release-runbook.md).
+
+## Authentication
 
 **Signing in is not built.** Nothing outside Nicer can yet obtain a token the API accepts: the
 authorization server issues tokens for the hosted MCP servers, and only Nicer's own server can
@@ -28,17 +40,12 @@ environment:
 ```sh
 export NICER_TOKEN=…        # a token the API accepts
 export NICER_COMPANY=acme   # the agency a call acts in, or pass --company
-nicer travelers list
+nicer crm travelers list
 ```
 
 `nicer auth login` exits with a message saying so. Everything that does not need a token works
 now: `--help` for any resource or command, every flag with its type and its allowed values, input
 validation, and `--dry-run`, which prints the exact request without sending it.
-
-| | |
-| --- | --- |
-| Built | the command table, the runtime, help, validation, `--dry-run`, the release chain |
-| Not built | `nicer auth login`, publishing to npm, the standalone per-platform executables |
 
 ## Flags
 
