@@ -13,7 +13,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && inputs.stable_version != '' && vars.PROD_RELEASE_ENABLED == 'true')
+    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && inputs.stable_version != '' && vars.PROD_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH == 'true')
+    name: Publish GitHub and AWS downloads
+    outputs:
+      version: ${{ steps.target.outputs.version }}
+      channel: ${{ steps.target.outputs.channel }}
+      current: ${{ steps.release.outputs.current }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -86,19 +91,45 @@ jobs:
           VERSION: ${{ steps.target.outputs.version }}
           DISTRIBUTION: ${{ github.ref_name == 'dev' && 'E3OH28DY7F5HN6' || vars.PROD_CLI_DISTRIBUTION }}
         run: bash scripts/upload-release.sh
-      - name: Publish the package to npm
-        if: steps.release.outputs.current == 'true'
-        env:
-          VERSION: ${{ steps.target.outputs.version }}
-          CHANNEL: ${{ steps.target.outputs.channel }}
+      - name: Record the registry bootstrap status
+        if: steps.release.outputs.current == 'true' && vars.NPM_PUBLISH != 'true'
+        run: echo 'GitHub and AWS downloads are available. npm publication is disabled pending package-owner bootstrap and OIDC trust.' >> "$GITHUB_STEP_SUMMARY"
+
+  registry:
+    name: Publish to npm
+    needs: release
+    if: needs.release.outputs.current == 'true' && vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      CHANNEL: ${{ needs.release.outputs.channel }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '26'
+          registry-url: https://registry.npmjs.org
+      - name: Publish the verified release tarball
         run: |
           set -euo pipefail
-          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
-          [[ "$current" == "$GITHUB_SHA" ]] || exit 0
-          package=$(jq -r .name package.json)
-          # Publishing the exact tarball keeps npm and the downloadable package identical.
+          ref="repos/$GITHUB_REPOSITORY/git/ref"
+          [[ "$(gh api "$ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" == "$GITHUB_SHA" ]] || exit 0
+          [[ "$(gh api "$ref/tags/v$VERSION" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" -p '*.tgz' -p SHA256SUMS
+          tarballs=(./*.tgz)
+          [[ "${#tarballs[@]}" == 1 && -f "${tarballs[0]}" ]]
+          archive=${tarballs[0]}
+          awk -v path="$archive" '$2 == path' SHA256SUMS > registry-SHA256SUMS
+          [[ "$(wc -l < registry-SHA256SUMS)" -eq 1 ]]
+          sha256sum -c registry-SHA256SUMS
+          package="@${GITHUB_REPOSITORY}"
+          tar -xzOf "$archive" package/package.json | jq -e --arg name "$package" --arg version "$VERSION" --arg sha "$GITHUB_SHA" '.name == $name and .version == $version and .nicer.commit == $sha'
           if npm view "$package@$VERSION" nicer.commit --prefer-online | grep -Fx "$GITHUB_SHA"; then
             echo "$package@$VERSION already published from this commit."
           else
-            npm publish ./release/*.tgz --access public --tag "$CHANNEL" --ignore-scripts
+            npm publish "$archive" --access public --tag "$CHANNEL" --ignore-scripts
           fi
