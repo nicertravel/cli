@@ -98,5 +98,5 @@ jobs:
           if npm view "$package@$VERSION" nicer.commit --prefer-online | grep -Fx "$GITHUB_SHA"; then
             echo "$package@$VERSION already published from this commit."
           else
-            npm publish release/*.tgz --access public --tag "$CHANNEL" --ignore-scripts
+            npm publish ./release/*.tgz --access public --tag "$CHANNEL" --ignore-scripts
           fi
