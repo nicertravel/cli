@@ -20,7 +20,14 @@ is regenerated whenever the API publishes an operation.
 
 ## Install the development CLI
 
-On macOS or Linux, download the current DEV installer. It selects the native binary and verifies its SHA-256 before installing it in `~/.local/bin`. The immutable release includes `SHA256SUMS` and the Windows x64 executable. [Native releases](https://github.com/nicertravel/cli/releases).
+With Node.js 22 or newer, install the current DEV beta from npm. Run the same install command to update to a newer beta.
+
+```sh
+npm install --global @nicertravel/cli@beta
+nicer --version
+```
+
+On macOS or Linux, you can also download the current DEV installer. It selects the native binary and verifies its SHA-256 before installing it in `~/.local/bin`. The immutable release includes `SHA256SUMS` and the Windows x64 executable. [Native releases](https://github.com/nicertravel/cli/releases).
 
 ```sh
 curl -fsS https://cli.dev.nicer.travel/install.sh -o install-nicer.sh
@@ -28,7 +35,7 @@ sh install-nicer.sh
 ~/.local/bin/nicer --version
 ```
 
-The [DEV channel](https://cli.dev.nicer.travel/beta.json) records the exact version, Git commit and download prefix. npm publication is tracked separately in the [release runbook](https://github.com/nicertravel/backend/blob/dev/docs/ecosystem/12-dev-release-runbook.md).
+The [DEV channel](https://cli.dev.nicer.travel/beta.json) records the exact version, Git commit and download prefix.
 
 ## Authentication
 
@@ -99,9 +106,11 @@ publish a new client for a deploy that changed no operation.
 
 ## Releases
 
-A finished deploy of the backend tells this repository, which regenerates and compares the hash;
-an unchanged API releases nothing. `dev` follows the DEV document and publishes betas, `main`
-follows PROD. Publishing to npm is not set up yet.
+Every push to `dev` runs Generate against the DEV API and starts Publish. Publish builds the
+release once, uploads the native downloads and publishes the same verified tarball to npm with
+the `beta` tag. A backend contract change can also trigger regeneration and a new beta. A backend
+deployment with the same contract and the same CLI commit reuses the existing release.
+Stable releases use a separate, manually promoted version from `main`.
 
 The design, the release chain and what is still open:
 `docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.
