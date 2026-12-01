@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref_name == 'dev' || (github.ref_name == 'main' && inputs.stable_version != '' && vars.PROD_RELEASE_ENABLED == 'true')
+    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && inputs.stable_version != '' && vars.PROD_RELEASE_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -93,6 +93,8 @@ jobs:
           CHANNEL: ${{ steps.target.outputs.channel }}
         run: |
           set -euo pipefail
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)
+          [[ "$current" == "$GITHUB_SHA" ]] || exit 0
           package=$(jq -r .name package.json)
           # Publishing the exact tarball keeps npm and the downloadable package identical.
           if npm view "$package@$VERSION" nicer.commit --prefer-online | grep -Fx "$GITHUB_SHA"; then
