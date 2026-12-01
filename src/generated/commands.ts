@@ -55,7 +55,7 @@ export type CommandTable = {
 export const table: CommandTable = {
   "baseUrl": "https://api.dev.nicer.travel",
   "release": "1.0.0",
-  "commandCount": 247,
+  "commandCount": 248,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -3235,6 +3235,49 @@ export const table: CommandTable = {
         "x-nicer-company"
       ],
       "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "commissions",
+        "advisors"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/commerce/commissions/advisors",
+      "summary": "List advisors with commission bookings",
+      "description": "Distinct advisor user IDs with at least one booking in the requested commission view, across all dates. Use these IDs to filter the advisor roster. Access follows the commission list: advisors see only their own ID, and receivables require an admin. IDs are ordered ascending, with 25 per page by default and 100 at most.",
+      "flags": [
+        {
+          "flag": "--cursor",
+          "wireName": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKINGS",
+            "RECEIVABLES"
+          ]
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
     },
     {
       "segments": [
