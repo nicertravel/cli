@@ -4182,7 +4182,19 @@ export const table: CommandTable = {
       "path": "/commerce/orders",
       "summary": "Create an order from a selection",
       "description": "Creates an order from a quote, a direct product, or a hotel, flight or car offer. Offers are revalidated, with one bounded retry for transient hotel-provider failures; optional trip context also updates the itinerary. Optional paymentLink creates checkout in this same request without charging or booking. Each new hotel checkout bypasses cached rates and uses the current price of the exact selected room and rate; a price-only change does not block checkout, where the final amount is shown before confirmation. With reviewChanges, hotel-condition changes or price changes outside hotel checkout return PRICE_CHANGED with the previous price, current quote and termsChanged, without creating an order. Continue with acceptedQuoteId and a new Idempotency-Key to revalidate exactly that reviewed offer. The quote must belong to this actor and source and remain active. Changes requiring review retain 409 BOOKING_PRICE_CHANGED for callers without reviewChanges. Requires an authenticated company user and an Idempotency-Key; replaying that key with the same body returns the original order and active link, and with a different body returns 409 COMMERCE_IDEMPOTENCY_CONFLICT. The order is cut like Get an order for a caller who is not its payer: payment.methods lists only the saved cards the creator may pay with, the funding and wallet of the card that paid reach Nicer staff only, and a payment's Stripe client secret is never sent.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        }
+      ],
       "headers": [
         "Idempotency-Key",
         "x-nicer-company"
@@ -4206,6 +4218,17 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
         }
       ],
       "headers": [],
