@@ -4568,7 +4568,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/commerce/payment-methods/actions",
       "summary": "List or set up payment methods",
-      "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. Requires an `Idempotency-Key`. Requires a verified user session.",
+      "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. A verified user session and an Idempotency-Key are required. Repeating the same CREATE_TRIP_CARD_LINK request while the link is active returns its original URL and expiresAt. LIST omits private advisor notes unless the eligible advisor explicitly requests them.",
       "confirmation": "List or set up payment methods. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
