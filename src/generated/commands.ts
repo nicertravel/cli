@@ -43,7 +43,6 @@ export type Command = {
 };
 
 export type CommandTable = {
-  readonly baseUrl: string;
   readonly release: string;
   readonly commandCount: number;
   /** Published operations with no public name, which get no command. */
@@ -53,9 +52,8 @@ export type CommandTable = {
 
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
-  "baseUrl": "https://api.dev.nicer.travel",
   "release": "1.0.0",
-  "commandCount": 247,
+  "commandCount": 248,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -2258,6 +2256,7 @@ export const table: CommandTable = {
           "required": true,
           "type": "string",
           "values": [
+            "PROVIDERS",
             "SABRE_ADVISORS"
           ]
         },
@@ -2375,6 +2374,22 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "How many messages a page holds, the latest ones: 20 when absent, zero or not a number."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextToken of the previous page, to read older messages."
         }
       ],
       "headers": [],
@@ -2389,7 +2404,42 @@ export const table: CommandTable = {
       "path": "/chat",
       "summary": "List chats in the caller's inbox",
       "description": "Lists chats ordered by last activity with participant summaries, unread counts, archive state and whether the trip has an open order. `fields` names the parts of a row to return (dotted for nested, `-` to remove one); omitted, a row carries everything but the trip's destination photo galleries, which are three quarters of the body and which no screen reads. The default scope is the caller's own chats; company scope requires a company admin and all-chats scope requires a superadmin, returning 403 otherwise.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--fields",
+          "wireName": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The parts of a row to return, comma-separated, dotted for nested ones and applied to every row: title,chat.chatId,travelersTrip.travelersTripId. A leading - removes one. Omitted, a row carries everything but the trip's destination photo galleries."
+        },
+        {
+          "flag": "--include-chat",
+          "wireName": "includeChat",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "all",
+            "active",
+            "archived"
+          ],
+          "description": "Which of the caller's own chats to include: active (the default) leaves out the ones they archived, archived lists only those, all lists both. Only applies to scope=mine."
+        },
+        {
+          "flag": "--scope",
+          "wireName": "scope",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "mine",
+            "company",
+            "all"
+          ],
+          "description": "Whose chats to list: mine (the default), the caller's own chats, for every role; company, the whole agency's trip chats, for its admins; all, every trip chat on the platform, for Nicer staff. A broader scope than the caller may read answers 403."
+        }
+      ],
       "headers": [],
       "hasBody": false
     },
@@ -3183,6 +3233,49 @@ export const table: CommandTable = {
         "x-nicer-company"
       ],
       "hasBody": true
+    },
+    {
+      "segments": [
+        "commerce",
+        "commissions",
+        "advisors"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/commerce/commissions/advisors",
+      "summary": "List advisors with commission bookings",
+      "description": "Distinct advisor user IDs with at least one booking in the requested commission view, across all dates. Use these IDs to filter the advisor roster. Access follows the commission list: advisors see only their own ID, and receivables require an admin. IDs are ordered ascending, with 25 per page by default and 100 at most.",
+      "flags": [
+        {
+          "flag": "--cursor",
+          "wireName": "cursor",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKINGS",
+            "RECEIVABLES"
+          ]
+        }
+      ],
+      "headers": [
+        "x-nicer-company"
+      ],
+      "hasBody": false
     },
     {
       "segments": [
@@ -4087,7 +4180,19 @@ export const table: CommandTable = {
       "path": "/commerce/orders",
       "summary": "Create an order from a selection",
       "description": "Creates an order from a quote, a direct product, or a hotel, flight or car offer. Offers are revalidated, with one bounded retry for transient hotel-provider failures; optional trip context also updates the itinerary. Optional paymentLink creates checkout in this same request without charging or booking. Each new hotel checkout bypasses cached rates and uses the current price of the exact selected room and rate; a price-only change does not block checkout, where the final amount is shown before confirmation. With reviewChanges, hotel-condition changes or price changes outside hotel checkout return PRICE_CHANGED with the previous price, current quote and termsChanged, without creating an order. Continue with acceptedQuoteId and a new Idempotency-Key to revalidate exactly that reviewed offer. The quote must belong to this actor and source and remain active. Changes requiring review retain 409 BOOKING_PRICE_CHANGED for callers without reviewChanges. Requires an authenticated company user and an Idempotency-Key; replaying that key with the same body returns the original order and active link, and with a different body returns 409 COMMERCE_IDEMPOTENCY_CONFLICT. The order is cut like Get an order for a caller who is not its payer: payment.methods lists only the saved cards the creator may pay with, the funding and wallet of the card that paid reach Nicer staff only, and a payment's Stripe client secret is never sent.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        }
+      ],
       "headers": [
         "Idempotency-Key",
         "x-nicer-company"
@@ -4111,6 +4216,17 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
         }
       ],
       "headers": [],
@@ -4450,7 +4566,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/commerce/payment-methods/actions",
       "summary": "List or set up payment methods",
-      "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. Requires an `Idempotency-Key`. Requires a verified user session.",
+      "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. A verified user session and an Idempotency-Key are required. Repeating the same CREATE_TRIP_CARD_LINK request while the link is active returns its original URL and expiresAt. LIST omits private advisor notes unless the eligible advisor explicitly requests them.",
       "confirmation": "List or set up payment methods. This may delete or overwrite what is there.",
       "flags": [],
       "headers": [
@@ -8676,6 +8792,22 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The most signatures a page holds; 1000 when absent."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextToken of the previous page, to read the next one."
         }
       ],
       "headers": [
@@ -8900,7 +9032,32 @@ export const table: CommandTable = {
       "path": "/identity/company/users",
       "summary": "List the agency's team",
       "description": "Lists the active agency's staff (advisors and admins) with their membership settings, and its pending staff invitations. Agency admins; Nicer staff may name another agency with companyName.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The agency to list, by its companyName. Nicer staff may name any agency; anyone else gets only the agency the request acts for."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "How many roster rows, people and invitations together, a page reads: 30 when absent. Removed members are left out after the read, so a page can hold fewer."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Where the page starts: the nextToken of the previous page."
+        }
+      ],
       "headers": [
         "x-nicer-company"
       ],
@@ -9160,10 +9317,72 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/identity/invite",
       "summary": "Invite a person to the agency's staff",
-      "description": "Invites a person to the staff of the agency the request acts for, as an advisor or an admin (role), by email, phoneNumber, givenName and familyName, and sends them the invitation unless sendMessage is false. A person who already has a staff account joins the agency at once instead, with the role sent, and the answer is that membership with alreadyMember true; otherwise the answer is the pending invitation. Travelers are invited from the CRM (POST /crm/travelers/{travelerId}/invitation), and a contact that belongs to a traveler's account is refused with 409 ERROR_USER_IS_TRAVELER unless that account was opened from a staff invitation. Agency admins only; only Nicer staff name another agency with companyName.",
-      "flags": [],
+      "description": "Invites a person to the staff of the agency the request acts for, as an advisor or an admin (role), by email, phoneNumber, givenName and familyName, and sends them the invitation unless sendMessage is false. A person who already has a staff account joins the agency at once instead, with the role sent, and the answer is that membership with alreadyMember true; otherwise the answer is the pending invitation. Travelers are invited from the CRM (POST /crm/travelers/{travelerId}/invitation), and a contact that belongs to a traveler's account is refused with 409 ERROR_USER_IS_TRAVELER unless that account was opened from a staff invitation. A body that fails the schema, such as one with another role or with no phone, email or name, is refused with 400 ERROR_BODY_VALIDATION. Agency admins only; only Nicer staff name another agency with companyName.",
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--metadata",
+          "wireName": "metadata",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--phone-number",
+          "wireName": "phoneNumber",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--role",
+          "wireName": "role",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "advisor",
+            "admin"
+          ]
+        },
+        {
+          "flag": "--send-message",
+          "wireName": "sendMessage",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "default": true
+        }
+      ],
       "headers": [],
-      "hasBody": false
+      "hasBody": true
     },
     {
       "segments": [
@@ -9174,7 +9393,7 @@ export const table: CommandTable = {
       "httpMethod": "DELETE",
       "path": "/identity/{userId}/invite/{inviteId}",
       "summary": "Cancel a staff invitation",
-      "description": "Cancels a pending staff invitation of the acting agency and frees its email and phone lookup rows when nothing else uses them. An admin cancels any of the agency's; anyone else only one they sent.",
+      "description": "Cancels a pending staff invitation of the acting agency and frees its email and phone lookup rows when nothing else uses them. An admin cancels any of the agency's; anyone else only one they sent. Answers the invitation as it was.",
       "confirmation": "Cancel a staff invitation. This deletes it.",
       "flags": [
         {
@@ -9204,10 +9423,27 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/identity/invite/resend",
       "summary": "Resend a staff invitation",
-      "description": "Sends a pending staff invitation of the agency the request acts for again, found by the email or the phoneNumber it went to, and gives it seven more days; at most four times. Agency admins only. Errors: 400 ERROR_MALFORMED_BODY without an email or a phone number, 404 ERROR_ITEM_NOT_FOUND without a pending staff invitation for it that the caller may resend, 403 ERROR_UNAUTHORIZED for a caller who is not an admin, 409 ERROR_INVITE_RESEND_LIMIT_EXCEEDED past the fourth time.",
-      "flags": [],
+      "description": "Sends a pending staff invitation of the agency the request acts for again, found by the email or the phoneNumber it went to, and gives it seven more days; at most four times. Agency admins only. Errors: 400 ERROR_MALFORMED_BODY without an email or a phone number, 400 ERROR_BODY_VALIDATION for a body that is not an object or a contact that is not text, 404 ERROR_ITEM_NOT_FOUND without a pending staff invitation for it that the caller may resend, 403 ERROR_UNAUTHORIZED for a caller who is not an admin, 409 ERROR_INVITE_RESEND_LIMIT_EXCEEDED past the fourth time.",
+      "flags": [
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The email the invitation went to; it wins over phoneNumber."
+        },
+        {
+          "flag": "--phone-number",
+          "wireName": "phoneNumber",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The phone the invitation went to, when it went by text."
+        }
+      ],
       "headers": [],
-      "hasBody": false
+      "hasBody": true
     },
     {
       "segments": [
@@ -9376,6 +9612,38 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "How many rows a page reads: 1000 when absent. The agency and where apply after the read, so a page can hold fewer."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Where the page starts: the nextToken of the previous page."
+        },
+        {
+          "flag": "--order-by",
+          "wireName": "orderBy",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "ASC, the default, reads the rows in ascending order; any other value in descending order."
+        },
+        {
+          "flag": "--where",
+          "wireName": "where",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Which rows to keep, on top of the agency the request acts for. A condition is field:operator:value with eq, neq, gt, gte, lt, lte, like, beginsWith, exists, inq or between (inq and between take values joined by |), several of one object joined by commas; and(…;…) and or(…;…) combine them. Example: type:eq:User."
         }
       ],
       "headers": [],
@@ -9449,10 +9717,95 @@ export const table: CommandTable = {
       "httpMethod": "PUT",
       "path": "/identity/user",
       "summary": "Update my account",
-      "description": "Changes the signed-in person's own account: givenName, familyName, email, biography, calendarUrl, instagram, location, zoneinfo and tourProgress; companyName, only as the agency the request acts for; and their bookingAccessEnabled and onboardingCompleted settings at that agency, which need it to be named (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise). A new email is also the one they sign in with, in every agency. Any other field is refused. Answers the account as it now stands. Any signed-in person, for their own account only.",
-      "flags": [],
+      "description": "Changes the signed-in person's own account: givenName, familyName, email, biography, calendarUrl, instagram, location, zoneinfo and tourProgress; companyName, only as the agency the request acts for; and their bookingAccessEnabled and onboardingCompleted settings at that agency, which need it to be named (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise). A new email is also the one they sign in with, in every agency. Any other field, or a value of the wrong type, is refused with 400 ERROR_BODY_VALIDATION. Answers the account as it now stands. Any signed-in person, for their own account only.",
+      "flags": [
+        {
+          "flag": "--biography",
+          "wireName": "biography",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--calendar-url",
+          "wireName": "calendarUrl",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--booking-access-enabled",
+          "wireName": "bookingAccessEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--instagram",
+          "wireName": "instagram",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--location",
+          "wireName": "location",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--onboarding-completed",
+          "wireName": "onboardingCompleted",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--tour-progress",
+          "wireName": "tourProgress",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--zoneinfo",
+          "wireName": "zoneinfo",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
       "headers": [],
-      "hasBody": false
+      "hasBody": true
     },
     {
       "segments": [
@@ -9464,7 +9817,48 @@ export const table: CommandTable = {
       "path": "/identity/users",
       "summary": "List the agency's people",
       "description": "Lists people of the agency the request acts for, a page at a time with limit and nextToken; hasMore says whether another page follows. An admin gets the agency's users, each with their membership settings there, and its pending invitations in items; an advisor gets the accounts of the travelers they serve at the agency. For an admin, the where and fields query parameters narrow the rows and the fields each one carries. Advisors and admins only. Errors: 400 ERROR_UNAUTHORIZED for any other caller.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--fields",
+          "wireName": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "For an admin: the attributes each row carries, comma-separated, where a dotted path reaches inside one. type, userId, companyName, invitedBy and tenantId come too where the row has them, and so do a person's settings in the agency whenever they are a member. A person is listed only with a fullName of two or more characters, so fields without fullName list invitations alone."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "How many rows a page reads: 30 when absent, at most 500 for an advisor. Filters apply after the read, so a page can hold fewer."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Where the page starts: the nextToken of the previous page."
+        },
+        {
+          "flag": "--order-by",
+          "wireName": "orderBy",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "For an admin: ASC, the default, reads the rows in ascending order; any other value in descending order."
+        },
+        {
+          "flag": "--where",
+          "wireName": "where",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "For an admin: which rows to keep. A condition is field:operator:value with eq, neq, gt, gte, lt, lte, like, beginsWith, exists, inq or between (inq and between take values joined by |), several of one object joined by commas; and(…;…) and or(…;…) combine them. Example: and(deleted:neq:true;role:eq:advisor)."
+        }
+      ],
       "headers": [],
       "hasBody": false
     },
@@ -9521,7 +9915,40 @@ export const table: CommandTable = {
       "path": "/internova",
       "summary": "List preferred hotels",
       "description": "Lists the hotels of the preferred hotel programs (program SELECT or CURATED) as the nightly catalog sync stores them, filtered by the encoded `where` tree the portal sends, reduced to the attributes in `fields` (comma-separated), 10 a page unless `limit` says otherwise, with `nextToken` the page number counted from 0. The answer carries the page's items, `nextToken` and `prevToken` (null at either end), the total count (`countHotel`), the number of pages (`countPages`) and how many items it shows (`showing`). Reads the whole catalog on every call. Any signed-in person may call it.",
-      "flags": [],
+      "flags": [
+        {
+          "flag": "--fields",
+          "wireName": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The attributes to keep on each hotel, comma-separated; a dotted path (hotelDetails.ratingNumber) keeps that part of an attribute. type is always kept. Every attribute when absent."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Hotels a page: its leading digits, at least 1. 10 when absent or not a number."
+        },
+        {
+          "flag": "--next-token",
+          "wireName": "nextToken",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The page to answer, counted from 0: the nextToken or prevToken of another page. The first page when absent or not a number."
+        },
+        {
+          "flag": "--where",
+          "wireName": "where",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The filter tree: and(…;…) and or(…;…) groups around field:operator:value conditions joined by commas, each value URL-encoded and a list of values joined by |. Operators: eq (also an unknown or missing one), neq, lt, lte, gt, gte, inq, between, like (every value a substring of the attribute, or a member of a list attribute), beginsWith and exists. Every hotel when absent."
+        }
+      ],
       "headers": [],
       "hasBody": false
     },
@@ -9532,7 +9959,7 @@ export const table: CommandTable = {
       "verb": "send-email",
       "httpMethod": "POST",
       "path": "/maintenance-tasks/send-email",
-      "summary": "Send email",
+      "summary": "Send an advisor's welcome email",
       "description": "With type welcome-email-advisor, sends the advisor welcome email to userId, an advisor of the caller's company, once per advisor however often it is asked; the join app calls it after sign-up. The reservation-confirmation-email type is retired and always answers 410 BOOKING_EMAIL_RETIRED.",
       "flags": [],
       "headers": [],
@@ -9688,7 +10115,7 @@ export const table: CommandTable = {
       "verb": "webhook",
       "httpMethod": "POST",
       "path": "/stripe-support/webhook",
-      "summary": "Stripe webhook",
+      "summary": "Receive payment processor events",
       "description": "Receives Stripe's event notifications: verifies the Stripe-Signature header over the raw body with the webhook secret and publishes each event on the event bus. Answers 400 when the payload or the signature is missing or does not verify.",
       "flags": [],
       "headers": [],
@@ -10738,6 +11165,14 @@ export const table: CommandTable = {
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--format",
+          "wireName": "format",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "byCountry answers one album per country; any other value, or none, answers every photo in one list."
         }
       ],
       "headers": [],
