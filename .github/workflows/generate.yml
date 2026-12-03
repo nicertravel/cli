@@ -54,8 +54,10 @@ jobs:
           bun run openapi "$ENVIRONMENT"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
           recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
+          recorded_environment=$(jq -r '.environment // ""' src/generated/generation.json)
+          recorded_contract=$(jq -r '.crmContract // ""' src/generated/generation.json)
           served="$(jq -r .info.version openapi.json)"
-          if [ "$current" = "$recorded" ] && [ "$GITHUB_EVENT_NAME" != push ]; then
+          if [[ "$current" == "$recorded" && "$recorded_environment" == "$ENVIRONMENT" && "$recorded_contract" == resource && "$GITHUB_EVENT_NAME" != push ]]; then
             echo "::notice::The document's content is unchanged (sha256 $current, served as $served): nothing to regenerate."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
@@ -65,8 +67,10 @@ jobs:
       - name: Generate
         id: generate
         if: steps.openapi.outputs.changed == 'true'
+        env:
+          ENVIRONMENT: ${{ steps.target.outputs.environment }}
         run: |
-          bun run generate
+          bun run generate "$ENVIRONMENT"
           bun run verify
           git status --short
           echo "dirty=$(test -n "$(git status --porcelain)" && echo true || echo false)" >> "$GITHUB_OUTPUT"

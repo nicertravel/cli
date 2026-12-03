@@ -4,19 +4,13 @@
  * `dev` is the default, because that is the document the betas are generated
  * from. The document is public, so this carries no credential.
  */
-const ORIGIN = {
-  dev: "https://api.dev.nicer.travel",
-  prod: "https://api.nicer.travel",
-} as const;
+import { crmContract } from "./crm-contract";
+import { apiOrigin } from "../src/api-origin";
 
-const environment = (process.argv[2] ?? "dev") as keyof typeof ORIGIN;
-const origin = ORIGIN[environment];
-if (!origin) {
-  throw new Error(`Usage: bun scripts/openapi.ts [dev|prod]`);
-}
+const origin = apiOrigin(process.argv[2] ?? "dev");
 
 const response = await fetch(`${origin}/openapi.json`, {
-  headers: { accept: "application/json" },
+  headers: { accept: "application/json", "X-Nicer-CRM-Contract": "resource" },
   redirect: "error",
   signal: AbortSignal.timeout(60_000),
 });
@@ -26,7 +20,9 @@ if (!response.ok) {
 const text = await response.text();
 // Parsed before it is written, so a truncated or HTML answer fails here
 // instead of inside the generator.
-JSON.parse(text);
+if (crmContract(JSON.parse(text).paths) !== "resource") {
+  throw new Error(`The resource CRM contract is not active at ${origin}. Keep the current release.`);
+}
 await Bun.write("openapi.json", text);
 console.log(`openapi.json  ${text.length} bytes  from ${origin}`);
 

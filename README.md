@@ -18,7 +18,30 @@ operation is: `commerce.orders.payments.create` is
 `nicer --help` lists every resource and its commands, and the count grows on its own: the table
 is regenerated whenever the API publishes an operation.
 
-## What works today, and what does not
+## Install the stable CLI
+
+After the stable release is published, install its exact version with `npm install --global @nicertravel/cli@<version>`. The stable CLI targets the production API by default.
+
+## Install the development CLI
+
+With Node.js 22 or newer, install the current DEV beta from npm. Run the same install command to update to a newer beta.
+
+```sh
+npm install --global @nicertravel/cli@beta
+nicer --version
+```
+
+On macOS or Linux, you can also download the current DEV installer. It selects the native binary and verifies its SHA-256 before installing it in `~/.local/bin`. The immutable release includes `SHA256SUMS` and the Windows x64 executable. [Native releases](https://github.com/nicertravel/cli/releases).
+
+```sh
+curl -fsS https://cli.dev.nicer.travel/install.sh -o install-nicer.sh
+sh install-nicer.sh
+~/.local/bin/nicer --version
+```
+
+The [DEV channel](https://cli.dev.nicer.travel/beta.json) records the exact version, Git commit and download prefix.
+
+## Authentication
 
 **Signing in is not built.** Nothing outside Nicer can yet obtain a token the API accepts: the
 authorization server issues tokens for the hosted MCP servers, and only Nicer's own server can
@@ -28,17 +51,12 @@ environment:
 ```sh
 export NICER_TOKEN=…        # a token the API accepts
 export NICER_COMPANY=acme   # the agency a call acts in, or pass --company
-nicer travelers list
+nicer crm travelers list
 ```
 
 `nicer auth login` exits with a message saying so. Everything that does not need a token works
 now: `--help` for any resource or command, every flag with its type and its allowed values, input
 validation, and `--dry-run`, which prints the exact request without sending it.
-
-| | |
-| --- | --- |
-| Built | the command table, the runtime, help, validation, `--dry-run`, the release chain |
-| Not built | `nicer auth login`, publishing to npm, the standalone per-platform executables |
 
 ## Flags
 
@@ -51,7 +69,7 @@ command with one path parameter also takes it bare, so `nicer crm travelers get 
 | `--company <name>` | the agency the call acts in (`x-nicer-company`) |
 | `--dry-run` | print the request and send nothing |
 | `--yes` | run a command that cannot be undone, without being asked |
-| `--base-url <url>` | another API origin; the default is the one the document names |
+| `--base-url <url>` | override the API origin selected when the CLI was generated. Stable uses production and beta uses DEV |
 
 A field that is a real object or a list of objects is given as JSON (`--name '{"legal":"…"}'`).
 A field that is nullable, or a named scalar, is spelled as its underlying type, so most fields are
@@ -80,8 +98,8 @@ may change what it generates.
 
 ```sh
 bun install
-bun run openapi      # fetch the DEV document
-bun run generate     # rebuild src/generated/
+bun run openapi dev  # fetch the resource contract from DEV
+bun run generate dev # rebuild src/generated/
 bun run verify       # typecheck and build
 ```
 
@@ -90,11 +108,15 @@ hash: its SHA-256 with `info.version` removed. That hash is what decides whether
 to release — the API's version changes on every build, so comparing the whole document would
 publish a new client for a deploy that changed no operation.
 
+Resource clients pin CRM requests and API discovery to `X-Nicer-CRM-Contract: resource` at the Nicer API origin. The stable publisher checks the live production resource document before it releases. A closed resource route can be retried with the same selection.
+
 ## Releases
 
-A finished deploy of the backend tells this repository, which regenerates and compares the hash;
-an unchanged API releases nothing. `dev` follows the DEV document and publishes betas, `main`
-follows PROD. Publishing to npm is not set up yet.
+Every push to `dev` runs Generate against the DEV API and starts Publish. Publish builds the
+release once, uploads the native downloads and publishes the same verified tarball to npm with
+the `beta` tag. A backend contract change can also trigger regeneration and a new beta. A backend
+deployment with the same contract and the same CLI commit reuses the existing release.
+Stable releases use a separate, manually promoted version from `main`.
 
 The design, the release chain and what is still open:
 `docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.

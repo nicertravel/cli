@@ -19,10 +19,15 @@
  */
 import { readFile } from "node:fs/promises";
 
+import { apiOrigin, isCrmReleaseUrl } from "./api-origin";
+import generation from "./generated/generation.json";
 import { table } from "./generated/commands";
 import type { Command } from "./generated/commands";
 
 type Flag = Command["flags"][number];
+
+// Older generated manifests predate the release environment and CRM selection.
+const { environment, crmContract }: { release: string; environment?: string; crmContract?: string } = generation;
 
 const VERSION = process.env.NICER_CLI_VERSION ?? "0.0.0";
 
@@ -244,7 +249,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
   let dryRun = false;
   let yes = false;
   let company = process.env.NICER_COMPANY;
-  let baseUrl = process.env.NICER_BASE_URL ?? table.baseUrl;
+  let baseUrl = process.env.NICER_BASE_URL ?? apiOrigin(environment ?? "dev");
   let input: unknown;
   // A bare first argument is the one path parameter, so `nicer travelers get
   // trv_1` works like `--traveler-id trv_1`.
@@ -398,6 +403,9 @@ const request = (
   const url = `${parsed.baseUrl.replace(/\/$/u, "")}${path}${
     query.size ? `?${query}` : ""
   }`;
+  if (crmContract === "resource" && isCrmReleaseUrl(new URL(url))) {
+    headers["x-nicer-crm-contract"] = "resource";
+  }
   return {
     url,
     init: {

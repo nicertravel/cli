@@ -265,7 +265,6 @@ export const { generate } = definePlugin({
     commands.sort((a, b) => address(a).localeCompare(address(b)));
     const ungrouped = forge.groups[0]?.methods.length ?? 0;
     const table = {
-      baseUrl: forge.baseUrl,
       release: forge.version,
       commandCount: commands.length,
       ungroupedOperations: ungrouped,
@@ -324,7 +323,6 @@ export const { generate } = definePlugin({
           "};",
           "",
           "export type CommandTable = {",
-          "  readonly baseUrl: string;",
           "  readonly release: string;",
           "  readonly commandCount: number;",
           "  /** Published operations with no public name, which get no command. */",
