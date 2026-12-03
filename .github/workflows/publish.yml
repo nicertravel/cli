@@ -2,6 +2,10 @@ name: Publish
 on:
   workflow_dispatch:
     inputs:
+      production_contract:
+        description: SHA-256 of the deployed production contract for an automatic stable release
+        required: false
+        type: string
       stable_version:
         description: Exact stable version for a human promotion from main
         required: false
@@ -13,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && inputs.stable_version != '' && vars.PROD_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH == 'true')
+    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && (inputs.stable_version != '' || inputs.production_contract != '') && vars.PROD_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH == 'true')
     name: Publish GitHub and AWS downloads
     outputs:
       version: ${{ steps.target.outputs.version }}
@@ -27,6 +31,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STABLE_VERSION: ${{ inputs.stable_version }}
+      PRODUCTION_CONTRACT: ${{ inputs.production_contract }}
     steps:
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
@@ -50,6 +55,19 @@ jobs:
             version="1.0.0-beta.$(git rev-list --count HEAD)"
           else
             environment=prod channel=latest version="$STABLE_VERSION"
+            if [[ -n "$PRODUCTION_CONTRACT" ]]; then
+              [[ "$PRODUCTION_CONTRACT" == "$(jq -er .openapiContentSha256 src/generated/generation.json)" ]]
+              # Reuse an immutable release after an interrupted npm or downloads upload.
+              tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name, .target_commitish] | @tsv')
+              version=$(awk -v sha="$GITHUB_SHA" '$2 == sha && $1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
+              if [[ -z "$version" ]]; then
+                previous=$(awk '$1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
+                if [[ -z "$previous" ]]; then version=1.0.0; else
+                  IFS=. read -r major minor patch <<< "$previous"
+                  version="$major.$minor.$((patch + 1))"
+                fi
+              fi
+            fi
             [[ "$version" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]
           fi
           bun run openapi "$environment"

@@ -116,7 +116,7 @@ Every push to `dev` runs Generate against the DEV API and starts Publish. Publis
 release once, uploads the native downloads and publishes the same verified tarball to npm with
 the `beta` tag. A backend contract change can also trigger regeneration and a new beta. A backend
 deployment with the same contract and the same CLI commit reuses the existing release.
-Stable releases use a separate, manually promoted version from `main`.
+A completed production API deployment reconciles the stable CLI on `main`. A new contract publishes the next patch to npm and the native downloads. Replayed notifications reuse the existing release.
 
 The design, the release chain and what is still open:
 `docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.

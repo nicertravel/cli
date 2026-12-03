@@ -49,10 +49,18 @@ jobs:
       - name: Compare the document
         id: openapi
         env:
+          ANNOUNCED: ${{ github.event.client_payload.contract }}
+          PROD_SIGNAL: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'prod' }}
           ENVIRONMENT: ${{ steps.target.outputs.environment }}
         run: |
           bun run openapi "$ENVIRONMENT"
           current="$(bun scripts/openapi-hash.ts openapi.json)"
+          echo "contract=$current" >> "$GITHUB_OUTPUT"
+          if [[ "$PROD_SIGNAL" == true && "$ANNOUNCED" != "$current" ]]; then
+            echo "::notice::Skipping a production notification that does not match the live contract."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
           recorded_environment=$(jq -r '.environment // ""' src/generated/generation.json)
           recorded_contract=$(jq -r '.crmContract // ""' src/generated/generation.json)
@@ -85,3 +93,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run publish.yml --ref dev
+
+      - name: Reconcile the stable npm release
+        if: github.event_name == 'repository_dispatch' && github.event.action == 'backend-deployed' && github.event.sender.login == 'nicer-ai[bot]' && github.event.client_payload.environment == 'prod' && github.event.client_payload.contract == steps.openapi.outputs.contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONTRACT: ${{ steps.openapi.outputs.contract }}
+        run: |
+          set -euo pipefail
+          [[ "$CONTRACT" =~ ^[a-f0-9]{64}$ ]]
+          published=$(curl -fsS --retry 3 https://registry.npmjs.org/@nicertravel%2fcli/latest)
+          if jq -e --arg digest "$CONTRACT" '(.version | test("^[0-9]+[.][0-9]+[.][0-9]+$")) and .nicer.openapi == $digest' <<< "$published" > /dev/null; then
+            echo "npm latest already provides the deployed production contract."
+            exit 0
+          fi
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY" --ref main -f "production_contract=$CONTRACT"
