@@ -22,24 +22,9 @@ is regenerated whenever the API publishes an operation.
 
 After the stable release is published, install its exact version with `npm install --global @nicertravel/cli@<version>`. The stable CLI targets the production API by default.
 
-## Install the development CLI
+## Generate a development CLI
 
-With Node.js 22 or newer, install the current DEV beta from npm. Run the same install command to update to a newer beta.
-
-```sh
-npm install --global @nicertravel/cli@beta
-nicer --version
-```
-
-On macOS or Linux, you can also download the current DEV installer. It selects the native binary and verifies its SHA-256 before installing it in `~/.local/bin`. The immutable release includes `SHA256SUMS` and the Windows x64 executable. [Native releases](https://github.com/nicertravel/cli/releases).
-
-```sh
-curl -fsS https://cli.dev.nicer.travel/install.sh -o install-nicer.sh
-sh install-nicer.sh
-~/.local/bin/nicer --version
-```
-
-The [DEV channel](https://cli.dev.nicer.travel/beta.json) records the exact version, Git commit and download prefix.
+Use the [local generation commands](#how-it-is-generated) to build the CLI against DEV when needed.
 
 ## Authentication
 
@@ -112,11 +97,9 @@ Resource clients pin CRM requests and API discovery to `X-Nicer-CRM-Contract: re
 
 ## Releases
 
-Every push to `dev` runs Generate against the DEV API and starts Publish. Publish builds the
-release once, uploads the native downloads and publishes the same verified tarball to npm with
-the `beta` tag. A backend contract change can also trigger regeneration and a new beta. A backend
-deployment with the same contract and the same CLI commit reuses the existing release.
-A completed production API deployment reconciles the stable CLI on `main`. A new contract publishes the next patch to npm and the native downloads. Replayed notifications reuse the existing release.
+After a push deploys the production API, the backend sends the verified OpenAPI digest to [Generate](https://github.com/nicertravel/cli/blob/main/.github/workflows/generate.yml). Generate checks the live contract and updates `main` if it changed. Publish reconciles the stable npm release and the native downloads. Replayed notices reuse the existing release.
+
+Generate development builds locally with the commands above.
 
 The design, the release chain and what is still open:
 `docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.
