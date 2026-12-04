@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && (inputs.stable_version != '' || inputs.production_contract != '') && vars.PROD_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH == 'true')
+    if: github.ref == 'refs/heads/main' && (inputs.stable_version != '' || inputs.production_contract != '') && vars.PROD_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH == 'true'
     name: Publish GitHub and AWS downloads
     outputs:
       version: ${{ steps.target.outputs.version }}
@@ -50,28 +50,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF_NAME" == dev ]]; then
-            environment=dev channel=beta
-            version="1.0.0-beta.$(git rev-list --count HEAD)"
-          else
-            environment=prod channel=latest version="$STABLE_VERSION"
-            if [[ -n "$PRODUCTION_CONTRACT" ]]; then
-              [[ "$PRODUCTION_CONTRACT" == "$(jq -er .openapiContentSha256 src/generated/generation.json)" ]]
-              # Reuse an immutable release after an interrupted npm or downloads upload.
-              tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name, .target_commitish] | @tsv')
-              version=$(awk -v sha="$GITHUB_SHA" '$2 == sha && $1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
-              if [[ -z "$version" ]]; then
-                previous=$(awk '$1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
-                if [[ -z "$previous" ]]; then version=1.0.0; else
-                  IFS=. read -r major minor patch <<< "$previous"
-                  version="$major.$minor.$((patch + 1))"
-                fi
+          channel=latest version="$STABLE_VERSION"
+          if [[ -n "$PRODUCTION_CONTRACT" ]]; then
+            [[ "$PRODUCTION_CONTRACT" == "$(jq -er .openapiContentSha256 src/generated/generation.json)" ]]
+            # Reuse an immutable release after an interrupted npm or downloads upload.
+            tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | [.tag_name, .target_commitish] | @tsv')
+            version=$(awk -v sha="$GITHUB_SHA" '$2 == sha && $1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
+            if [[ -z "$version" ]]; then
+              previous=$(awk '$1 ~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ {print substr($1,2)}' <<< "$tags" | sort -V | tail -1)
+              if [[ -z "$previous" ]]; then version=1.0.0; else
+                IFS=. read -r major minor patch <<< "$previous"
+                version="$major.$minor.$((patch + 1))"
               fi
             fi
-            [[ "$version" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]
           fi
-          bun run openapi "$environment"
-          jq -e --arg environment "$environment" '.environment == $environment and .crmContract == "resource"' src/generated/generation.json > /dev/null
+          [[ "$version" =~ ^[1-9][0-9]*\.[0-9]+\.[0-9]+$ ]]
+          bun run openapi prod
+          jq -e '.environment == "prod" and .crmContract == "resource"' src/generated/generation.json > /dev/null
           recorded=$(jq -er .openapiContentSha256 src/generated/generation.json)
           [[ "$(bun scripts/openapi-hash.ts openapi.json)" == "$recorded" ]]
           printf 'version=%s\nchannel=%s\n' "$version" "$channel" >> "$GITHUB_OUTPUT"
@@ -89,8 +84,7 @@ jobs:
             if [[ "$target" == windows-* ]]; then suffix=.exe; fi
             bun build --compile --target="bun-$target" dist/index.js --outfile "release/nicer-$target$suffix"
           done
-          if [[ "$GITHUB_REF_NAME" == dev ]]; then url=https://cli.dev.nicer.travel/beta; else url=https://cli.nicer.travel/v; fi
-          sed "s|__RELEASE_URL__|$url/$VERSION|g" scripts/install.sh > release/install.sh
+          sed "s|__RELEASE_URL__|https://cli.nicer.travel/v/$VERSION|g" scripts/install.sh > release/install.sh
       - name: Publish the immutable GitHub release
         id: release
         env:
@@ -102,17 +96,14 @@ jobs:
         uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708
         with:
           aws-region: us-east-1
-          role-to-assume: ${{ github.ref_name == 'dev' && 'arn:aws:iam::779846792933:role/dev-cli-downloads-cli-upload' || vars.PROD_CLI_UPLOAD_ROLE }}
-          allowed-account-ids: ${{ github.ref_name == 'dev' && '779846792933' || '257072508260' }}
+          role-to-assume: ${{ vars.PROD_CLI_UPLOAD_ROLE }}
+          allowed-account-ids: "257072508260"
       - name: Publish the installable distribution
         if: steps.release.outputs.current == 'true'
         env:
           VERSION: ${{ steps.target.outputs.version }}
-          DISTRIBUTION: ${{ github.ref_name == 'dev' && 'E3OH28DY7F5HN6' || vars.PROD_CLI_DISTRIBUTION }}
+          DISTRIBUTION: ${{ vars.PROD_CLI_DISTRIBUTION }}
         run: bash scripts/upload-release.sh
-      - name: Record the registry bootstrap status
-        if: steps.release.outputs.current == 'true' && vars.NPM_PUBLISH != 'true'
-        run: echo 'GitHub and AWS downloads are available. npm publication is disabled pending package-owner bootstrap and OIDC trust.' >> "$GITHUB_STEP_SUMMARY"
 
   registry:
     name: Publish to npm
