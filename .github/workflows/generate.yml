@@ -1,84 +1,57 @@
 name: Generate
 
+# The backend sends this event after verifying the OpenAPI deployed by a production push.
 on:
-  push:
-    branches: [dev]
-  schedule:
-    - cron: "43 */6 * * *"
   repository_dispatch:
-    types: [backend-deployed, sdk-release]
-  workflow_dispatch:
+    types: [backend-deployed]
 
 permissions: {}
 
 concurrency:
-  group: generate-${{ github.event.client_payload.environment || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && 'prod') || 'dev' }}
+  group: generate-production
   cancel-in-progress: false
 
 jobs:
   generate:
+    if: github.event.sender.login == 'nicer-ai[bot]' && github.event.client_payload.environment == 'prod'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: write
       actions: write
     steps:
-      - name: Pick the branch from the environment
-        id: target
-        env:
-          # workflow_dispatch runs on the branch it was started from; a dispatch
-          # from the backend names the environment and always arrives on main.
-          ENVIRONMENT: ${{ github.event.client_payload.environment || (github.event_name == 'workflow_dispatch' && github.ref_name == 'main' && 'prod') || (github.event_name == 'workflow_dispatch' && 'dev') || 'dev' }}
-        run: |
-          case "$ENVIRONMENT" in
-            prod) branch=main ;;
-            dev) branch=dev ;;
-            *) echo "::error::Unknown environment $ENVIRONMENT"; exit 1 ;;
-          esac
-          echo "environment=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"
-          echo "::notice::$ENVIRONMENT deployed: regenerating $branch"
       - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5
         with:
-          ref: ${{ steps.target.outputs.branch }}
+          ref: main
           persist-credentials: false
       - uses: oven-sh/setup-bun@735343b667d3e6f658f44d0eca948eb6282f2b76 # v2
         with:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
-      - name: Compare the document
+      - name: Compare the production contract
         id: openapi
         env:
           ANNOUNCED: ${{ github.event.client_payload.contract }}
-          PROD_SIGNAL: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.environment == 'prod' }}
-          ENVIRONMENT: ${{ steps.target.outputs.environment }}
         run: |
-          bun run openapi "$ENVIRONMENT"
+          [[ "$ANNOUNCED" =~ ^[a-f0-9]{64}$ ]]
+          bun run openapi prod
           current="$(bun scripts/openapi-hash.ts openapi.json)"
-          echo "contract=$current" >> "$GITHUB_OUTPUT"
-          if [[ "$PROD_SIGNAL" == true && "$ANNOUNCED" != "$current" ]]; then
-            echo "::notice::Skipping a production notification that does not match the live contract."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+          if [[ "$ANNOUNCED" != "$current" ]]; then
+            echo "::notice::Skipping a notification for a contract that production no longer serves."
             exit 0
           fi
-          recorded="$(jq -r '.openapiContentSha256 // ""' src/generated/generation.json)"
-          recorded_environment=$(jq -r '.environment // ""' src/generated/generation.json)
-          recorded_contract=$(jq -r '.crmContract // ""' src/generated/generation.json)
-          served="$(jq -r .info.version openapi.json)"
-          if [[ "$current" == "$recorded" && "$recorded_environment" == "$ENVIRONMENT" && "$recorded_contract" == resource && "$GITHUB_EVENT_NAME" != push ]]; then
-            echo "::notice::The document's content is unchanged (sha256 $current, served as $served): nothing to regenerate."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Regenerating: ${recorded:-none recorded} -> $current ($served)"
+          echo "contract=$current" >> "$GITHUB_OUTPUT"
+          recorded="$(jq -r '.openapiContentSha256 // empty' src/generated/generation.json)"
+          environment="$(jq -r '.environment // empty' src/generated/generation.json)"
+          contract="$(jq -r '.crmContract // empty' src/generated/generation.json)"
+          if [[ "$current" != "$recorded" || "$environment" != prod || "$contract" != resource ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Generate
         id: generate
         if: steps.openapi.outputs.changed == 'true'
-        env:
-          ENVIRONMENT: ${{ steps.target.outputs.environment }}
         run: |
-          bun run generate "$ENVIRONMENT"
+          bun run generate prod
           bun run verify
           git status --short
           echo "dirty=$(test -n "$(git status --porcelain)" && echo true || echo false)" >> "$GITHUB_OUTPUT"
@@ -86,16 +59,11 @@ jobs:
         if: steps.generate.outputs.dirty == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TARGET: ${{ steps.target.outputs.branch }}
+          TARGET: main
         run: python3 scripts/commit-generated.py src/generated
-      - name: Release the development client
-        if: steps.target.outputs.branch == 'dev'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run publish.yml --ref dev
 
       - name: Reconcile the stable npm release
-        if: github.event_name == 'repository_dispatch' && github.event.action == 'backend-deployed' && github.event.sender.login == 'nicer-ai[bot]' && github.event.client_payload.environment == 'prod' && github.event.client_payload.contract == steps.openapi.outputs.contract
+        if: steps.openapi.outputs.contract != ''
         env:
           GH_TOKEN: ${{ github.token }}
           CONTRACT: ${{ steps.openapi.outputs.contract }}
