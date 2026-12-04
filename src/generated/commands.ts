@@ -3082,6 +3082,13 @@ export const table: CommandTable = {
           "type": "string"
         },
         {
+          "flag": "--exclude-advisor-user-ids",
+          "wireName": "excludeAdvisorUserIds",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
           "flag": "--from",
           "wireName": "from",
           "in": "query",
@@ -3347,6 +3354,13 @@ export const table: CommandTable = {
           ]
         },
         {
+          "flag": "--exclude-advisor-user-ids",
+          "wireName": "excludeAdvisorUserIds",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
           "flag": "--from",
           "wireName": "from",
           "in": "query",
@@ -3496,6 +3510,13 @@ export const table: CommandTable = {
             "BOOKED",
             "DUE"
           ]
+        },
+        {
+          "flag": "--exclude-advisor-user-ids",
+          "wireName": "excludeAdvisorUserIds",
+          "in": "query",
+          "required": false,
+          "type": "string"
         },
         {
           "flag": "--from",
