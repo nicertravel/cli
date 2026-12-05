@@ -384,7 +384,10 @@ const request = (
       : Object.keys(body).length
         ? body
         : undefined;
-  const headers: Record<string, string> = { accept: "application/json" };
+  const headers: Record<string, string> = {
+    accept: "application/json",
+    "user-agent": `nicer-cli/${VERSION}`,
+  };
   const token = process.env.NICER_TOKEN;
   if (token) {
     headers.authorization = `Bearer ${token}`;
