@@ -5,15 +5,15 @@ own public name, and the commands are generated from the API's OpenAPI document 
 operation becomes a command without anyone writing one.
 
 ```sh
-nicer crm travelers list --limit 25
-nicer crm travelers get trv_123 --expand profile
-nicer commerce orders payments create ord_42 --method '{"type":"card"}'
+nicer travelers list --view visible --limit 25
+nicer travelers get trv_123 --expand profile
+nicer agency hosts create --input host.json
 ```
 
 A command is the operation's own name, one word per segment, so it is as deep as the
-operation is: `commerce.orders.payments.create` is
-`nicer commerce orders payments create`. `nicer --help` lists the groups, and
-`nicer commerce orders --help` what is inside one.
+operation is: `agency.hosts.create` is
+`nicer agency hosts create`. `nicer --help` lists the groups, and
+`nicer agency hosts --help` what is inside one.
 
 `nicer --help` lists every resource and its commands, and the count grows on its own: the table
 is regenerated whenever the API publishes an operation.
@@ -35,8 +35,8 @@ environment:
 
 ```sh
 export NICER_TOKEN=…        # a token the API accepts
-export NICER_COMPANY=acme   # the agency a call acts in, or pass --company
-nicer crm travelers list
+export NICER_AGENCY=acme    # the agency a call acts in, or pass --agency
+nicer travelers list --view visible
 ```
 
 `nicer auth login` exits with a message saying so. Everything that does not need a token works
@@ -46,12 +46,12 @@ validation, and `--dry-run`, which prints the exact request without sending it.
 ## Flags
 
 Every field of an operation is a flag, spelled in kebab case: `travelerId` is `--traveler-id`. A
-command with one path parameter also takes it bare, so `nicer crm travelers get trv_123` works.
+command with one path parameter also takes it bare, so `nicer travelers get trv_123` works.
 
 | Flag | |
 | --- | --- |
 | `--input <file.json>` | the whole request body as JSON; `-` reads standard input |
-| `--company <name>` | the agency the call acts in (`x-nicer-company`) |
+| `--agency <handle>` | the agency the call acts in (`Nicer-Agency`) |
 | `--dry-run` | print the request and send nothing |
 | `--yes` | run a command that cannot be undone, without being asked |
 | `--base-url <url>` | override the API origin selected when the CLI was generated. Stable uses production and beta uses DEV |

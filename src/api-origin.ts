@@ -9,9 +9,3 @@ export function apiOrigin(environment: string): string {
       throw new Error("Select dev or prod as the Nicer API environment.");
   }
 }
-
-/** Only the same-origin CRM and contract-discovery requests select a release. */
-export function isCrmReleaseUrl(url: URL): boolean {
-  return (url.origin === apiOrigin("prod") || url.origin === apiOrigin("dev"))
-    && (url.pathname.startsWith("/crm/") || url.pathname === "/openapi.json" || url.pathname === "/openapi.yml");
-}
