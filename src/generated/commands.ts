@@ -53,176 +53,22 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 248,
+  "commandCount": 239,
   "ungroupedOperations": 0,
   "commands": [
     {
       "segments": [
-        "agent",
-        "chat",
-        "suggestions"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/agent/chat/{chatId}/suggestions",
-      "summary": "Suggest places for a chat message",
-      "description": "Suggests places to add to a trip's itinerary from one message of its chat (conversationId): the assistant reads that message and the ones before it, the trip's destinations and its itinerary, steered by ask when it is sent, runs one place search and answers up to three places the itinerary does not have yet, as activity segments, or null when none came back. Computed on every call and never stored. Only a participant of the chat may call it, for a chat of a trip that has an itinerary. Errors: 403 ERROR_UNAUTHORIZED for a caller who is not a participant or a chat without a trip; 409 ERROR_INVALID_REQUEST for a trip without an itinerary.",
-      "flags": [
-        {
-          "flag": "--chat-id",
-          "wireName": "chatId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--conversation-id",
-          "wireName": "conversationId",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "description": "The message to suggest places for: its conversationId in this chat. The suggestions read it with the messages before it."
-        },
-        {
-          "flag": "--ask",
-          "wireName": "ask",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "What the advisor wants suggested, in their own words, such as rooftop bars. Steers the place search."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent",
-        "documents"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/agent/documents",
-      "summary": "Create a private downloadable document",
-      "description": "Renders the given content as a PDF, Markdown, text or CSV file in the caller's private document storage and returns its name, key and media type. Only the caller can open it, through `POST /agent/documents/download`. Any signed-in person may call it.",
-      "flags": [
-        {
-          "flag": "--name",
-          "wireName": "name",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--content",
-          "wireName": "content",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--format",
-          "wireName": "format",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "pdf",
-            "markdown",
-            "text",
-            "csv"
-          ]
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent",
-        "documents"
-      ],
-      "verb": "download",
-      "httpMethod": "POST",
-      "path": "/agent/documents/download",
-      "summary": "Get an assistant document's download link",
-      "description": "Returns a download link, valid for five minutes, for a document the caller made with the assistant (`POST /agent/documents`), by its key. Any signed-in person may call it, for their own documents only. Errors: 403 ERROR_UNAUTHORIZED for a key of another person's document.",
-      "flags": [
-        {
-          "flag": "--key",
-          "wireName": "key",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent"
-      ],
-      "verb": "email-connection",
-      "httpMethod": "POST",
-      "path": "/agent/email-connection",
-      "summary": "Connect the email assistant with an email code",
-      "description": "Connects the caller's email to the email assistant, reports whether it is connected, or disconnects it, by action: status answers whether it is connected; start checks the captcha token and emails the caller a six-digit code, answering a session; finish takes that session and the code and, when they match the caller's account, keeps a sign-in for the email assistant on the server; disconnect ends it. The sign-in it keeps is encrypted on the server and never sent back. Any signed-in person with an email on their account may call it, for their own email only. Errors: 400 ERROR_EMAIL_REQUIRED for an account without an email; 403 ERROR_UNAUTHORIZED for a captcha that fails or a code of another account; 400 ERROR_INVALID_CODE for a code that expired.",
-      "flags": [],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent",
-        "knowledge"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/agent/knowledge",
-      "summary": "Search Nicer's knowledge",
-      "description": "Searches what Nicer knows as a whole, rather than what it knows about one traveler: itineraries that advisors actually built and sent, community threads where somebody answered a question, and Nicer's own product documentation, narrowed to one kind of source when kind says so. Ask it in words, the way you would ask a colleague (\"four nights in Cartagena with two children\", \"how do I send a proposal for approval\"), and quote what comes back rather than inventing around it. Any signed-in person may call it, travelers included: results come only from the caller's own agencies and what is public, and no argument reaches another agency's knowledge.",
-      "flags": [
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "itinerary",
-            "thread",
-            "doc"
-          ],
-          "description": "Narrow to one sort of source: `itinerary` for trips that were built, `thread` for community conversations, `doc` for Nicer's product documentation."
-        },
-        {
-          "flag": "--query",
-          "wireName": "query",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "description": "What to look for, in words, as you would ask a colleague."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent",
-        "mcp",
-        "authorizations"
+        "activities"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/agent/mcp/authorizations/{requestId}",
-      "summary": "Get an MCP authorization request",
-      "description": "Reads what an AI client asks for, for the portal's consent page: the client's name and client id as the client states them, the host its code would be sent to (`redirectHost`) and whether that is a program on the person's own computer (`isLocalRedirect`), the MCP server it would open (`surface`), the access its scopes preselect (`access`, `READ` or `WRITE`) and when the request expires. `requestId` is the last segment of the consent page's address, where Nicer's authorization server sent the person. Any signed-in person may read it with their own session, never with a token minted from a connection. Errors: 404 `ERROR_ITEM_NOT_FOUND` for a request that does not exist, has expired (ten minutes after the client made it) or was already approved or denied; 403 `ERROR_MCP_SESSION_REQUIRED` for a token minted from a connection.",
+      "path": "/activities/{productCode}",
+      "summary": "Get an activity",
+      "description": "Returns one activity by its product code, shaped as an itinerary activity segment, with its itinerary steps, meeting points and the lowest price the provider lists for it. Every call reaches the activities provider. Errors: 502 ACTIVITIES_PRODUCT_GET_ERROR when the provider fails or does not know the product.",
       "flags": [
         {
-          "flag": "--request-id",
-          "wireName": "requestId",
+          "flag": "--product-code",
+          "wireName": "productCode",
           "in": "path",
           "required": true,
           "type": "string"
@@ -233,795 +79,153 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "agent",
-        "mcp",
-        "authorizations"
+        "activities"
       ],
-      "verb": "update",
+      "verb": "search",
       "httpMethod": "POST",
-      "path": "/agent/mcp/authorizations/{requestId}",
-      "summary": "Approve or deny an MCP authorization request",
-      "description": "Approves or denies what an AI client asks for, as the signed-in person; the person's normal session token is the only way to approve. The answer is `redirectUrl`, where the consent page sends the browser next: the client's redirect URI with `code`, `state` and `iss` when approved, or with `error=access_denied`, `state` and `iss` when denied. The code works once, within 60 seconds, and only for this client, redirect URI, PKCE challenge and server; the connection exists once the client trades it at `https://mcp.<env>/token`, and acts as the person who approved. `access` is what the person picked on the consent page, `READ`, `WRITE` or `MONEY`, whatever the client's scopes asked; left out, the preselected access (`READ` or `WRITE`) is granted, so `MONEY` is granted only when sent. A request is decided once. An `INTERNAL` request opens `mcp.<env>/internal` and may be approved or denied only by Nicer staff with the superadmin platform role, on the same consent page in the portal. A person holds at most 20 connections: Nicer never removes one to make room, not even the oldest unused one, so at the limit the approval fails and the request stays open until the person revokes one or it expires. Errors: 400 `ERROR_BODY_VALIDATION` for an `access` with `DENY`; 404 `ERROR_ITEM_NOT_FOUND` for a request that does not exist, has expired or was already decided; 403 `ERROR_MCP_SESSION_REQUIRED` for a token minted from a connection; 403 `ERROR_FORBIDDEN` for deciding an `INTERNAL` request as anyone but a platform superadmin; 409 `ERROR_MCP_CONNECTION_LIMIT` for approving with 20 connections held; 429 `ERROR_RATE_LIMIT` past 10 decisions an hour.",
+      "path": "/activities/search",
+      "summary": "Search activities",
+      "description": "Searches tours and activities in one destination (a destination place from GET /places?type=destination) and answers them shaped as itinerary activity segments, a page at a time: send the answer's nextPage as page for the next one. Prices are in the requested currency; with dates the results are checked against them, otherwise availability is NOT_CHECKED. Every call reaches the activities provider. Errors: 400 ERROR_BODY_VALIDATION for an invalid body; 502 ACTIVITIES_PRODUCT_SEARCH_ERROR when the provider fails.",
       "flags": [
         {
-          "flag": "--request-id",
-          "wireName": "requestId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--decision",
-          "wireName": "decision",
+          "flag": "--destination-id",
+          "wireName": "destinationId",
           "in": "body",
           "required": true,
           "type": "string",
-          "values": [
-            "APPROVE",
-            "DENY"
-          ],
-          "description": "APPROVE sends the client a one-time code; DENY sends it error=access_denied."
-        },
-        {
-          "flag": "--access",
-          "wireName": "access",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "READ",
-            "WRITE",
-            "MONEY"
-          ],
-          "description": "Only with APPROVE: the access the person picked, READ, WRITE or MONEY, whatever the client's scopes asked. Left out, the access the consent page preselects (READ or WRITE, never MONEY): MONEY is granted only when sent here."
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent",
-        "mcp",
-        "connections"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/agent/mcp/connections/{connectionId}",
-      "summary": "Revoke an MCP connection",
-      "description": "Revokes one of the caller's MCP connections. Its access token and refresh token stop working on their next request: the MCP server checks the token on every request, so a client already connected is refused too, and must be approved again to reconnect. Any signed-in person may call it, for their own connections, with their own session: another person's connection is a 404, and a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
-      "confirmation": "Revoke an MCP connection. This deletes it.",
-      "flags": [
-        {
-          "flag": "--connection-id",
-          "wireName": "connectionId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent",
-        "mcp",
-        "connections"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/agent/mcp/connections",
-      "summary": "List my MCP connections",
-      "description": "Lists the AI clients the caller has connected to Nicer's MCP servers, newest first: the client's name and client id, the host it receives its codes at (`redirectHost`), the server it opens (`surface`), the most it may do (`access`), and when it was connected, last used and ends. Connections that have ended are left out. Never a token. Any signed-in person may call it, for their own connections, with their own session: a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent"
-      ],
-      "verb": "rephrase",
-      "httpMethod": "POST",
-      "path": "/agent/rephrase",
-      "summary": "Rewrite a description with AI",
-      "description": "Rewrites the text sent (16,000 characters at most), such as an itinerary segment's description, to read more engaging and professional, with one model call and a fixed instruction, and answers only the rewritten text. Nothing is stored. Any signed-in person may call it.",
-      "flags": [
-        {
-          "flag": "--text",
-          "wireName": "text",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent"
-      ],
-      "verb": "room-description",
-      "httpMethod": "POST",
-      "path": "/agent/room-description",
-      "summary": "Structure a raw hotel room description",
-      "description": "Turns a raw hotel room description, often in capitals, into a clean room title and sections of bullet points (highlights, meals, amenities, cancellation, beds, bathroom and the rest), with one model call. Answers are kept for 30 days by description and currency; noCache=true asks for a fresh one. Anyone may call it without a token, so the Pay page can, up to 50 times an hour per IP address.",
-      "flags": [
-        {
-          "flag": "--no-cache",
-          "wireName": "noCache",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true"
-          ]
-        },
-        {
-          "flag": "--currency-code",
-          "wireName": "currencyCode",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--description",
-          "wireName": "description",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "agent",
-        "skills"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/agent/skills",
-      "summary": "Read an assistant workflow",
-      "description": "Returns one of the workflow guides Nicer's assistant follows, by its name, as Markdown: how to plan an itinerary, take a hotel or a flight to a trip, collect a payment, follow up an order, work with the traveler CRM and the rest. The same guides are what the MCP servers serve as skills. Any signed-in person may call it.",
-      "flags": [
-        {
-          "flag": "--name",
-          "wireName": "name",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "values": [
-            "hotel-to-trip",
-            "recommend-hotels",
-            "luxury-travel",
-            "flight-search-and-hold",
-            "car-rental-to-trip",
-            "plan-itinerary",
-            "edit-segments",
-            "checkout-and-payment-link",
-            "guests-and-passengers",
-            "order-follow-up",
-            "explain-charges",
-            "capture-lead",
-            "traveler-crm",
-            "share-with-traveler",
-            "booking-support",
-            "daily-briefing",
-            "read-commissions",
-            "document-workflow",
-            "flight-confirmations",
-            "web-research",
-            "product-guide"
-          ]
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent",
-        "users",
-        "mcp",
-        "connections"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/agent/users/{userId}/mcp/connections/{connectionId}",
-      "summary": "Revoke a person's MCP connection",
-      "description": "Revokes one person's MCP connection, for Nicer staff: for a lost laptop or a client that should not have access. Its tokens stop working on their next request, because the MCP server checks the token on every request. A connection the person does not hold is a 404. A caller without the superadmin platform role gets 403 `ERROR_FORBIDDEN`; a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
-      "confirmation": "Revoke a person's MCP connection. This deletes it.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--connection-id",
-          "wireName": "connectionId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "agent",
-        "users",
-        "mcp",
-        "connections"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/agent/users/{userId}/mcp/connections",
-      "summary": "List a person's MCP connections",
-      "description": "Lists one person's MCP connections, newest first, for Nicer staff: the client's name and client id, the host it receives its codes at (`redirectHost`), the server each opens (`surface`), the most it may do (`access`), and when it was connected, last used and ends. Connections that have ended are left out. Never a token. A caller without the superadmin platform role gets 403 `ERROR_FORBIDDEN`; a token minted from a connection gets 403 `ERROR_MCP_SESSION_REQUIRED`.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "assets"
-      ],
-      "verb": "create-get-url",
-      "httpMethod": "POST",
-      "path": "/assets/create-get-url",
-      "summary": "Get a private file's download link",
-      "description": "Returns a presigned link, valid for an hour, to download one private file: an itinerary file to a traveler on the trip, its advisor, an admin of its agency or Nicer staff; the caller's own assistant attachment, uploaded ID document or raw avatar; and to Nicer staff any assistant attachment, ID document, avatar, private asset or itinerary import output. Errors: 403 ERROR_UNAUTHORIZED for a file the caller may not download.",
-      "flags": [
-        {
-          "flag": "--asset-type",
-          "wireName": "assetType",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "agentAttachment",
-            "tripItineraryAsset",
-            "tripItineraryAttachment",
-            "tripItineraryItineraryDocumentAI",
-            "userDocument",
-            "rawAvatar",
-            "privateAsset",
-            "ai-itinerary-output"
-          ]
-        },
-        {
-          "flag": "--key",
-          "wireName": "key",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "assets"
-      ],
-      "verb": "create-put-url",
-      "httpMethod": "POST",
-      "path": "/assets/create-put-url",
-      "summary": "Get a file upload form",
-      "description": "Returns a form to upload one file of the given asset type and media type straight to storage: the presigned POST (its url and the fields to send with the file, valid for an hour), the key the file will have and, for a public type, the URL it will be served at; the metadata sent comes back in the answer too. Itinerary types need a tripItineraryId the caller may edit. Any signed-in person may call it. Errors: 400 ERROR_ASSET_INVALID_TYPE for an asset type that cannot be uploaded this way; 400 ERROR_ASSET_INVALID_MEDIA_TYPE for a media type the asset type does not take.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "assets",
-        "public"
-      ],
-      "verb": "create-get-url",
-      "httpMethod": "POST",
-      "path": "/assets/public/create-get-url",
-      "summary": "Get a shared itinerary file's download link",
-      "description": "Returns a presigned link, valid for five minutes, to download a file attached to an itinerary the caller may see: anyone with the shared itinerary while it is visible, its participants and advisor when it is hidden. The file must be listed on the itinerary; intake files and other keys stay private. Anyone may call it, with or without a token. Errors: 403 ERROR_UNAUTHORIZED for a file the caller may not download.",
-      "flags": [
-        {
-          "flag": "--asset-type",
-          "wireName": "assetType",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "agentAttachment",
-            "tripItineraryAsset",
-            "tripItineraryAttachment",
-            "tripItineraryItineraryDocumentAI",
-            "userDocument",
-            "rawAvatar",
-            "privateAsset",
-            "ai-itinerary-output"
-          ]
-        },
-        {
-          "flag": "--key",
-          "wireName": "key",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--recaptcha-token",
-          "wireName": "recaptchaToken",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "backoffice",
-        "audience"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/backoffice/audience/{userId}",
-      "summary": "Get a person's analytics profile in the back office",
-      "description": "Returns the people profile the product analytics tool keeps for one person, keyed by their user id and written by a nightly import from Identity: typed, the advisor a traveler plans with and when the profile was last synced; under properties, every other property with the analytics tool's own names and values, personal data included (name, email, phone, photo, location). The agency is named by the x-nicer-company header and nothing else: with one named, a profile of another agency is not found; with none, any profile. Nicer staff only. Errors: 404 ERROR_ITEM_NOT_FOUND when the analytics tool holds no profile for the person, or, with an agency named, the profile belongs to another agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff; 502 ERROR_ANALYTICS_UNAVAILABLE when the analytics tool does not answer.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "audience"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/audience",
-      "summary": "Get the audience in the back office",
-      "description": "Returns who is on the platform according to the product analytics tool's people profiles, which a nightly import writes from Identity for every account with a name: how many profiles there are, how many belong to deleted or test accounts, and the live ones (neither) by agency, country, platform role and month the account was created. The figures may be up to 15 minutes old: the analytics tool allows few reads an hour, so the answer is cached. The agency is named by the x-nicer-company header and nothing else: with one named, only the profiles of that agency; with none, every profile. Nicer staff only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff; 502 ERROR_ANALYTICS_UNAVAILABLE when the analytics tool does not answer.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "health"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/health",
-      "summary": "Get platform health in the back office",
-      "description": "Returns how the platform stands right now, not over a period: every order by current status and currency, whatever its date; the orders of the last 30 days that are NEEDS_ATTENTION or FAILED, as the order list has them (newest first, at most 200); the events Commerce has not yet published; the provider calls of the last 7 days by provider, operation and outcome; Nicer's own charges of the last 7 days by UTC day, status and currency; and how many BOOKED or HELD reservations are overdue for their next check. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's; with none, every agency's. Nicer staff only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "operations"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/operations",
-      "summary": "Get the operations queues in the back office",
-      "description": "Returns the five exception queues a person must clear, each at most 200 rows: unticketed (flights Nicer sold through checkout that are BOOKED with no ticket issued, newest first), staleObservations (BOOKED or HELD orders whose latest read at the provider failed, the latest failure first), uncollected (commission items still UPCOMING, DUE or OVERDUE, the largest balance owed first), unmatchedPayments (Nicer charges that SUCCEEDED on orders that never became a booking, newest first) and duplicates (one payer holding the same product on the same accepted terms on more than one BOOKED or HELD order, the most orders first). Every row names its agency and its order, so it can be opened. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's queues; with none, every agency's. Nicer staff only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "orders"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/backoffice/orders/{orderId}",
-      "summary": "Get an order in the back office",
-      "description": "Returns everything Commerce knows about one order: its row (as the order list has it), the people on it (name, email, nationality and role; never documents or birth dates), its flight legs as the provider holds them now, its issued documents, the service as the provider recorded it, the latest successful read of the reservation, its timeline (newest first, at most 500 entries) and the reference exchange rates. The agency is named by the x-nicer-company header and nothing else: Nicer staff who name none reach any order; with an agency named, staff and its admins reach that agency's orders only. An agency admin may name only an agency they administer, and may leave the header out when they administer one. For an agency admin the server leaves out providerKey and the timeline entries of kind PAYMENT_EVENT and PROVIDER. Errors: 404 ERROR_ITEM_NOT_FOUND for an order that does not exist or belongs to another agency; 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "orders"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/orders",
-      "summary": "List orders in the back office",
-      "description": "Lists orders for the back office, newest first, 50 a page (limit, at most 100), paged with nextToken; total counts every page. One list serves the orders page, a hotel (hotelReference), a trip (travelersTripId), an advisor (advisorUserId, the advisor credited with the order) and a payer (payerUserId). from and to are UTC days of the order's creation, both included; without them the list reads the last 90 days, or every date when it is narrowed by one of those four ids. status, productType, currency (UNKNOWN for orders without an amount) and entryMethod (RECORDED for every order recorded from a provider) narrow it further, and q searches the order id, provider locator, payer email, hotel reference, product name, supplier confirmation and the names of the people on the order. Lodging orders carry the property facts they were sold with. The agency is named by the x-nicer-company header and nothing else: Nicer staff who name none read every agency's orders; with an agency named, staff and its admins read that agency's. An agency admin may name only an agency they administer, and may leave the header out when they administer one. The providerKey field is answered to Nicer staff only, and the providerKey filter is staff only too. Errors: 400 ERROR_INVALID_QUERY for a bad parameter or a from after to; 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named, and for an admin who sends providerKey.",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Only the orders credited to this advisor: the one assigned to the order, else the one who booked it or whose provider profile it came in on."
+          "description": "The id of a destination place, from GET /places?type=destination."
         },
         {
           "flag": "--currency",
           "wireName": "currency",
-          "in": "query",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "ISO 4217 currency of the prices. USD when omitted."
+        },
+        {
+          "flag": "--dates",
+          "wireName": "dates",
+          "in": "body",
           "required": false,
           "type": "json",
-          "description": "Only the orders in this currency; UNKNOWN for the orders that carry no amount."
+          "description": "The days to check availability for. Without them the results are not checked against a date."
         },
         {
-          "flag": "--entry-method",
-          "wireName": "entryMethod",
-          "in": "query",
+          "flag": "--filters",
+          "wireName": "filters",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--sort",
+          "wireName": "sort",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Activities per page, 20 when omitted."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "body",
           "required": false,
           "type": "string",
-          "values": [
-            "CHECKOUT",
-            "IMPORT",
-            "MANUAL",
-            "RECORDED"
-          ],
-          "description": "Only the orders that entered Nicer this way; RECORDED for every order recorded from a provider."
-        },
+          "description": "The previous answer's nextPage."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "advisors"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/advisors/{userId}",
+      "summary": "Get an advisor",
+      "description": "Reads an advisor's display profile within the selected agency. The person must have an active advisor or administrator membership in that agency. Errors: 400 ERROR_COMPANY_REQUIRED for a caller in several agencies who names none with Nicer-Agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to; 404 ERROR_ITEM_NOT_FOUND for a person who is not an active advisor or administrator of that agency.",
+      "flags": [
         {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The first UTC day of the orders' creation, included. When neither from nor to is sent, the last 90 days, unless the list is narrowed by travelersTripId, hotelReference, advisorUserId or payerUserId, which reads every date."
-        },
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agencies"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/agencies/{handle}",
+      "summary": "Get an agency's public profile",
+      "description": "Reads the public branding, display name and site addresses of an agency by its handle. Anyone may call it, without a token. Errors: 404 ERROR_ITEM_NOT_FOUND for a handle no agency has.",
+      "flags": [
         {
-          "flag": "--hotel-reference",
-          "wireName": "hotelReference",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Only the orders at this property."
-        },
+          "flag": "--handle",
+          "wireName": "handle",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agencies"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/agencies",
+      "summary": "List my agencies",
+      "description": "Lists active agency memberships and their roles for the signed-in person. Nicer staff may select from every agency. Follow nextPage through the full list. Errors: 400 ERROR_INVALID_QUERY for a limit outside 1 to 100, a parameter outside the contract or a page from another list.",
+      "flags": [
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
-          "type": "number",
-          "default": 50,
-          "description": "How many orders a page holds, 1 to 100; 50 by default."
+          "type": "number"
         },
         {
-          "flag": "--next-token",
-          "wireName": "nextToken",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read the next one."
-        },
-        {
-          "flag": "--payer-user-id",
-          "wireName": "payerUserId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Only the orders this person pays for."
-        },
-        {
-          "flag": "--product-type",
-          "wireName": "productType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "PLANNING_FEE",
-            "EXTRA_PAYMENT",
-            "HOTEL",
-            "FLIGHT",
-            "INSURANCE",
-            "CAR_RENTAL"
-          ],
-          "description": "Only the orders that sell this product."
-        },
-        {
-          "flag": "--provider-key",
-          "wireName": "providerKey",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Only the orders booked with this provider. Nicer staff only: an agency admin who sends it gets 403."
-        },
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Free text, matched case-insensitively anywhere in the order id, the provider locator, the payer email, the hotel reference, the product name (the route of a flight), the supplier confirmation or the name of any person on the order."
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "DRAFT",
-            "AWAITING_PAYMENT",
-            "HOLDING",
-            "HELD",
-            "PAYMENT_PROCESSING",
-            "TICKETING",
-            "BOOKED",
-            "CANCELLATION_PROCESSING",
-            "CANCELLED",
-            "EXPIRED",
-            "NEEDS_ATTENTION",
-            "FAILED"
-          ],
-          "description": "Only the orders in this status."
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The last UTC day of the orders' creation, included; today by default. A from without a to reads up to today; a to without a from reads the 90 days before it."
-        },
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Only the orders of this trip."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "people",
-        "balances"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/people/{userId}/balances",
-      "summary": "Get a person's balances in the back office",
-      "description": "Returns a person's ledger balances, as an advisor (what they earn) and as a traveler (their rewards): one row per agency, kind and currency they hold an account in, with what is available, pending and owed back; an overdrawn bucket reads zero and its shortfall is owed back, as everywhere else in Nicer. The person's orders are read with GET /backoffice/orders, by advisorUserId or payerUserId. The agency is named by the x-nicer-company header and nothing else. Nicer staff who name no agency read the person's accounts in every agency's ledger; with an agency named, staff and its admins read that agency's ledger only: the person's accounts there, and nothing of other agencies. An agency admin may name only an agency they administer, and may leave the header out when they administer one. An empty list means the person holds no account in the ledgers read. Errors: 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "backoffice",
-        "providers"
+        "agency",
+        "agreements"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/backoffice/providers",
-      "summary": "Get provider performance in the back office",
-      "description": "Returns how each provider performed in a period (UTC days, from and to included, the last 90 days by default): the orders created in it by provider, product and currency, whatever their status (value sold, bookings, cancellations, and failures: FAILED or NEEDS_ATTENTION); the calls made to providers in it by provider and operation (how many, succeeded, failed or declined, and the average time); and the commission items on its orders by provider, payment status and currency (expected and received). Sold means BOOKED. Every amount is in its row's own currency, never converted. range is the period read, after the defaults. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's; with none, every agency's. Nicer staff only. Errors: 400 ERROR_INVALID_QUERY for a bad day or a from after to; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
+      "path": "/agency/agreements",
+      "summary": "List agreement signatures",
+      "description": "Lists the agreement signatures of the agency the request acts for (Nicer-Agency), each with the signer's name and email and a short-lived link to the signed PDF, 100 a page (limit), paged with page and nextPage. Agency admins, and Nicer staff for the agency they name. Errors: 400 ERROR_INVALID_QUERY for a bad limit or page; 403 ERROR_UNAUTHORIZED for a caller who is not an admin of the agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to; 404 ERROR_ITEM_NOT_FOUND for an agency that does not exist.",
       "flags": [
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The period's first UTC day, included; 90 days before to by default."
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The period's last UTC day, included; today by default."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "retention"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/retention",
-      "summary": "Get customer retention in the back office",
-      "description": "Returns who comes back, over every date: the customers by the UTC month of their first BOOKED order, with how many of them booked again, and the 200 customers with the most BOOKED orders (then the highest lifetime value), one row per agency, customer and currency. A customer is a payer email at one agency with at least one BOOKED order: the same person at two agencies is two customers. The payer email is personal data. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's customers; with none, every agency's. Nicer staff only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "rewards"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/rewards",
-      "summary": "Get rewards and earnings in the back office",
-      "description": "Returns traveler rewards and every earning the platform has booked, over every date: each traveler's reward balance now, by agency and currency (at most 200, the most available first; an overdrawn bucket reads zero and its shortfall moves into receivable), and every earning ever booked by earning kind, beneficiary kind, status and currency, gross: reversals and clawbacks are not subtracted. Amounts are in each row's own currency, never converted. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's ledger; with none, every agency's. Nicer staff only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "sales"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/sales",
-      "summary": "Get the sales report in the back office",
-      "description": "Returns the sales report of a period: of one agency, or of every agency for Nicer staff who name none. The period's sections all describe the orders created in it (UTC days, from and to included, the last 90 days by default), of the productType asked for, in the currency asked for (USD by default): sales by month and by day, the checkout funnel, Nicer's charges, booking values, open commission by status and by product, property and age, earnings, advisor production, flight routes and lead times. currencyTotals shows the period in every currency side by side; advisorBalances is what each advisor is owed now, whatever the period; currencies lists every currency the orders use. Sold means BOOKED and cancelled CANCELLED. The agency is named by the x-nicer-company header and nothing else. An agency admin may name only an agency they administer, and may leave the header out when they administer one. Nicer staff only: agencies, the ranking of agencies, answered only for the whole platform, and providerKey in byMonth and commissions; an admin's rows are not split by provider. Errors: 400 ERROR_INVALID_QUERY for a bad parameter or a from after to; 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named.",
-      "flags": [
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "USD",
-          "description": "The currency the money sections are in; USD by default. currencyTotals shows every currency whatever this is."
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The period's first UTC day, included; 90 days before to by default."
-        },
-        {
-          "flag": "--product-type",
-          "wireName": "productType",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "PLANNING_FEE",
-            "EXTRA_PAYMENT",
-            "HOTEL",
-            "FLIGHT",
-            "INSURANCE",
-            "CAR_RENTAL"
-          ],
-          "description": "Only the orders that sell this product, in every section."
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The period's last UTC day, included; today by default."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "timeline"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/timeline",
-      "summary": "List the platform timeline in the back office",
-      "description": "Lists every commercial event of a period across orders, newest first: order actions, payment attempts, payment processor events, provider calls, issued documents, provider records, reservation reads, earnings and external payments, each as an order's timeline has it (GET /backoffice/orders/{orderId}), with the order and agency it belongs to. from and to are UTC days of when the event happened, both included, the last 90 days by default; kind narrows the list to one kind of event, and q searches the order id and the event's title. 100 events a page (limit, at most 500), paged with nextToken. The agency is named by the x-nicer-company header and nothing else: with one named, that agency's events; with none, every agency's. Nicer staff only. Errors: 400 ERROR_INVALID_QUERY for a bad parameter or a from after to; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The first UTC day of the events, included; 90 days before to by default."
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "ACTION",
-            "PAYMENT",
-            "PAYMENT_EVENT",
-            "PROVIDER",
-            "FULFILLMENT",
-            "PROVIDER_RECORD",
-            "OBSERVATION",
-            "EARNING",
-            "EXTERNAL_PAYMENT"
-          ],
-          "description": "Only the events of this kind."
-        },
         {
           "flag": "--limit",
           "wireName": "limit",
@@ -1029,1674 +233,549 @@ export const table: CommandTable = {
           "required": false,
           "type": "number",
           "default": 100,
-          "description": "How many events a page holds, 1 to 500; 100 by default."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read the next one. Send it with the same filters."
-        },
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Free text, matched case-insensitively anywhere in the order id or the event's title."
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date",
-          "description": "The last UTC day of the events, included; today by default."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "trips"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/backoffice/trips/{travelersTripId}",
-      "summary": "Get a trip in the back office",
-      "description": "Returns a whole trip record and the people on it: each person's relationship to the trip, whether they archived it and when they last read its chat. The agency is named by the x-nicer-company header and nothing else. Nicer staff who name no agency reach any trip; with an agency named, staff and its admins reach that agency's trips only. An agency admin may name only an agency they administer, and may leave the header out when they administer one. Errors: 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or belongs to another agency; 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "trips"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/trips",
-      "summary": "List trips in the back office",
-      "description": "Lists trips for the back office, newest first, with the fields a list shows (read the whole record with GET /backoffice/trips/{travelersTripId}). The agency is named by the x-nicer-company header and nothing else. In an agency: its trips, 50 a page (limit, at most 200), paged with nextToken. Nicer staff who name no agency get the newest trips of every agency in one page, nextToken null; this view returns at most limit trips, so it is capped, not complete. With userId: the trips that person is on, in any relationship, newest first, in one page, each with isArchived (whether they archived it); for an agency admin, only the ones in their agency. Nicer staff may name any agency or none; an agency admin may name only an agency they administer, and may leave the header out when they administer one. Errors: 400 ERROR_INVALID_QUERY for a bad limit or token; 400 ERROR_COMPANY_REQUIRED for an admin of several agencies who names none; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither Nicer staff nor an admin of the agency named.",
-      "flags": [
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 50,
-          "description": "How many trips a page holds, 1 to 200; 50 by default. Not used with userId."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read the next one. Only an agency's list has more than one page."
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Lists the trips this person is on, in any relationship, instead of the agency's."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "backoffice",
-        "users"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/backoffice/users",
-      "summary": "List users in the back office",
-      "description": "Lists the accounts Identity holds, 50 a page (limit, at most 100), paged with nextToken, in user id order (not a meaningful one). Each account carries what the users list shows: name, email, phone, photo, agency and role; name, email, phone and photo are personal data. Deleted accounts are listed too, with deleted true. role narrows the list to one platform role. The agency is named by the x-nicer-company header and nothing else: with one named, only the people with an active membership in it (as advisor, admin or Nicer staff), whatever agency they signed up in; with none, every account. A page narrowed by role or agency may hold fewer accounts than limit, even none, before the last page: read on while nextToken is not null. Nicer staff only. Errors: 400 ERROR_INVALID_QUERY for a bad role, limit or token; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not Nicer staff.",
-      "flags": [
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 50,
-          "description": "The most people a page holds, 1 to 100; 50 by default. A page narrowed by role or agency may hold fewer, even none, before the last one."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read the next one. Send it with the same role and agency."
-        },
-        {
-          "flag": "--role",
-          "wireName": "role",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "advisor",
-            "traveler",
-            "admin",
-            "superadmin"
-          ],
-          "description": "Only the people with this platform role: traveler, advisor, admin (an agency admin) or superadmin (Nicer staff)."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "car-rentals"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/booking/car-rentals/{offerReference}",
-      "summary": "DiscoverCarRentalDetails",
-      "description": "JSON is the default; Accept: text/event-stream or format=stream requests SSE.",
-      "flags": [
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "car-rentals"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/booking/car-rentals",
-      "summary": "DiscoverCarRentals",
-      "description": "JSON is the default; Accept: text/event-stream or format=stream requests SSE.",
-      "flags": [
-        {
-          "flag": "--pickup",
-          "wireName": "pickup",
-          "in": "query",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--dropoff",
-          "wireName": "dropoff",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--pickup-date",
-          "wireName": "pickupDate",
-          "in": "query",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--dropoff-date",
-          "wireName": "dropoffDate",
-          "in": "query",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--pickup-time",
-          "wireName": "pickupTime",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "12:00"
-        },
-        {
-          "flag": "--dropoff-time",
-          "wireName": "dropoffTime",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "12:00"
-        },
-        {
-          "flag": "--pickup-zone",
-          "wireName": "pickupZone",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--dropoff-zone",
-          "wireName": "dropoffZone",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--age",
-          "wireName": "age",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 30
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "USD"
-        },
-        {
-          "flag": "--suppliers",
-          "wireName": "suppliers",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--transmission",
-          "wireName": "transmission",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--extras",
-          "wireName": "extras",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--min-price",
-          "wireName": "minPrice",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--max-price",
-          "wireName": "maxPrice",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--min-luggage",
-          "wireName": "minLuggage",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--min-cargo",
-          "wireName": "minCargo",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--min-seats",
-          "wireName": "minSeats",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--sort",
-          "wireName": "sort",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "price",
-            "-price",
-            "commission",
-            "-commission"
-          ],
-          "default": "price"
+          "description": "The most signatures a page holds, 1 to 100; 100 by default."
         },
         {
           "flag": "--page",
           "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "number",
-          "default": 1
-        },
-        {
-          "flag": "--size",
-          "wireName": "size",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 20
+          "type": "string",
+          "description": "nextPage from the previous page, to read the next one."
         }
       ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "booking",
-        "flights"
+        "agency",
+        "email-domain"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/agency/email-domain",
+      "summary": "Remove the email sending domain",
+      "description": "Stops sending from the agency's own domain: its emails come from Nicer's domain again and the domain is removed from the email service, so using it again means setting it and adding its DNS records anew. Answers the domain removed. The agency's admins and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND when the agency sends from no domain of its own.",
+      "confirmation": "Remove the email sending domain. This deletes it.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agency",
+        "email-domain"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/booking/flights/{offerReference}",
-      "summary": "DiscoverFlightDetails",
-      "description": "JSON is the default; Accept: text/event-stream or format=stream requests SSE.",
+      "path": "/agency/email-domain",
+      "summary": "Get the email sending domain",
+      "description": "Reads the email sending domain of the agency the request acts for: the DKIM records to add at its DNS provider and whether the email service has verified them; status NONE while it sends from Nicer's domain. While the domain is pending, asks the email service again first. The agency's admins and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agency",
+        "email-domain"
+      ],
+      "verb": "set",
+      "httpMethod": "PUT",
+      "path": "/agency/email-domain",
+      "summary": "Set the email sending domain",
+      "description": "Starts sending the agency's emails from its own domain: registers the domain with the email service under a sender identity of the agency's own and answers the three DKIM records to add. Emails keep coming from Nicer's domain until they verify. A different domain replaces the current one; the same domain again changes nothing. The agency's admins and Nicer staff may call it. Errors: 400 ERROR_BODY_VALIDATION; 400 EMAIL_DOMAIN_RESERVED for one of Nicer's domains; 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 409 EMAIL_DOMAIN_TAKEN for a domain already set up to send email elsewhere.",
+      "confirmation": "Set the email sending domain. This may delete or overwrite what is there.",
       "flags": [
         {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
+          "flag": "--domain",
+          "wireName": "domain",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "agency"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/agency",
+      "summary": "Get the agency",
+      "description": "Reads the agency the request acts for: its name, locale, time zone, brand, booking site, and the three addresses its people use (urls), computed from its active hosts. The agency comes from the credential, or from Nicer-Agency when the caller belongs to several; Nicer staff name any agency with Nicer-Agency. Any active member of the agency and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency, 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an active member, 404 ERROR_ITEM_NOT_FOUND for an agency that does not exist.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agency",
+        "hosts"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/agency/hosts",
+      "summary": "Add a host",
+      "description": "Adds a hostname to the agency the request acts for. kind SUBDOMAIN claims a Nicer subdomain for the booking site, or for an advisor's page; it is live at once. kind CUSTOM adds a domain of the agency's own for its booking site, an advisor's page, its portal or its Pay (app); it starts in PENDING_DNS with the CNAME target to create (dnsTarget), and Nicer issues its certificate once the record is in place. The agency's admins and Nicer staff add any hostname; an advisor adds one only for their own page, while the agency offers advisor pages. Errors: 400 ERROR_BODY_VALIDATION; 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION; 403 ERROR_ADVISOR_NOT_IN_COMPANY for a page of someone who is not an active advisor or admin; 409 HOST_TAKEN, HANDLE_TAKEN or HANDLE_RESERVED for a hostname another site holds or Nicer keeps; 409 HOST_REMOVING for a domain of the agency still being removed; 409 HOST_LIMIT_REACHED when the agency has as many custom domains as it may; 503 HANDLE_DNS_UNAVAILABLE when a new subdomain could not be looked up in DNS (retry).",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "agency",
+        "hosts"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/agency/hosts/{host}",
+      "summary": "Remove a host",
+      "description": "Removes a hostname of the agency the request acts for and answers the host deleted. A Nicer subdomain is never released: it stays in GET /agency/hosts as an ALIAS that keeps old links landing. A custom domain stays there in status REMOVING while its certificate and delivery setup are deleted, after which it is gone. The agency's admins and Nicer staff remove any of its hostnames; an advisor removes only their own page's, while the agency offers advisor pages. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION; 404 HOST_NOT_FOUND for a hostname the agency does not have; 409 HOST_CHANGED when it changed meanwhile (read it again).",
+      "confirmation": "Remove a host. This deletes it.",
+      "flags": [
+        {
+          "flag": "--host",
+          "wireName": "host",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "booking",
-        "flights"
+        "agency",
+        "hosts"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/booking/flights",
-      "summary": "DiscoverFlights",
-      "description": "JSON is the default; Accept: text/event-stream or format=stream requests SSE.",
+      "path": "/agency/hosts",
+      "summary": "List the agency's hosts",
+      "description": "Lists the hostnames of the agency the request acts for, newest first: its Nicer subdomains and its own domains, each with the app it opens (booking site, portal or Pay), its status, the CNAME target to create for a custom domain, and whether it is the canonical address of its site. Filter by app and status. The agency's admins and Nicer staff see every host; an advisor sees the agency's booking-site hosts and their own page's. Errors: 400 ERROR_QUERY_VALIDATION, also for a page that is not one this list issued; 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an active advisor or admin of the agency.",
       "flags": [
         {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--departure",
-          "wireName": "departure",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--return",
-          "wireName": "return",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--legs",
-          "wireName": "legs",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--adults",
-          "wireName": "adults",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 1
-        },
-        {
-          "flag": "--children",
-          "wireName": "children",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 0
-        },
-        {
-          "flag": "--infants",
-          "wireName": "infants",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 0
-        },
-        {
-          "flag": "--cabin",
-          "wireName": "cabin",
+          "flag": "--app",
+          "wireName": "app",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
-            "economy",
-            "premium-economy",
-            "business",
-            "first"
+            "BOOKING",
+            "PORTAL",
+            "PAY"
           ],
-          "default": "economy"
+          "description": "Only the hosts of this app."
         },
         {
-          "flag": "--cabins",
-          "wireName": "cabins",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "USD"
-        },
-        {
-          "flag": "--airlines",
-          "wireName": "airlines",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--stops",
-          "wireName": "stops",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--via",
-          "wireName": "via",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--exclude-airport-changes",
-          "wireName": "excludeAirportChanges",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--max-connections",
-          "wireName": "maxConnections",
+          "flag": "--limit",
+          "wireName": "limit",
           "in": "query",
           "required": false,
           "type": "number"
-        },
-        {
-          "flag": "--min-price",
-          "wireName": "minPrice",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--max-price",
-          "wireName": "maxPrice",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--max-duration",
-          "wireName": "maxDuration",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--bags",
-          "wireName": "bags",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--refundable",
-          "wireName": "refundable",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--commissionable",
-          "wireName": "commissionable",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--same-cabin",
-          "wireName": "sameCabin",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--changeable",
-          "wireName": "changeable",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--max-layover",
-          "wireName": "maxLayover",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--departure-time",
-          "wireName": "departureTime",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--arrival-time",
-          "wireName": "arrivalTime",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--sort",
-          "wireName": "sort",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "best",
-            "price",
-            "-price",
-            "duration",
-            "departure",
-            "-departure",
-            "arrival",
-            "-arrival",
-            "stops"
-          ],
-          "default": "price",
-          "description": "How results are listed: best match, price (or -price), shortest duration, earliest (or latest, with -) departure or arrival, or fewest stops. best weighs 10% over the lowest price like 20% over the shortest duration or one more stop."
         },
         {
           "flag": "--page",
           "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "number",
-          "default": 1
+          "type": "string"
         },
         {
-          "flag": "--size",
-          "wireName": "size",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 20
-        },
-        {
-          "flag": "--group",
-          "wireName": "group",
+          "flag": "--status",
+          "wireName": "status",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
-            "slice"
-          ]
-        },
-        {
-          "flag": "--slices",
-          "wireName": "slices",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--chosen-from",
-          "wireName": "chosenFrom",
-          "in": "query",
-          "required": false,
-          "type": "string"
+            "PENDING_DNS",
+            "ISSUING",
+            "ACTIVE",
+            "FAILED_DNS",
+            "FAILED_CERT",
+            "REMOVING"
+          ],
+          "description": "Only the hosts in this status."
         }
       ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "booking",
-        "hotels"
+        "agency",
+        "hosts"
       ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/booking/hotels/{hotelId}",
-      "summary": "DiscoverHotelDetails",
-      "description": "Public hotel API. Send x-nicer-company when an optional verified Cognito token does not identify one company. No trip or company-registration lookup is required. Accept selects JSON or SSE on this resource; repeat the same criteria URL after partial results. Search and details run in separate Lambdas. Hotel path identifiers are hotelReference values.",
+      "verb": "retry",
+      "httpMethod": "POST",
+      "path": "/agency/hosts/{host}/retry",
+      "summary": "Retry a custom domain",
+      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll, and answers it with what its DNS shows instead of the CNAME in lastError. The agency's admins and Nicer staff retry any of its custom domains; an advisor retries only their own page's, while the agency offers advisor pages. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION; 404 HOST_NOT_FOUND for a hostname the agency does not have; 409 HOST_NOT_RETRYABLE for a host that is not a custom domain waiting or failed; 409 HOST_CHANGED when it changed meanwhile.",
       "flags": [
         {
-          "flag": "--hotel-id",
-          "wireName": "hotelId",
+          "flag": "--host",
+          "wireName": "host",
           "in": "path",
           "required": true,
           "type": "string"
-        },
-        {
-          "flag": "--check-in",
-          "wireName": "checkIn",
-          "in": "query",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--check-out",
-          "wireName": "checkOut",
-          "in": "query",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "USD"
-        },
-        {
-          "flag": "--rooms",
-          "wireName": "rooms",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "default": "2",
-          "description": "Occupancy per room, not the room count. Format adults[:childAge,childAge];nextRoom. One room for 2 adults is '2'; two rooms for 2 adults each is '2;2'; 2 adults and a child age 7 is '2:7'. Sabre multi-room rates require the same adult and child counts per room. Search mixed occupancies separately; each result then covers only its requested room."
-        },
-        {
-          "flag": "--rate-codes",
-          "wireName": "rateCodes",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--include",
-          "wireName": "include",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "content",
-            "rates",
-            "content,rates"
-          ]
-        },
-        {
-          "flag": "--refresh",
-          "wireName": "refresh",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
         }
       ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "booking",
-        "hotels"
+        "agency",
+        "settings"
       ],
-      "verb": "list",
+      "verb": "get",
       "httpMethod": "GET",
-      "path": "/booking/hotels",
-      "summary": "DiscoverHotels",
-      "description": "Public hotel API. Send x-nicer-company when an optional verified Cognito token does not identify one company. No trip or company-registration lookup is required. Accept selects JSON or SSE on this resource; repeat the same criteria URL after partial results. Search and details run in separate Lambdas. Hotel path identifiers are hotelReference values.",
+      "path": "/agency/settings",
+      "summary": "Get the agency settings",
+      "description": "Returns how the agency uses its CRM, as an agency_settings object whose id is the agency's: the custom fields its travelers carry (the keys and types a traveler's customFields takes), its task templates (the templateId POST /tasks/templates/{templateId}/apply takes), its saved segments (the segmentId GET /travelers takes), who sees a new traveler by default, and its webhooks with the last four characters of each signing secret, never the secret itself. The revision is the one PATCH /agency/settings needs; an agency that never saved its settings reads the defaults at revision 0. The agency comes from the credential, or from Nicer-Agency when the caller belongs to several. The agency's advisors and admins may read them, and Nicer staff naming the agency with Nicer-Agency. Errors: 403 ERROR_UNAUTHORIZED for a traveler.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agency",
+        "settings"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/agency/settings",
+      "summary": "Update the agency settings",
+      "description": "Changes only the sections of the settings the body names (customFields, defaultVisibility, segments, taskTemplates, webhooks) if the settings are still at the revision sent, and answers the settings as GET /agency/settings does, at the next revision. Each list sent replaces the stored one whole: an item sent with its id keeps it, one without is new and gets an id, and a stored item left out is deleted; a section left out stays as it is. A webhook sent without the webhookId of a stored one is new: its signing secret is in this answer, as that webhook's secret, and in no answer again, so store it now. Every delivery to the webhook is signed with it (X-Nicer-Signature). The change publishes crm.settings-updated.v1 with the sections it replaced. The agency's admins only, and Nicer staff naming the agency with Nicer-Agency. Errors: 400 ERROR_BODY_VALIDATION, also for a body with the revision alone or two custom fields with one key; 403 ERROR_UNAUTHORIZED for anyone but an admin; 409 CRM_REVISION_CONFLICT when the settings changed since they were read: read them again.",
+      "confirmation": "Update the agency settings. This may delete or overwrite what is there.",
       "flags": [
         {
-          "flag": "--check-in",
-          "wireName": "checkIn",
-          "in": "query",
-          "required": true,
-          "type": "date"
+          "flag": "--custom-fields",
+          "wireName": "customFields",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Every custom field to keep, up to 50, each key once; a stored field left out is deleted."
         },
         {
-          "flag": "--check-out",
-          "wireName": "checkOut",
-          "in": "query",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
+          "flag": "--default-visibility",
+          "wireName": "defaultVisibility",
+          "in": "body",
           "required": false,
           "type": "string",
-          "default": "USD"
+          "values": [
+            "ADVISORS",
+            "COMPANY"
+          ],
+          "description": "Who sees a new traveler unless it says otherwise."
         },
         {
-          "flag": "--rooms",
-          "wireName": "rooms",
-          "in": "query",
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "body",
+          "required": true,
+          "type": "number",
+          "description": "The revision of the settings as read; a change made since answers 409 CRM_REVISION_CONFLICT."
+        },
+        {
+          "flag": "--segments",
+          "wireName": "segments",
+          "in": "body",
           "required": false,
-          "type": "string",
-          "default": "2",
-          "description": "Occupancy per room, not the room count. Format adults[:childAge,childAge];nextRoom. One room for 2 adults is '2'; two rooms for 2 adults each is '2;2'; 2 adults and a child age 7 is '2:7'. Sabre multi-room rates require the same adult and child counts per room. Search mixed occupancies separately; each result then covers only its requested room."
+          "type": "json",
+          "description": "Every segment to keep, up to 50; a stored segment left out is deleted."
         },
         {
-          "flag": "--lat",
-          "wireName": "lat",
-          "in": "query",
+          "flag": "--task-templates",
+          "wireName": "taskTemplates",
+          "in": "body",
           "required": false,
-          "type": "number"
+          "type": "json",
+          "description": "Every task template to keep, up to 30; a stored template left out is deleted."
         },
         {
-          "flag": "--lng",
-          "wireName": "lng",
-          "in": "query",
+          "flag": "--webhooks",
+          "wireName": "webhooks",
+          "in": "body",
           "required": false,
-          "type": "number"
-        },
+          "type": "json",
+          "description": "Every webhook to keep, up to 10; a stored webhook left out is deleted and its secret with it."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "agency"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/agency",
+      "summary": "Update the agency",
+      "description": "Changes only the fields sent of the agency the request acts for, publishes the change, and answers the agency as it now stands. In branding, each field sent replaces the stored one, null removes it, and the rest stay; contact, hero and seo are replaced whole. site.handle claims or renames the agency's Nicer subdomain (the old one stays as an alias); site.enabled true needs an address first. Suspending an agency is Nicer's and is not done here. The agency's admins and Nicer staff (naming it with Nicer-Agency) may call it. Errors: 400 ERROR_BODY_VALIDATION, also for a body with no field; 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND; 409 SITE_HAS_NO_ADDRESS when the site is turned on without an address; 409 COMPANY_CHANGED when the agency changed while saving (read it again); 409 HOST_TAKEN, HANDLE_TAKEN or HANDLE_RESERVED for a handle another site holds or Nicer keeps; 503 HANDLE_DNS_UNAVAILABLE when the handle could not be looked up in DNS (retry).",
+      "flags": [
         {
-          "flag": "--radius",
-          "wireName": "radius",
-          "in": "query",
+          "flag": "--allow-traveler-trip-invitations",
+          "wireName": "allowTravelerTripInvitations",
+          "in": "body",
           "required": false,
-          "type": "number"
+          "type": "boolean"
         },
         {
-          "flag": "--place-id",
-          "wireName": "placeId",
-          "in": "query",
+          "flag": "--branding",
+          "wireName": "branding",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--locale",
+          "wireName": "locale",
+          "in": "body",
           "required": false,
           "type": "string"
         },
         {
           "flag": "--name",
           "wireName": "name",
-          "in": "query",
+          "in": "body",
           "required": false,
-          "type": "string",
-          "description": "Focused property or landmark name. When supplied, type is required: use type='hotel' for a hotel or type='landmark' for a nearby landmark."
+          "type": "string"
         },
         {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "query",
+          "flag": "--site",
+          "wireName": "site",
+          "in": "body",
           "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--timezone",
+          "wireName": "timezone",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "agreements"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/agreements",
+      "summary": "Publish an advisor agreement",
+      "description": "Publishes a new version of the advisor agreement of the agency the request acts for, with the text sent: it is numbered after the existing versions, every earlier draft or published version is terminated, and every advisor must sign the new one. Answers the new version. Agency admins and Nicer staff only, signed in themselves: a connection (an MCP client or an API key) may not publish the agreement people sign. Errors: 400 ERROR_BODY_VALIDATION for a body without content; 403 ERROR_UNAUTHORIZED for a caller who is not an admin of the agency.",
+      "flags": [
+        {
+          "flag": "--content",
+          "wireName": "content",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "agreements"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/agreements",
+      "summary": "List the published advisor agreements",
+      "description": "Returns the published advisor agreement of the agency the caller acts for, with its text and version, as a list of one page; data is empty while the agency has none. Any signed-in member of the agency the request acts for may read it. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "agreements"
+      ],
+      "verb": "sign",
+      "httpMethod": "POST",
+      "path": "/agreements/{agreementId}/sign",
+      "summary": "Sign the advisor agreement",
+      "description": "Signs the agency's published agreement for the calling advisor: stores their signature (their name as they typed it), their IP address and the signed PDF. An agreement is signed once. Answers the signature, with a short-lived link to the signed PDF and without the IP address or where the PDF is stored. Advisors and admins of the agency the request acts for sign for themselves, signed in themselves: a connection (an MCP client or an API key) may not sign an agreement for a person. Errors: 400 ERROR_ITEM_NOT_FOUND for an agreement the agency does not have, 400 AGREEMENT_NOT_PUBLISHED for a version that is not the published one, 400 AGREEMENT_ALREADY_ACCEPTED when the caller signed it already.",
+      "flags": [
+        {
+          "flag": "--agreement-id",
+          "wireName": "agreementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--signature",
+          "wireName": "signature",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "api-keys"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/api-keys",
+      "summary": "Create an API key",
+      "description": "Creates an API key for one of the agency's own systems, with a role (ADMIN or ADVISOR) and a level (READ, WRITE or MONEY), and answers it with its secret (nicer_sk_…), this once: no other answer carries it, so store it now. The key acts as a member of kind system of the agency, never as a person, and only in this agency. To call the API with it, trade it at POST https://id.<env>/token (grant_type urn:ietf:params:oauth:grant-type:token-exchange, subject_token the key, subject_token_type urn:ietf:params:oauth:token-type:access_token) for a 15-minute token, send that token as Authorization: Bearer, and trade again shortly before it ends; the SDK and the command line do this for you. A retry after a lost answer creates another key: delete the one you did not receive. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may create one; a token traded from an API key or an MCP connection may not. Errors: 400 ERROR_BODY_VALIDATION; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 409 ERROR_API_KEY_LIMIT when the agency already holds 25 keys: delete one first.",
+      "flags": [
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "What to call the key, at most 100 characters."
+        },
+        {
+          "flag": "--role",
+          "wireName": "role",
+          "in": "body",
+          "required": true,
           "type": "string",
           "values": [
-            "hotel",
-            "landmark"
+            "ADMIN",
+            "ADVISOR"
           ],
-          "description": "Required together with name. Use 'hotel' for a named property and 'landmark' for proximity to a named landmark."
+          "description": "The role the key acts with in the agency: ADMIN or ADVISOR, with what that role may do there."
         },
         {
-          "flag": "--sort",
-          "wireName": "sort",
-          "in": "query",
-          "required": false,
+          "flag": "--level",
+          "wireName": "level",
+          "in": "body",
+          "required": true,
           "type": "string",
           "values": [
-            "distance",
-            "price",
-            "-price",
-            "recommended"
-          ]
-        },
+            "READ",
+            "WRITE",
+            "MONEY"
+          ],
+          "description": "The most the key may do. READ calls operations that change nothing; WRITE also changes records and makes unpaid payment links; MONEY also holds, books, charges, cancels, refunds and changes the books."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "api-keys"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/api-keys/{apiKeyId}",
+      "summary": "Delete an API key",
+      "description": "Revokes an API key for good: its next trade at /token is refused, and a token already traded from it lives out its 15 minutes. The member of kind system it acted as leaves the agency with it. Answers the key's id with deleted set to true; deleting it again answers 404. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may delete one; a token traded from an API key or an MCP connection may not. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND for a key the agency does not hold.",
+      "confirmation": "Delete an API key. This deletes it.",
+      "flags": [
         {
-          "flag": "--rate-codes",
-          "wireName": "rateCodes",
-          "in": "query",
-          "required": false,
+          "flag": "--api-key-id",
+          "wireName": "apiKeyId",
+          "in": "path",
+          "required": true,
           "type": "string"
-        },
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "api-keys"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/api-keys",
+      "summary": "List API keys",
+      "description": "Lists the agency's API keys, newest first, with who created each and when it was last traded for a token. Never a key's secret: only its last four characters. Set page to the answer's nextPage to read the next page, until it is null. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may list them; a token traded from an API key or an MCP connection may not. Errors: 400 ERROR_INVALID_QUERY for a limit out of range or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin.",
+      "flags": [
         {
-          "flag": "--amenities",
-          "wireName": "amenities",
+          "flag": "--limit",
+          "wireName": "limit",
           "in": "query",
           "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--chain-names",
-          "wireName": "chainNames",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--hotel-references",
-          "wireName": "hotelReferences",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Comma-separated hotelReference values returned by prior hotel searches. Use this filter to compare the same known property across dates or occupancies; never invent references."
-        },
-        {
-          "flag": "--maximum-distance-km",
-          "wireName": "maximumDistanceKm",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--maximum-price-minor",
-          "wireName": "maximumPriceMinor",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--minimum-price-minor",
-          "wireName": "minimumPriceMinor",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--minimum-stars",
-          "wireName": "minimumStars",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--maximum-stars",
-          "wireName": "maximumStars",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--breakfast-included-only",
-          "wireName": "breakfastIncludedOnly",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--refundable-only",
-          "wireName": "refundableOnly",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--commissionable-only",
-          "wireName": "commissionableOnly",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--require-rate-code-match",
-          "wireName": "requireRateCodeMatch",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--expand",
-          "wireName": "expand",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "pins"
-          ]
+          "type": "number",
+          "description": "How many keys a page holds, 1 to 100; 20 when left out."
         },
         {
           "flag": "--page",
           "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "number",
-          "default": 1
-        },
-        {
-          "flag": "--wait-ms",
-          "wireName": "waitMs",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 55000
-        },
-        {
-          "flag": "--size",
-          "wireName": "size",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--min-results",
-          "wireName": "minResults",
-          "in": "query",
-          "required": false,
-          "type": "number"
+          "type": "string",
+          "description": "The nextPage of the previous answer, to read the next page."
         }
       ],
-      "headers": [
-        "x-nicer-company",
-        "Accept"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "offers",
-        "requirements"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/booking/offers/{offerReference}/requirements",
-      "summary": "List checkout requirements for an offer",
-      "description": "Returns the checkout data still required before a live search offer can be booked: primary guest for hotels, driver and license for car rentals, passenger assignments and travel documents for flights. Requires an `x-nicer-company` header and returns 404 `BOOKING_OFFER_NOT_FOUND` when the offer is missing or expired. Hotel member rates include membership requirements; unsupported conditions return `MANUAL_REVIEW`.",
-      "flags": [
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "quotes"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/booking/quotes",
-      "summary": "Create a bookable quote from an offer",
-      "description": "Re-validates a live offer (by `offerReference`, or by an existing `bookingSelectionId`) against the provider and stores an immutable quote with price, payment terms and participant requirements. Requires an `Idempotency-Key` header and an `x-nicer-company` header; the caller may be anonymous. Returns `OK`, `PRICE_CHANGED` (with `previousPrice` and `requiresAcceptance`) or `UNAVAILABLE` with a `reasonCode`. The quote carries the commercial snapshot (expected commission and earnings) only for the agency's advisors and admins and for Nicer staff; travelers and anonymous callers get the quote without it. A Sabre offer books under the advisor's own DK, else the agency's default DK; with neither, the quote is refused with 422 `BOOKING_SABRE_DK_REQUIRED` before Sabre is called.",
-      "flags": [],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "booking",
-        "sabre",
-        "connections"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/booking/sabre/connections",
-      "summary": "List every agency's Sabre connection",
-      "description": "For Nicer staff only: every agency's Sabre connection in one list, on or off, with the office it works in, where and with which credential Nicer signs in, every agency that shares that credential, the products bound to it, live or mock, its agents and the last sign-in test. It reads across agencies, so it takes no `x-nicer-company`; to change one agency's connection, call the settings routes with that agency in `x-nicer-company`. No credential is ever returned, only the secret's name. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone who is not Nicer staff.",
-      "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "booking",
-        "sabre",
-        "me"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/booking/sabre/me",
-      "summary": "Get my Sabre agent",
-      "description": "Tells the signed-in advisor or admin whether the agency they act in (x-nicer-company) books through Sabre, which products it sells there, and whose DK their own searches and bookings carry: their own agent, the agency's default agent, or none. When the agency has no Sabre connection or it is off, it answers 200 with `enabled: false`, never an error. It never returns another person's DK, a PCC or anything about the credential. Errors: 400 ERROR_COMPANY_REQUIRED, 403 ERROR_UNAUTHORIZED for a traveler.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "sabre",
-        "me"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/booking/sabre/me",
-      "summary": "Activate my Sabre agent",
-      "description": "The signed-in advisor or admin sets the DK their own Sabre searches and bookings carry at the agency they act in (x-nicer-company); sending a different DK later changes it. The caller is always the token's person: there is no user id, PCC, corporate profile or default flag to send, and an admin who activates their own DK books under it like any advisor. A DK that reservation import already found at this agency and nobody owns becomes the caller's, together with the imported bookings made under it. The change reaches searches within about 30 seconds. Errors: 400 ERROR_BODY_VALIDATION (a DK is 1 to 10 letters and digits), 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency has no Sabre connection that is on, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK, 409 BOOKING_DEFAULT_AGENT_MANAGED when the caller holds the agency's default agent (an admin changes that one in the agency's settings), 422 ASSIGNMENT_MEMBER_REQUIRED when the caller is not an active advisor or admin of the agency.",
-      "confirmation": "Activate my Sabre agent. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--dk-number",
-          "wireName": "dkNumber",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The customer number (DK) Sabre stamps on a booking to say which agent of the agency made it: 1 to 10 letters and digits, stored upper-case."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "booking",
-        "selections"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/booking/selections",
-      "summary": "Save an offer as a booking selection",
-      "description": "Re-validates a live search offer with the provider and stores it as a selection that stays bookable until `bookableUntil` (retained 30 days). Requires an authenticated company user and an `Idempotency-Key`; replaying the key with a different body returns 409 `BOOKING_SELECTION_IDEMPOTENCY_CONFLICT`, an expired or unknown offer returns 409 `BOOKING_OFFER_UNAVAILABLE`, and a Sabre offer with no DK to book with (the advisor has none and the agency has no default DK) returns 422 `BOOKING_SABRE_DK_REQUIRED`. Returns the selection id and a preview of product, price and payment terms; the preview carries the commercial snapshot (expected commission and earnings) only for the agency's advisors and admins and for Nicer staff, and leaves it out for travelers.",
-      "flags": [
-        {
-          "flag": "--itinerary-item-id",
-          "wireName": "itineraryItemId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "booking",
-        "selections"
+        "balance"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/booking/selections/{selectionId}",
-      "summary": "Read and re-price a booking selection",
-      "description": "Returns a stored selection and, when the last refresh is older than 15 minutes, re-prices it against the provider, persists the new price and expiry, and projects them onto the linked itinerary item. Any refresh failure still serves the last stored offer; only a provider that no longer offers the product sets `availability` to `UNAVAILABLE`. Readable by whoever may open the trip it belongs to: the trip's travelers, its advisor of record (the assigned advisor, or the primary traveler of a self-booked trip without one), the agency's admins and Nicer staff; a selection outside any trip by the person who saved it, the agency's admins and Nicer staff. The preview carries the commercial snapshot (expected commission and earnings) only for the agency's advisors and admins and for Nicer staff. Returns 404 `BOOKING_SELECTION_NOT_FOUND` when missing, expired or not readable by the caller, checked before any provider call, and 409 `BOOKING_SELECTION_TRAVEL_PAST` once the travel dates are more than a day past.",
+      "path": "/balance",
+      "summary": "Get the balance",
+      "description": "The company's balance (`object` `balance`): its ledger balances by beneficiary and currency under `balances`, optionally narrowed to one beneficiary or to a beneficiary kind (advisor, company, traveler or the platform). A bucket below zero is money still owed: it counts as receivable, never as a negative balance. Advisors and travelers see their own; admins anyone's of the company, and Nicer staff anyone's of the company they name in Nicer-Agency (each staff read is audited). Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs.",
       "flags": [
         {
-          "flag": "--selection-id",
-          "wireName": "selectionId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "settings",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/booking/settings/actions",
-      "summary": "Save or test booking provider settings",
-      "description": "Changes the booking settings of the company named in `x-nicer-company`: its booking channel, a provider connection, or an advisor's Sabre agent, with optimistic concurrency through `expectedVersion`. Who may change what: a company admin, on their own company's connection, may turn it on or off and change `sessionPcc`, `credentials`, `domain`, `alias`, the agency and hotel point-of-sale addresses, `agencyProfile` and `products`, and run every agent action; only Nicer staff may send `homePcc` (the PCC the credential signs in to before working in `sessionPcc` through branch access), `secretReference`, `sabreExecutionMode`, `ticketingQueue`, `ticketingPrinter`, `hotelIataOverride` or `excludedAirlineCodes`, save a connection that has a `homePcc`, give an agent of such a connection a `pccOverride`, or run `READ_SABRE_QUEUES`; a company admin who tries any of those gets 403 BOOKING_PROVIDER_MANAGED. `SAVE_PROVIDER` with `credentials` stores them as a new secret and points the connection at it; `products` sets which products the default channel binds to the connection (omitted keeps the bindings, and a connection being created or turned on binds every product its provider sells); its `publicConfiguration` merges key by key (an absent key keeps its stored value, `null` removes it), and versions are the server's, so `configVersion` and `profileVersion` are ignored. `SAVE_SABRE_ADVISOR` with `isDefault: true` makes that agent the agency's default agent, which books for every advisor without one of their own; `DELETE_SABRE_ADVISOR` turns off every agent of an advisor; `TEST_SABRE` opens a Sabre session with the stored credentials, saves nothing else and records the result as the connection's last test; `READ_SABRE_QUEUES` reads what waits on each queue of the connection's office and what was done on it, and changes nothing in Sabre. Every change publishes its event: `booking.provider-connection-saved.v1`, `booking.channel-saved.v1`, `booking.sabre-agent-saved.v1` or `booking.sabre-agent-removed.v1`. Returns `SAVED` with the new version, `DELETED`, `TESTED` with success, latency, any error and when it ran, or `QUEUES_READ` with the office's queues. Conflicts: 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the stored one, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK.",
-      "confirmation": "Save or test booking provider settings. This may delete or overwrite what is there.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "booking",
-        "settings"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/booking/settings",
-      "summary": "List provider configs or advisor profiles",
-      "description": "Reads the booking provider settings of the company named in `x-nicer-company`, for an admin of that company or for Nicer staff naming any company. `resource=PROVIDERS` returns the company's connections to that provider, on or off, each with the `products` its default channel binds to it and has on, and for Sabre the `lastTest` of its sign-in from the settings; `advisors` comes back empty. `resource=SABRE_ADVISORS` with a `providerConfigId` returns that connection's Sabre agents, each with its DK in full and masked and `isDefault` marking the agency's default agent, which books for every advisor without one of their own; `providers` comes back empty. `secretName` and `sharedWith` (the other agencies whose connection signs in with the same credential) are present only when Nicer staff ask. Credentials are never returned: `secretConfigured` says whether one is stored and `publicConfiguration.maskedUsername` which one.",
-      "flags": [
-        {
-          "flag": "--provider-key",
-          "wireName": "providerKey",
+          "flag": "--beneficiary-id",
+          "wireName": "beneficiaryId",
           "in": "query",
           "required": false,
           "type": "string"
         },
         {
-          "flag": "--resource",
-          "wireName": "resource",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "values": [
-            "PROVIDERS",
-            "SABRE_ADVISORS"
-          ]
-        },
-        {
-          "flag": "--provider-config-id",
-          "wireName": "providerConfigId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "booking",
-        "trips",
-        "insurance-quotes"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/booking/trips/{travelersTripId}/insurance-quotes",
-      "summary": "Quote travel insurance for a trip",
-      "description": "Requests travel-insurance quotes for the trip's insurable itinerary items plus any `customItems`, using the trip's start and end dates as coverage dates. Requires an authenticated company user with access to the trip, an `Idempotency-Key`, and a trip that has both dates (otherwise 409 `INSURANCE_TRIP_DATES_REQUIRED`). Returns the quotes, which segments were insurable and selected, and the per-traveler fields still missing.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--custom-items",
-          "wireName": "customItems",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "default": []
-        },
-        {
-          "flag": "--deposit-date",
-          "wireName": "depositDate",
-          "in": "body",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--language",
-          "wireName": "language",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "en-us",
-            "es-es"
-          ],
-          "default": "en-us"
-        },
-        {
-          "flag": "--plan-id",
-          "wireName": "planId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--segment-ids",
-          "wireName": "segmentIds",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true,
-          "default": []
-        },
-        {
-          "flag": "--selected-coverage-codes",
-          "wireName": "selectedCoverageCodes",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true,
-          "default": []
-        },
-        {
-          "flag": "--travelers",
-          "wireName": "travelers",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "chat"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/chat/{chatId}",
-      "summary": "Get a chat with messages and users",
-      "description": "Returns the chat view, a page of messages with per-participant seen flags, and the user records of participants, past authors and synthetic system senders, and marks the chat read for the caller. The caller must have access to the channel.",
-      "flags": [
-        {
-          "flag": "--chat-id",
-          "wireName": "chatId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "How many messages a page holds, the latest ones: 20 when absent, zero or not a number."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read older messages."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "chat"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/chat",
-      "summary": "List chats in the caller's inbox",
-      "description": "Lists chats ordered by last activity with participant summaries, unread counts, archive state and whether the trip has an open order. `fields` names the parts of a row to return (dotted for nested, `-` to remove one); omitted, a row carries everything but the trip's destination photo galleries, which are three quarters of the body and which no screen reads. The default scope is the caller's own chats; company scope requires a company admin and all-chats scope requires a superadmin, returning 403 otherwise.",
-      "flags": [
-        {
-          "flag": "--fields",
-          "wireName": "fields",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The parts of a row to return, comma-separated, dotted for nested ones and applied to every row: title,chat.chatId,travelersTrip.travelersTripId. A leading - removes one. Omitted, a row carries everything but the trip's destination photo galleries."
-        },
-        {
-          "flag": "--include-chat",
-          "wireName": "includeChat",
+          "flag": "--beneficiary-kind",
+          "wireName": "beneficiaryKind",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
-            "all",
-            "active",
-            "archived"
-          ],
-          "description": "Which of the caller's own chats to include: active (the default) leaves out the ones they archived, archived lists only those, all lists both. Only applies to scope=mine."
-        },
-        {
-          "flag": "--scope",
-          "wireName": "scope",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "mine",
-            "company",
-            "all"
-          ],
-          "description": "Whose chats to list: mine (the default), the caller's own chats, for every role; company, the whole agency's trip chats, for its admins; all, every trip chat on the platform, for Nicer staff. A broader scope than the caller may read answers 403."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "chat"
-      ],
-      "verb": "reply",
-      "httpMethod": "POST",
-      "path": "/chat/{chatId}/reply",
-      "summary": "Post a message to a chat",
-      "description": "Appends a message, text and/or attachment URLs, to the chat, updates the channel's last-message time and the author's read mark, and emits a conversation-created event. Requires message text or at least one asset; assets must be reachable HTTPS URLs and text is capped at 10,000 characters. Returns the stored row with HTML stripped from the plain text and a rendered HTML copy.",
-      "flags": [
-        {
-          "flag": "--chat-id",
-          "wireName": "chatId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--assets-urls",
-          "wireName": "assetsUrls",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--message",
-          "wireName": "message",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--needs-ai-response",
-          "wireName": "needsAiResponse",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "chat"
-      ],
-      "verb": "toggle-archive",
-      "httpMethod": "POST",
-      "path": "/chat/{chatId}/toggle-archive",
-      "summary": "Archive or unarchive a chat",
-      "description": "Sets the caller's own archive flag: on a trip chat it updates the caller's trip membership row, on a direct chat it adds or removes the caller in the archived-by set. Other participants are unaffected. The caller must be a participant. Echoes the requested state back.",
-      "flags": [
-        {
-          "flag": "--chat-id",
-          "wireName": "chatId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--is-archived",
-          "wireName": "isArchived",
-          "in": "body",
-          "required": true,
-          "type": "boolean"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "audit-events"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/audit-events",
-      "summary": "List audit events",
-      "description": "The company's commission audit trail, newest first (25 by default, at most 100, keyset-paged by when each row was written): every write and every audited read, with who acted, from where, what changed (a personal field only as changed, never its value) and why. `subjectKind` and `subjectId` together answer one record's Activity tab; `actorUserId`, `action`, `from` and `to` narrow the staff audit search. Agency admins read their own company; finance staff read any, and each of their reads is audited.",
-      "flags": [
-        {
-          "flag": "--action",
-          "wireName": "action",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--actor-user-id",
-          "wireName": "actorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date-time"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--subject-id",
-          "wireName": "subjectId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--subject-kind",
-          "wireName": "subjectKind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "AGENCY_IDENTIFIER",
-            "ALLOCATION",
-            "AUDIT_TRAIL",
-            "COMMISSION_FILE",
-            "COMMISSION_INVOICE",
-            "COMMISSION_ITEM",
-            "COMMISSION_SETTINGS",
+            "ADVISOR",
             "COMPANY",
-            "EXPORT",
-            "EXTERNAL_BOOKING",
-            "HOST_RELATIONSHIP",
-            "ORDER",
-            "PAYEE",
-            "PAYOUT",
-            "PAYOUT_RUN",
-            "REMITTANCE",
-            "REMITTANCE_LINE",
-            "SPLIT_PLAN",
-            "STATEMENT",
-            "SUPPLIER"
+            "NICER",
+            "TRAVELER"
           ]
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date-time"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "checkouts"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/checkouts",
-      "summary": "Prepare an unpaid checkout from an offer",
-      "description": "Turns a live search offer into an unpaid order: it re-validates the offer with the provider, prices it, and creates the order on the trip; `paymentUrl` is null, and `createPaymentLink` makes the link. Nothing is paid, held or reserved. Calling it twice for the same offer on the same trip returns the same order rather than a second one — the key is the offer and the trip, so no caller has to invent one. `status` is `OK` with the order, `PRICE_CHANGED` when the provider now charges something else (search again and use the new offer), or `UNAVAILABLE` when the offer is gone.",
-      "flags": [
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The offer to buy, from a hotel, flight or car search."
-        },
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The trip the order belongs to."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-exports"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-exports",
-      "summary": "Export a commission list",
-      "description": "Queues an export of a commission list (items, payments, remittances, statements, suppliers, payees, payouts, commission invoices or earnings) as CSV, XLSX or PDF, with a preset or ad-hoc columns, or AGENCY: everything of the company in one ZIP archive, `<company> commission <YYYY-MM-DD>.zip`, with a CSV file of each list holding all of its columns (AGENCY takes nothing but its subject); and answers it QUEUED. A Rust worker pages through the rows and streams them to the file; GET the export until it is READY to receive a link that works for 15 minutes. The file is kept 7 days. Advisors export their own bookings and statements; agency admins and finance staff anything of the company (payees never with a legal name). Columns must belong to the subject (400), CSV holds 2,000,000 rows (so does each file of an archive), XLSX 1,048,575, PDF 10,000 and an archive 4 GiB (the export fails COMMISSION_EXPORT_TOO_LARGE past them). A company may have 3 exports queued or running, an archive counting as one (429 COMMISSION_RATE_LIMITED). The request and its filter are audited.",
-      "flags": [],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-exports"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-exports/{exportId}",
-      "summary": "Get a commission export",
-      "description": "One export and its progress. While READY, each read signs a download link that works for 15 minutes and records the download in the audit log; after 7 days the export answers EXPIRED without a link. Advisors read the exports they requested; agency admins and finance staff any export of the company. Another company's export answers 404.",
-      "flags": [
-        {
-          "flag": "--export-id",
-          "wireName": "exportId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-exports"
+        "balance",
+        "transactions"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/commerce/commission-exports",
-      "summary": "List commission exports",
-      "description": "The company's exports, newest first (25 by default, at most 100, keyset-paged), without download links. Advisors see the exports they requested; agency admins and finance staff all of the company's.",
+      "path": "/balance/transactions",
+      "summary": "List balance transactions",
+      "description": "The company's earning entries, the last changed first, optionally of one beneficiary and status: a page of limit (50 by default, 200 at most); send nextPage as page while hasMore. Advisors and travelers see their own; admins anyone's of the company, and Nicer staff anyone's of the company they name in Nicer-Agency (each staff read is audited). Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs.",
       "flags": [
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
+          "flag": "--beneficiary-id",
+          "wireName": "beneficiaryId",
           "in": "query",
           "required": false,
           "type": "string"
@@ -2706,702 +785,12 @@ export const table: CommandTable = {
           "wireName": "limit",
           "in": "query",
           "required": false,
-          "type": "number"
+          "type": "number",
+          "default": 50
         },
         {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-imports",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-imports/{importId}/actions",
-      "summary": "Run an action on an import of bookings",
-      "description": "APPLY_MAPPING re-reads the rows with a new mapping (status PARSING, then READY); MAP_ADVISORS (admins and staff) replaces the emails-to-members map and re-reads the rows; SAVE_PRESET keeps the mapping for the company's next files; COMMIT creates one booking made elsewhere with its commission item per valid row, as a resumable job (status COMMITTING, then COMMITTED; duplicates are skipped and counted; a commit that failed stays COMMITTING and resumes when COMMIT is asked again); DISCARD drops a file that was not committed. Each action is audited.",
-      "confirmation": "Run an action on an import of bookings. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--import-id",
-          "wireName": "importId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-imports"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-imports",
-      "summary": "Import a file of bookings",
-      "description": "Registers a file of bookings made elsewhere (CSV, TSV, TXT or XLSX, up to 100 MiB) and answers a presigned upload. Once S3 has the file, a worker reads it (status PARSING, then READY with the column names and the rows as the mapping reads them). The same file twice answers 409 COMMISSION_FILE_ALREADY_IMPORTED. Poll `GET /commission-imports/{importId}`. Admins may map the emails a file names to members (`advisors`).",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--advisors",
-          "wireName": "advisors",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--file-name",
-          "wireName": "fileName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--format",
-          "wireName": "format",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "CSV",
-            "TSV",
-            "TXT",
-            "XLSX"
-          ]
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKINGS"
-          ]
-        },
-        {
-          "flag": "--preset-id",
-          "wireName": "presetId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--sha256",
-          "wireName": "sha256",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--size-bytes",
-          "wireName": "sizeBytes",
-          "in": "body",
-          "required": true,
-          "type": "number"
-        },
-        {
-          "flag": "--source",
-          "wireName": "source",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "FILE_IMPORT"
-          ]
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-imports"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-imports/{importId}",
-      "summary": "Get an import of bookings",
-      "description": "An import with a page of its rows (50 by default, at most 200, in file order; `status` keeps one kind of row): the cells as read (cleared once the import is committed), the values the mapping makes of them, and why a row is invalid or a duplicate. An advisor gets their own imports only, and of the emails mapped to members (`advisors`) only those mapped to them. Another company's import answers 404.",
-      "flags": [
-        {
-          "flag": "--import-id",
-          "wireName": "importId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "VALID",
-            "INVALID",
-            "DUPLICATE",
-            "COMMITTED",
-            "SKIPPED"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-invoices"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-invoices",
-      "summary": "Issue a commission invoice",
-      "description": "Issues a default (one item) or combined (many items) commission invoice of the company that receives the commission: to the supplier (its balance, the estimate or the gross of each item) or to the client. Every item is the company's to receive, in one currency, and a supplier invoice names one supplier (422 COMMISSION_INVOICE_ITEMS otherwise). `replacesInvoiceId` issues the next version of an invoice. The PDF is rendered right after; the invoice answers its link once ready. Agency admins and finance staff.",
-      "confirmation": "Issue a commission invoice. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--amount-basis",
-          "wireName": "amountBasis",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "BALANCE",
-            "ESTIMATE",
-            "GROSS"
-          ]
-        },
-        {
-          "flag": "--commission-item-ids",
-          "wireName": "commissionItemIds",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "SUPPLIER",
-            "CLIENT"
-          ]
-        },
-        {
-          "flag": "--replaces-invoice-id",
-          "wireName": "replacesInvoiceId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-invoices"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-invoices/{invoiceId}",
-      "summary": "Get a commission invoice",
-      "description": "One commission invoice with its lines and a link to its PDF signed for minutes (null until rendered). Agency admins and finance staff; another company's invoice answers 404; every staff read is audited.",
-      "flags": [
-        {
-          "flag": "--invoice-id",
-          "wireName": "invoiceId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-overview"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-overview",
-      "summary": "Get a company's commission overview",
-      "description": "Everything one company's commission tracking holds, in one read: how it is set up (settings, identifiers, the host relationships and split plan assignments in force today, how many payees can be paid out), the current year's production, what suppliers owe today with its aging and the ten suppliers that owe the most, the money received in the last 90 days and the lines still to reconcile, what it owes its payees and the ten owed the most, its statements by status and the next cycle day, the payouts of the last 90 days, and its files in progress or failed. Amounts are integer minor units, per currency; the receivables, the money received and the production also come in the reporting currency (`reporting…` fields, US dollars: each booking at its rate frozen when it was paid, today's until then, and the commission of a paid one what it received). A hosted member's money is received and reconciled by its host: its own remittances count here, and its items' received amounts show what arrived through the host. Admins of the company, and Nicer staff for any company they name in `x-nicer-company` (each staff read is audited).",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-reports"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-reports/{reportKind}",
-      "summary": "Get a commission report",
-      "description": "A commission report of the company, keyset-paged (50 rows by default, at most 200), with totals per currency over the whole report. PRODUCTION_BY_SUPPLIER, PRODUCTION_BY_ADVISOR and PRODUCTION_BY_DESTINATION (by the supplier's country) add up the items of whole months, by when their travel ends (`basis` TRAVEL_END, the default), starts (TRAVEL_START, Sion's Check In) or they were booked (BOOKED, Sion's Created At), as they stand when read (an item booked with a supplier since merged counts under the survivor), largest expected first; PRODUCTION_BY_CLIENT reads the items by client name; RECEIVABLES_AGING is what suppliers owe today by aging bucket, largest balance first; RECONCILIATION_EXCEPTIONS lists unmatched and pending-review lines, overpaid items and pending claims, newest first; SUPPLIER_DIRECTORY lists every supplier the company sees (Nicer's shared directory and its own, merged ones under their survivor), first those with items in the period's whole months by revenue in the reporting currency (US dollars), then the others by name, filtered by name, supplier kind, verification, country and city, preferred programs and agency identifiers, with the totals of the period it compares with (`compare`: PREVIOUS_PERIOD, the default, the same number of whole months just before; SAME_PERIOD_LAST_YEAR the same days a year earlier; NONE none), and an exact count of the suppliers up to 10,000. Production and receivables rows also carry their amounts in the reporting currency (`reporting…`) and the report its `reportingTotals`, every currency added up, in `reportingCurrency`, counted as Sion counts them: each item converts on its own and rounds half up, its revenue at its frozen rate (the check-out day's, frozen when its first money arrived or it was written off; the latest rate on or before today until then), its commission what it received once paid (dollars as they arrived), else its expected amount at today's rate. An item that needs today's rate in a currency with none is left out, its row reads null and its currency is in `unconvertedCurrencies`. The period is the current year unless `from` or `to` is given. Advisors read production, receivables and the directory of their own bookings only; the other reports are for agency admins and finance staff (403 otherwise); a parameter the report does not take answers 400. Finance staff may read any company, audited.",
-      "flags": [
-        {
-          "flag": "--report-kind",
-          "wireName": "reportKind",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--basis",
-          "wireName": "basis",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "TRAVEL_END",
-            "BOOKED",
-            "TRAVEL_START"
-          ]
-        },
-        {
-          "flag": "--category",
-          "wireName": "category",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--city",
-          "wireName": "city",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--compare",
-          "wireName": "compare",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "PREVIOUS_PERIOD",
-            "SAME_PERIOD_LAST_YEAR",
-            "NONE"
-          ]
-        },
-        {
-          "flag": "--country-code",
-          "wireName": "countryCode",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--exception",
-          "wireName": "exception",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--exclude-advisor-user-ids",
-          "wireName": "excludeAdvisorUserIds",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--has-bookings",
-          "wireName": "hasBookings",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--identifier-id",
-          "wireName": "identifierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--program-id",
-          "wireName": "programId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--supplier-kind",
-          "wireName": "supplierKind",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--verified",
-          "wireName": "verified",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-settings",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commission-settings/actions",
-      "summary": "Save commission settings",
-      "description": "Saves one section of the company's commission settings against the version the caller read (SAVE_TERMS, SAVE_ARCHIVE_RULES, SAVE_PAYOUTS — enabling payout transfers is staff work — and SAVE_GDS_IMPORT — whether the GDS reservation import records the commission of the reservations it finds, also staff work — and SAVE_TRACKING — whether the agency's members may use commission tracking at all, staff work too), creates, edits or removes an agency identifier (SAVE_IDENTIFIER, REMOVE_IDENTIFIER — a real IATA, ARC, CLIA, TIDS or TRUE number has one owner), for staff links a member company to a host's identifier from one day until another, the end exclusive, or ends or suspends the link by setting that end (SAVE_HOST_RELATIONSHIP), or manages split plans: CREATE_SPLIT_PLAN writes a plan with its rules, which never change (to change shares or the markup, create another plan and assign it from a day): SHARE rules split money received, a MARKUP rule sets the rate Nicer charges over a net-rate hotel's price (15 % when no plan sets one); ASSIGN_SPLIT_PLAN applies a plan, or none, from a date to the company itself, one advisor or, for staff, a member company the host hosts that day. An advisor's own plan answers before the company's, the markup and each share on their own. SAVE_EXPORT_PRESET keeps an export's columns under a name (replacing the company's preset of that name; an import preset is saved from a mapped file, with SAVE_PRESET on its import or remittance batch), REMOVE_IMPORT_PRESET and REMOVE_EXPORT_PRESET delete one of the company's own (built-in presets cannot be removed: 404). Returns the whole settings document. Admins and staff.",
-      "confirmation": "Save commission settings. This may delete or overwrite what is there.",
-      "flags": [],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commission-settings"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commission-settings",
-      "summary": "Get commission settings",
-      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the GDS reservation import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Admins and staff.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commissions",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/commissions/{commissionItemId}/actions",
-      "summary": "Run an action on a commission item",
-      "description": "One action on a commission item. Advisors (on their own items), admins and staff: CHANGE_EXPECTED (on an item of a Nicer checkout it also clears `needsReview`, which such an item carries when its provider marked the rate commissionable without an amount), CHANGE_DATES (the due date follows unless it was set by hand; an item of a booking made elsewhere takes its dates from the booking's PUT, and this answers 400), SET_DUE_DATE, CANCEL, REOPEN a cancellation, CONFIRM_IMPORTED (an imported item only; a Nicer checkout item answers 409 COMMISSION_ITEM_NOT_IMPORTED), SET_FLAG, ADD_NOTE, SET_TAGS, ADD_ATTACHMENT (answers a presigned upload), REPORT_MISSING (after travel, while money is owed: the item is flagged and the note joins its notes, for whoever chases the supplier; 409 COMMISSION_ITEM_NOT_CHASEABLE otherwise). Admins and staff: SET_COMMISSIONABLE (making a Nicer checkout item commissionable with nothing expected or received puts it in review, for its amount to be entered), WRITE_OFF, REOPEN a write-off, REASSIGN_ADVISOR. Changes to money, dates and parties send the `expectationVersion` read and write a revision; a newer change answers 409 COMMISSION_RECORD_CHANGED, a cancelled or written-off item 409 COMMISSION_ITEM_CLOSED, a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED. An item Nicer collected (`collectedByNicer`: a planning fee, a Smith hotel) takes only SET_FLAG, ADD_NOTE, SET_TAGS and ADD_ATTACHMENT; anything else answers 409 COMMISSION_ITEM_NICER_COLLECTED.",
-      "confirmation": "Run an action on a commission item. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--commission-item-id",
-          "wireName": "commissionItemId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "commissions",
-        "advisors"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commissions/advisors",
-      "summary": "List advisors with commission bookings",
-      "description": "Distinct advisor user IDs with at least one booking in the requested commission view, across all dates. Use these IDs to filter the advisor roster. Access follows the commission list: advisors see only their own ID, and receivables require an admin. IDs are ordered ascending, with 25 per page by default and 100 at most.",
-      "flags": [
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--view",
-          "wireName": "view",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKINGS",
-            "RECEIVABLES"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commissions"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/commissions/{commissionItemId}",
-      "summary": "Get a commission item",
-      "description": "One commission item: its status and money, the booking facts, the identifier it was booked under, every revision, notes, attachments, and the actions the caller may run now. An advisor reads their own items; an admin the agency's, and a host the items it receives money for. Another company's item answers 404.",
-      "flags": [
-        {
-          "flag": "--commission-item-id",
-          "wireName": "commissionItemId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "commissions"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commissions",
-      "summary": "List commission items",
-      "description": "The commission list of every booking, whatever its source (Nicer checkout, GDS import, booked elsewhere, file import), with status, balance, due date and aging from `commission_item_status`. Keyset-paged on the date field (travel end by default), newest first; 25 per page, at most 100. Advisors see their own bookings; admins the agency's; `view=RECEIVABLES` lists what the agency receives as the owner of the identifier (a host sees its members' items; admins and staff). Finance staff may read any company, audited.",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--aging-bucket",
-          "wireName": "agingBucket",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--category",
-          "wireName": "category",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--date-field",
-          "wireName": "dateField",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "TRAVEL_END",
-            "TRAVEL_START",
-            "BOOKED",
-            "DUE"
-          ]
-        },
-        {
-          "flag": "--exclude-advisor-user-ids",
-          "wireName": "excludeAdvisorUserIds",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--identifier-id",
-          "wireName": "identifierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--needs-review",
-          "wireName": "needsReview",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--source",
-          "wireName": "source",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
           "required": false,
           "type": "string"
@@ -3411,214 +800,26 @@ export const table: CommandTable = {
           "wireName": "status",
           "in": "query",
           "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--tag",
-          "wireName": "tag",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--view",
-          "wireName": "view",
-          "in": "query",
-          "required": false,
           "type": "string",
           "values": [
-            "BOOKINGS",
-            "RECEIVABLES"
+            "PENDING",
+            "AVAILABLE",
+            "REVERSED"
           ]
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "commissions",
-        "summary"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/commissions/summary",
-      "summary": "Get the commission summary",
-      "description": "The commission dashboard for the same filter as the list: totals per currency (expected, received, balance, overdue, due in the next 30 days), counts and amounts by status and by aging bucket, and the ten suppliers that owe the most; and the same in the reporting currency (`reportingTotals`, `reportingByStatus` with the revenue, `reportingByAgingBucket`, `reportingTopSuppliers`, in `reportingCurrency`, US dollars, counted as Sion counts them: each item's revenue at its rate frozen when its first money arrived or it was written off, today's until then; its commission what it received once paid, else its expected amount at today's rate; items needing a rate their currency lacks are left out and named in `unconvertedCurrencies`). Without `from`/`to` the period is the current calendar year on the date field. Cancelled and written-off items count by status but not in balances; an item that earns nothing reads UPCOMING until its travel ends, then PAID.",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--aging-bucket",
-          "wireName": "agingBucket",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--category",
-          "wireName": "category",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--date-field",
-          "wireName": "dateField",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "TRAVEL_END",
-            "TRAVEL_START",
-            "BOOKED",
-            "DUE"
-          ]
-        },
-        {
-          "flag": "--exclude-advisor-user-ids",
-          "wireName": "excludeAdvisorUserIds",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--identifier-id",
-          "wireName": "identifierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--needs-review",
-          "wireName": "needsReview",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        },
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--source",
-          "wireName": "source",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--tag",
-          "wireName": "tag",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--view",
-          "wireName": "view",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKINGS",
-            "RECEIVABLES"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "external-bookings"
+        "bookings"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/external-bookings",
+      "path": "/bookings",
       "summary": "Record a booking made elsewhere",
-      "description": "Records a booking made outside Nicer (with a cruise line, a DMC, another platform) and the commission items it earns, in one transaction with their audit rows. The supplier is one from the directory or a name; the identifier defaults to the agency's (a host's for a hosted agency); payment terms resolve from the item, the agency's terms with the supplier, the supplier, the category, then the agency default. The same supplier and confirmation as a booking already tracked answers 409 COMMISSION_DUPLICATE_BOOKING. An advisor books for themselves; admins and staff may name another advisor.",
+      "description": "Records a booking made outside Nicer (`source: EXTERNAL`: with a cruise line, a DMC, another platform) and the commission items it earns, in one transaction with their audit rows. The supplier is one from the directory or a name; the identifier defaults to the agency's (a host's for a hosted agency); payment terms resolve from the item, the agency's terms with the supplier, the supplier, the category, then the agency default. The same supplier and confirmation as a booking already tracked answers 409 COMMISSION_DUPLICATE_BOOKING. An advisor books for themselves; admins and staff may name another advisor (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise).",
       "flags": [
         {
           "flag": "--advisor-user-id",
@@ -3767,53 +968,56 @@ export const table: CommandTable = {
           "required": false,
           "type": "string",
           "many": true
+        },
+        {
+          "flag": "--source",
+          "wireName": "source",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "EXTERNAL"
+          ],
+          "description": "Where the booking was made: EXTERNAL, outside Nicer. A booking made in Nicer is an order."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "external-bookings"
+        "bookings"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/commerce/external-bookings/{externalBookingId}",
+      "path": "/bookings/{bookingId}",
       "summary": "Get a booking made elsewhere",
-      "description": "A booking made elsewhere with its commission items: what the edit form loads. An advisor reads their own bookings; another company's booking answers 404.",
+      "description": "A booking made elsewhere with its commission items: what the edit form loads. An advisor reads only their own bookings. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a traveler; 404 ERROR_NOT_FOUND for another company's booking, or another advisor's when an advisor asks.",
       "flags": [
         {
-          "flag": "--external-booking-id",
-          "wireName": "externalBookingId",
+          "flag": "--booking-id",
+          "wireName": "bookingId",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "external-bookings"
+        "bookings"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/commerce/external-bookings/{externalBookingId}",
+      "httpMethod": "PATCH",
+      "path": "/bookings/{bookingId}",
       "summary": "Edit a booking made elsewhere",
-      "description": "Edits the facts of a booking made elsewhere (supplier, confirmation, client, dates, quantity, identifier, advisor, trip) with the `bookingVersion` read and a reason. Every item of the booking follows in the same transaction, writing a revision; due dates move with the travel end unless they were set by hand. Money changes go through the item actions. A newer edit answers 409 COMMISSION_RECORD_CHANGED; a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED.",
-      "confirmation": "Edit a booking made elsewhere. This may delete or overwrite what is there.",
+      "description": "Changes the facts of a booking made elsewhere that the body names (supplier, confirmation, client, dates, quantity, identifier, advisor, trip), with the `bookingVersion` read and a reason; the others keep their values. Every item of the booking follows in the same transaction, writing a revision; due dates move with the travel end unless they were set by hand. Money changes go through the commission items. A newer edit answers 409 COMMISSION_RECORD_CHANGED; a new identifier once money arrived 409 COMMISSION_IDENTIFIER_LOCKED; facts that no longer fit together, 400 ERROR_BODY_VALIDATION.",
       "flags": [
         {
-          "flag": "--external-booking-id",
-          "wireName": "externalBookingId",
+          "flag": "--booking-id",
+          "wireName": "bookingId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -3836,7 +1040,7 @@ export const table: CommandTable = {
           "flag": "--category",
           "wireName": "category",
           "in": "body",
-          "required": true,
+          "required": false,
           "type": "string",
           "values": [
             "HOTEL",
@@ -3857,7 +1061,7 @@ export const table: CommandTable = {
           "flag": "--client-name",
           "wireName": "clientName",
           "in": "body",
-          "required": true,
+          "required": false,
           "type": "string"
         },
         {
@@ -3871,7 +1075,7 @@ export const table: CommandTable = {
           "flag": "--confirmation-number",
           "wireName": "confirmationNumber",
           "in": "body",
-          "required": true,
+          "required": false,
           "type": "string"
         },
         {
@@ -3913,7 +1117,7 @@ export const table: CommandTable = {
           "flag": "--travel-end",
           "wireName": "travelEnd",
           "in": "body",
-          "required": true,
+          "required": false,
           "type": "date"
         },
         {
@@ -3927,7 +1131,7 @@ export const table: CommandTable = {
           "flag": "--travel-start",
           "wireName": "travelStart",
           "in": "body",
-          "required": true,
+          "required": false,
           "type": "date"
         },
         {
@@ -3935,7 +1139,8 @@ export const table: CommandTable = {
           "wireName": "bookingVersion",
           "in": "body",
           "required": true,
-          "type": "number"
+          "type": "number",
+          "description": "The bookingVersion the edit was made from."
         },
         {
           "flag": "--reason",
@@ -3945,93 +1150,26 @@ export const table: CommandTable = {
           "type": "string"
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "external-payments"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/external-payments",
-      "summary": "Record or reverse an outside payment",
-      "description": "Books a payment that happened outside the platform, by bank transfer, cash, cheque or card, against an order or an itinerary item, with a receipt asset and its checksum; or reverses a previously recorded one with a reason. Requires an authenticated company user and an `Idempotency-Key`.",
-      "confirmation": "Record or reverse an outside payment. This may delete or overwrite what is there.",
-      "flags": [],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "finance",
-        "balances"
+        "carriers"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/commerce/finance/balances",
-      "summary": "Get account balances",
-      "description": "Returns the company's ledger balances by beneficiary and currency, optionally narrowed to one beneficiary or to a beneficiary kind (advisor, company, traveler or the platform). A bucket below zero is money still owed: it counts as receivable, never as a negative balance. Advisors and travelers see their own; admins anyone's of the company, and Nicer staff anyone's of the company they name in `x-nicer-company` (each staff read is audited).",
+      "path": "/carriers",
+      "summary": "List airlines",
+      "description": "Airlines by name, IATA or ICAO code from the travel reference, ranked with exact codes first, in one page (hasMore false). Airlines that stopped flying are left out. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for a missing or short q, an unknown parameter or a limit out of range; 406 NOT_ACCEPTABLE for an event stream; 429 for a spent budget.",
       "flags": [
         {
-          "flag": "--beneficiary-id",
-          "wireName": "beneficiaryId",
+          "flag": "--q",
+          "wireName": "q",
           "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--beneficiary-kind",
-          "wireName": "beneficiaryKind",
-          "in": "query",
-          "required": false,
+          "required": true,
           "type": "string",
-          "values": [
-            "ADVISOR",
-            "COMPANY",
-            "NICER",
-            "TRAVELER"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "finance",
-        "earnings"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/finance/earnings",
-      "summary": "List advisor earnings",
-      "description": "Lists the company's earning entries, the last changed first, optionally filtered by beneficiary and status: a page of `limit` (50 by default, 200 at most), with `nextCursor` to send back as `cursor` while more remain. Advisors and travelers see their own; admins anyone's of the company, and Nicer staff anyone's of the company they name in `x-nicer-company` (each staff read is audited).",
-      "flags": [
-        {
-          "flag": "--beneficiary-id",
-          "wireName": "beneficiaryId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
+          "description": "An airline name, or its IATA or ICAO code."
         },
         {
           "flag": "--limit",
@@ -4039,215 +1177,8 @@ export const table: CommandTable = {
           "in": "query",
           "required": false,
           "type": "number",
-          "default": 50
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "PENDING",
-            "AVAILABLE",
-            "REVERSED"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/actions",
-      "summary": "Submit checkout or create a payment link",
-      "description": "Runs an authenticated order action. Requires a verified user session, access to the order and an Idempotency-Key. Payment links cannot create links or cancel reservations. Access covers the agency's admins, its advisors on orders they take part in, Nicer staff, and the order's travelers (payer, participants and the trip's people). Travelers may submit checkout, make links, renew, cancel an unpaid order and release a hold; cancelling a booked reservation is refused to them with 403 ERROR_DO_NOT_HAVE_PERMISSION, because it is cancelled with the supplier and refunded. A link meant for another person is made with audience TRAVELER: a SELF link signs whoever opens it in the first minute into the pay page as its creator. RENEW_CHECKOUT reprices an unpaid checkout past its window into a successor order and returns its payment link.",
-      "confirmation": "Submit checkout or create a payment link. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders",
-        "advisor"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/commerce/orders/{orderId}/advisor",
-      "summary": "Assign an order's responsible advisor",
-      "description": "Admin-only local assignment with revision checks and audit. Does not call a provider, change its DK, or transfer earned commissions.",
-      "confirmation": "Assign an order's responsible advisor. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--assignment",
-          "wireName": "assignment",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        },
-        {
-          "flag": "--expected-version",
-          "wireName": "expectedVersion",
-          "in": "body",
-          "required": true,
-          "type": "number"
-        },
-        {
-          "flag": "--reason",
-          "wireName": "reason",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders",
-        "checkout-actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/checkout-actions",
-      "summary": "Submit, confirm or renew a checkout",
-      "description": "The pay page's checkout actions on one order. The caller is whoever holds the order's payment link (its token as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`), a checkout session made from that link, or a signed-in person with access to the order; a link that expired without being revoked may still renew, within 24 hours of its end. SUBMIT_CHECKOUT commits the travelers and the accepted terms, and starts a flight's hold or a booking that needs no payment. CONFIRM_NICER_PAYMENT reports that a payment attempt of the order finished: an authorized or succeeded one sends the order on to be booked. Neither charges a card: `POST /commerce/orders/{orderId}/payments` does. RENEW_CHECKOUT renews expired payment access: an unpaid checkout is priced again into a successor order, and a held flight is verified with the provider and keeps the same order, reservation and payment deadline. EXCHANGE_CHECKOUT_SESSION trades the one-time code of a link its creator made for themselves for a checkout session in that person's name. Order management (payment links, cancellation) is not accepted here: it is `POST /commerce/orders/{orderId}/actions`. Requires an Idempotency-Key; at most 30 calls a minute from one address.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders",
-        "confirmation-emails"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/confirmation-emails",
-      "summary": "Email an order confirmation",
-      "description": "Queues the order's confirmation email to up to ten recipient addresses, deduplicated. Requires an advisor in the order's company and an `Idempotency-Key`, and is rate-limited per company. Returns how many recipients were queued.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--emails",
-          "wireName": "emails",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders",
-      "summary": "Create an order from a selection",
-      "description": "Creates an order from a quote, a direct product, or a hotel, flight or car offer. Offers are revalidated, with one bounded retry for transient hotel-provider failures; optional trip context also updates the itinerary. Optional paymentLink creates checkout in this same request without charging or booking. Each new hotel checkout bypasses cached rates and uses the current price of the exact selected room and rate; a price-only change does not block checkout, where the final amount is shown before confirmation. With reviewChanges, hotel-condition changes or price changes outside hotel checkout return PRICE_CHANGED with the previous price, current quote and termsChanged, without creating an order. Continue with acceptedQuoteId and a new Idempotency-Key to revalidate exactly that reviewed offer. The quote must belong to this actor and source and remain active. Changes requiring review retain 409 BOOKING_PRICE_CHANGED for callers without reviewChanges. Requires an authenticated company user and an Idempotency-Key; replaying that key with the same body returns the original order and active link, and with a different body returns 409 COMMERCE_IDEMPOTENCY_CONFLICT. The order is cut like Get an order for a caller who is not its payer: payment.methods lists only the saved cards the creator may pay with, the funding and wallet of the card that paid reach Nicer staff only, and a payment's Stripe client secret is never sent.",
-      "flags": [
-        {
-          "flag": "--order-view",
-          "wireName": "orderView",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "extended"
-          ],
-          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/orders/{orderId}",
-      "summary": "Get an order",
-      "description": "Returns the order with its items, participants, payment state and commercial terms. Reachable without a token so a traveler can open a checkout link, using a live, unrevoked capability for that exact order; authenticated callers need a relationship to the order or an eligible company role. Card data is cut by the server for each caller: everyone who may read the order gets each card's brand, last four digits and expiry; payment.methods lists only the saved cards the caller may pay with; the funding and wallet of the card that paid and a guarantee's holder name and contact go only to the order's payer and Nicer staff; the Stripe client secret of a payment waiting for an action goes only to the payer. The payer is a caller on the pay flow (through the order's payment link or checkout session) or the signed-in user the order records as its payer.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--order-view",
-          "wireName": "orderView",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "extended"
-          ],
-          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+          "default": 10,
+          "description": "Maximum airlines after ranking."
         }
       ],
       "headers": [],
@@ -4255,767 +1186,391 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "commerce",
-        "orders"
+        "cars"
       ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/orders",
-      "summary": "List and filter orders",
-      "description": "Lists orders for the caller's company with filters for status, product kind, advisor, participant, payer, provider locator, trip, creation date range and free text, plus paging and sorting. The default view is the caller's own orders; the company view returns everyone's and requires the company name.",
+      "verb": "search",
+      "httpMethod": "POST",
+      "path": "/cars/search",
+      "summary": "Search car rentals",
+      "description": "Searches car rentals at an airport or around a point, with station-local pick-up and drop-off times. Every offer expires with the search; read it again with offers.get before buying. Without a caller the agency comes from the Nicer-Agency header. Errors: 400 ERROR_BODY_VALIDATION for criteria that are not valid, 422 PROVIDER_NOT_CONFIGURED when no provider sells car rentals for the agency.",
       "flags": [
         {
-          "flag": "--advisor-ids",
-          "wireName": "advisorIds",
-          "in": "query",
+          "flag": "--pick-up-location",
+          "wireName": "pickUpLocation",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--drop-off-location",
+          "wireName": "dropOffLocation",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Where the car is returned. The pick-up location when omitted."
+        },
+        {
+          "flag": "--pick-up-local-date-time",
+          "wireName": "pickUpLocalDateTime",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The station's own clock: YYYY-MM-DDTHH:MM:00."
+        },
+        {
+          "flag": "--drop-off-local-date-time",
+          "wireName": "dropOffLocalDateTime",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The station's own clock: YYYY-MM-DDTHH:MM:00."
+        },
+        {
+          "flag": "--pick-up-time-zone",
+          "wireName": "pickUpTimeZone",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The station's IANA time zone. Required for a GEO location; an airport's is known."
+        },
+        {
+          "flag": "--drop-off-time-zone",
+          "wireName": "dropOffTimeZone",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The station's IANA time zone. Required for a GEO location; an airport's is known."
+        },
+        {
+          "flag": "--driver-age",
+          "wireName": "driverAge",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "30 when omitted."
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
           "required": false,
           "type": "string"
         },
         {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "query",
+          "flag": "--filters",
+          "wireName": "filters",
+          "in": "body",
           "required": false,
-          "type": "string"
+          "type": "json"
         },
         {
-          "flag": "--created-from",
-          "wireName": "createdFrom",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--created-to",
-          "wireName": "createdTo",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--hotel-reference",
-          "wireName": "hotelReference",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--include-temporary",
-          "wireName": "includeTemporary",
-          "in": "query",
+          "flag": "--sort",
+          "wireName": "sort",
+          "in": "body",
           "required": false,
           "type": "string",
           "values": [
-            "false",
-            "true"
-          ],
-          "default": "false"
+            "price",
+            "-price",
+            "commission",
+            "-commission"
+          ]
         },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Offers per page, 20 when omitted."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage of a previous answer to the same criteria."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "channels"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/channels",
+      "summary": "Create a channel or start a direct conversation",
+      "description": "Type CHANNEL creates a channel in the agency's community and answers it with its memberCount: the creator is always a member, memberIds adds people, autoJoin on a public channel adds everyone active in the agency, and writePolicy CREATOR_ONLY lets only the creator and the writers later set with PATCH /channels/{channelId} post. It publishes app.CommunityChannel.created and is for the agency's admins only. Type DM answers the direct conversation between the caller and memberIds, creating it the first time; any member of the agency may start one. Errors: 400 ERROR_UNAUTHORIZED for a channel created by someone who is not an admin, or for a memberIds entry who is not an active member of the agency; 400 ERROR_BODY_VALIDATION for a DM with nobody else; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "channels"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/channels/{channelId}",
+      "summary": "Delete a channel",
+      "description": "Deletes one of the agency's channels for good, with its messages and its member list, and publishes app.CommunityChannel.archived. Only the agency's admins may call it. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not; 400 ERROR_UNAUTHORIZED for a caller who is not an admin or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
+      "confirmation": "Delete a channel. This deletes it.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "channels"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/channels/{channelId}",
+      "summary": "Get a channel",
+      "description": "Answers a channel of the agency with its memberCount, its members and who may post. A public channel is open to everyone in the agency; a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel that does not exist, and for a direct conversation, which is listed and started but not read here; 400 ERROR_UNAUTHORIZED for a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "channels"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/channels",
+      "summary": "List channels and direct conversations",
+      "description": "Lists the community channels of the agency the request acts for, or with type DM the caller's direct conversations there. Channels in a list carry no memberCount. Any member of the agency may call it: the Nicer-Agency header names it, or the caller's only agency. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "flags": [
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
           "type": "number",
-          "default": 50
-        },
-        {
-          "flag": "--origin-airport",
-          "wireName": "originAirport",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--participant-email",
-          "wireName": "participantEmail",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--participant-phone",
-          "wireName": "participantPhone",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--participant-user-id",
-          "wireName": "participantUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payer-email",
-          "wireName": "payerEmail",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payer-phone",
-          "wireName": "payerPhone",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payer-user-id",
-          "wireName": "payerUserId",
-          "in": "query",
-          "required": false,
-          "type": "string"
+          "description": "30 by default."
         },
         {
           "flag": "--page",
           "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "number",
-          "default": 0
+          "type": "string",
+          "description": "The nextPage value from the previous response."
         },
         {
-          "flag": "--product-kinds",
-          "wireName": "productKinds",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--provider-locator",
-          "wireName": "providerLocator",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--search",
-          "wireName": "search",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--sort",
-          "wireName": "sort",
+          "flag": "--type",
+          "wireName": "type",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
-            "createdAt_asc",
-            "createdAt_desc"
+            "CHANNEL",
+            "DM"
           ],
-          "default": "createdAt_desc"
+          "description": "CHANNEL (the default) lists channels; DM the caller's direct conversations."
         },
         {
-          "flag": "--statuses",
-          "wireName": "statuses",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--view",
-          "wireName": "view",
+          "flag": "--visibility",
+          "wireName": "visibility",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
-            "self",
-            "company"
+            "PUBLIC",
+            "PRIVATE"
           ],
-          "default": "self"
+          "description": "PUBLIC lists every public channel of the agency, joined or not; PRIVATE the private channels the caller is in. Absent, the channels the caller can see: every public one and the private ones they are in."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "orders",
-        "payments"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/orders/{orderId}/payments",
-      "summary": "Submit a payment for an order",
-      "description": "Submits a payment attempt against the order and returns the outcome, including any next action the client must perform, such as card authentication. Requires an `Idempotency-Key`. Reachable without a token so a traveler can pay from a checkout link.",
-      "flags": [
-        {
-          "flag": "--order-id",
-          "wireName": "orderId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--method",
-          "wireName": "method",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        },
-        {
-          "flag": "--save-for",
-          "wireName": "saveFor",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "default": {
-            "kind": "NONE"
-          }
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payees",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/payees/{payeeId}/actions",
-      "summary": "Run a payee action",
-      "description": "One action on a payee of the company (an advisor's user id, or the agency's company name). SAVE_SETTINGS (statement cycle — one to four days of the month, 31 for its last day —, statements on or off and from which date, minimum payout, payout method, legal name, tax form status) against the version read, agency admins and finance staff. START_STRIPE_ONBOARDING creates the payee's Stripe Connect Express account when it has none and answers a hosted onboarding link; REFRESH_STRIPE_ACCOUNT reads back whether Stripe lets it receive transfers. The payee runs these two for themselves; admins and staff for anyone. Returns the payee.",
-      "confirmation": "Run a payee action. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--payee-id",
-          "wireName": "payeeId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payees"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/payees",
-      "summary": "List payees",
-      "description": "The company's payees with their statement cycle, payout method, legal name, tax form, Stripe Connect status, next cycle date and the earnings no statement holds yet (keyset-paged by payee, at most 100). An advisor sees only themselves, with the defaults before anything is configured; agency admins and finance staff see every configured payee.",
-      "flags": [
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--payee-id",
-          "wireName": "payeeId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payee-kind",
-          "wireName": "payeeKind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "ADVISOR",
-            "COMPANY"
-          ]
-        },
-        {
-          "flag": "--statements-enabled",
-          "wireName": "statementsEnabled",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "payment-methods",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/payment-methods/actions",
-      "summary": "List or set up payment methods",
-      "description": "Runs a payment-method action: listing the stored methods the caller may use, starting a card setup, creating the link a client opens to authorize a card to the advisor who makes it, or revoking a saved card or an authorization. A verified user session and an Idempotency-Key are required. Repeating the same CREATE_TRIP_CARD_LINK request while the link is active returns its original URL and expiresAt. LIST omits private advisor notes unless the eligible advisor explicitly requests them.",
-      "confirmation": "List or set up payment methods. This may delete or overwrite what is there.",
-      "flags": [],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payment-methods",
-        "card-link"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/payment-methods/card-link",
-      "summary": "Get a card authorization link",
-      "description": "Reads a live card authorization link before the card page shows consent: the exact statement the person accepts, when the link expires, and what completing it grants. Whoever holds the link may read it: its capability travels as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`, as on the completing route, and a signed-in caller changes nothing. Errors: 401 ERROR_AUTHENTICATION_REQUIRED without a capability; 404 COMMERCE_PAYMENT_METHOD_LINK_NOT_FOUND for a link that is missing, expired or revoked, or whose advisor is no longer an active advisor of the agency.",
-      "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "payment-methods"
-      ],
-      "verb": "complete-card-link",
-      "httpMethod": "POST",
-      "path": "/commerce/payment-methods/complete-card-link",
-      "summary": "Complete a card authorization",
-      "description": "Completes a single-use card authorization link with the card the card page has just stored: the body names that card (`paymentMethodId`) and echoes the exact statement the page showed, which must still be the link's. No card number travels on this route. Whoever holds the link may complete it: its capability travels as `Authorization: PaymentLink <token>` or `X-Payment-Link-Token`, and a link for a personal card also needs its owner signed in. The card is then authorized to whom the link names (the advisor who made it, its trip, or its owner), and the answer is COMPLETED with the card's paymentMethodId. Requires an Idempotency-Key. Errors: 401 ERROR_AUTHENTICATION_REQUIRED without a capability; 409 COMMERCE_PAYMENT_METHOD_CONSENT_CHANGED when the statement changed since the page showed it; 409 COMMERCE_PAYMENT_METHOD_LINK_CONSUMED for a link already completed with another card.",
-      "flags": [
-        {
-          "flag": "--consent-accepted",
-          "wireName": "consentAccepted",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            true
-          ]
-        },
-        {
-          "flag": "--consent-copy",
-          "wireName": "consentCopy",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The statement the person accepted: the link's consentCopy exactly as the card page showed it. The server refuses the completion when it is no longer the link's statement."
-        },
-        {
-          "flag": "--payment-method-id",
-          "wireName": "paymentMethodId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "COMPLETE_TRIP_CARD_LINK"
-          ]
-        }
-      ],
-      "headers": [
-        "Idempotency-Key"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payout-runs",
-        "actions"
+        "channels",
+        "members"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/payout-runs/{payoutRunId}/actions",
-      "summary": "Run a payout run action",
-      "description": "One action on a payout run. RETRY (finance staff) sends its failed payouts again: the transfer already made for a payout is looked up before a new one is made, so nothing is paid twice. CANCEL (agency admins and finance staff) drops pending or failed payouts once the run is not being sent (409 COMMISSION_PAYOUT_RUN_BUSY while it is), leaving their statements approved for another run or for MARK_PAID on the statement. Returns the run.",
-      "confirmation": "Run a payout run action. This may delete or overwrite what is there.",
+      "path": "/channels/{channelId}/members",
+      "summary": "Add people to a channel",
+      "description": "Adds people to a channel of the agency and answers everyone in it now; adding someone already there changes nothing. Joining is adding oneself. Anyone in the agency may add people, themselves included, to a public channel; only the agency's admins and the channel's members may add people to a private one. Errors: 400 ERROR_UNAUTHORIZED for anyone else, for a person who is not an active member of the agency, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
       "flags": [
         {
-          "flag": "--payout-run-id",
-          "wireName": "payoutRunId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payout-runs"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/payout-runs",
-      "summary": "Create a payout run",
-      "description": "Pays approved statements of payees paid by Stripe Connect: one payout per statement, then a job sends each as a Stripe Connect transfer from the platform balance (when the company has transfers enabled and the payee finished onboarding). A statement paid by check or by hand is recorded with MARK_PAID on the statement instead; a payee with another payout method answers 422 COMMISSION_PAYOUT_NOT_READY. Every payee needs a legal name and a tax form on file. A statement already in a live payout answers 409 COMMISSION_STATEMENT_ALREADY_PAID. Finance staff only. Poll `GET /payout-runs/{payoutRunId}`.",
-      "confirmation": "Create a payout run. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--statement-ids",
-          "wireName": "statementIds",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "payout-runs"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/payout-runs/{payoutRunId}",
-      "summary": "Get a payout run",
-      "description": "One payout run with a page of its payouts (100 by default, at most 500): status, processor reference, failure reason, attempts; and the actions the caller may run. Another company's run answers 404. Agency admins and finance staff.",
-      "flags": [
-        {
-          "flag": "--payout-run-id",
-          "wireName": "payoutRunId",
+          "flag": "--channel-id",
+          "wireName": "channelId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
+          "flag": "--user-ids",
+          "wireName": "userIds",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true,
+          "description": "The people to add, by userId. The caller's own id alone joins a public channel."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "channels",
+        "members"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/channels/{channelId}/members/{userId}",
+      "summary": "Remove a person from a channel",
+      "description": "Takes a person out of a channel of the agency and answers the channel_member deleted, whose id is their userId. Leaving is removing oneself, which anyone in the channel may do. Removing someone else publishes app.CommunityChannelMember.removed: the agency's admins may do it on any channel, and the members of a private channel may do it there. Errors: 400 ERROR_UNAUTHORIZED for anyone else or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
+      "confirmation": "Remove a person from a channel. This deletes it.",
+      "flags": [
+        {
+          "flag": "--channel-id",
+          "wireName": "channelId",
+          "in": "path",
+          "required": true,
           "type": "string"
         },
         {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "payout-runs"
+        "channels",
+        "members"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/commerce/payout-runs",
-      "summary": "List payout runs",
-      "description": "The company's payout runs, newest first (25 by default, at most 100, keyset-paged), with their status, payout count and totals paid and failed per currency. Agency admins and finance staff; staff reads are audited.",
+      "path": "/channels/{channelId}/members",
+      "summary": "List a channel's members",
+      "description": "Lists everyone in one channel of the agency's community, in one page. A public channel answers to anyone in the agency, a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not, a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
       "flags": [
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "remittance-batches",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittance-batches/{batchId}/actions",
-      "summary": "Run an action on a remittance file",
-      "description": "Runs one action on a remittance file under review: APPLY_MAPPING (reads the file again), SAVE_PRESET, EDIT_LINE, EXCLUDE_LINE, INCLUDE_LINE, SET_MATCH (the items a line pays and how much), RESET_MATCHES, RERUN_MATCHING, RECONCILE (posts the money and allocates every chosen match as a resumable job), UNDO_RECONCILE (reverses every allocation and voids the remittances) and DISCARD (before reconciling). Jobs answer at once with `jobId`; poll the file (status COMMITTING while the reconcile runs, then COMMITTED; a reconcile that failed resumes when asked again). A file reconciled once cannot be reconciled again. Agency admins and finance staff; UNDO_RECONCILE Nicer staff only.",
-      "confirmation": "Run an action on a remittance file. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--batch-id",
-          "wireName": "batchId",
+          "flag": "--channel-id",
+          "wireName": "channelId",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
+      "headers": [],
+      "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "remittance-batches"
+        "channels"
       ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittance-batches",
-      "summary": "Upload a remittance file",
-      "description": "Registers a remittance file (CSV, TSV, TXT or XLSX, up to 100 MiB: a clearinghouse or chain statement, an EFT detail) and answers a presigned upload. Once S3 has the file, a worker reads it into draft remittances and lines and matches them (status PARSING, then READY); without a preset it stops at UPLOADED with the column names until APPLY_MAPPING. The same file twice answers 409 COMMISSION_FILE_ALREADY_IMPORTED. Poll `GET /remittance-batches/{batchId}`. Agency admins and finance staff.",
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/channels/{channelId}",
+      "summary": "Update a channel",
+      "description": "Changes the fields sent: a channel's name or description, or, on a CREATOR_ONLY channel, who may post. Answers the channel without a memberCount. Only the channel's creator or the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for any other caller, for a change of writers on a channel where all members post, for leaving the creator out of writerIds, for a writer who is not an active member of the agency, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every channel route.",
       "flags": [
         {
-          "flag": "--channel",
-          "wireName": "channel",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "ARC",
-            "BSP",
-            "CHECK",
-            "ACH",
-            "WIRE",
-            "CARD",
-            "STRIPE",
-            "CASH",
-            "HOST_STATEMENT",
-            "OTHER"
-          ]
-        },
-        {
-          "flag": "--file-name",
-          "wireName": "fileName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--format",
-          "wireName": "format",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "CSV",
-            "TSV",
-            "TXT",
-            "XLSX"
-          ]
-        },
-        {
-          "flag": "--preset-id",
-          "wireName": "presetId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--sha256",
-          "wireName": "sha256",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--size-bytes",
-          "wireName": "sizeBytes",
-          "in": "body",
-          "required": true,
-          "type": "number"
-        },
-        {
-          "flag": "--source",
-          "wireName": "source",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "FILE_IMPORT"
-          ]
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "remittance-batches"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/remittance-batches/{batchId}",
-      "summary": "Get a remittance file",
-      "description": "A remittance file with a page of its lines (50 by default, at most 200, in file order; `matchState` keeps the lines of the review tabs), each with the engine's proposals, the chosen match and, once reconciled, its allocations (a line the reconcile matched, excluded or found zero keeps only its chosen proposals, and no cells). Agency admins and finance staff; another company's file answers 404.",
-      "flags": [
-        {
-          "flag": "--batch-id",
-          "wireName": "batchId",
+          "flag": "--channel-id",
+          "wireName": "channelId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
+          "flag": "--description",
+          "wireName": "description",
+          "in": "body",
           "required": false,
           "type": "string"
         },
         {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--match-state",
-          "wireName": "matchState",
-          "in": "query",
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
           "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--writer-ids",
+          "wireName": "writerIds",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "Everyone who may post in a CREATOR_ONLY channel, the creator included: people not listed lose posting and the ones listed gain it."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
+      "headers": [],
+      "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "remittance-batches"
+        "claims"
       ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/remittance-batches",
-      "summary": "List remittance files",
-      "description": "The company's remittance files, newest first (25 by default, at most 100, keyset-paged), each with its status and where its lines stand. Agency admins and finance staff.",
+      "verb": "approve",
+      "httpMethod": "POST",
+      "path": "/claims/{claimId}/approve",
+      "summary": "Approve a claim",
+      "description": "Approves a member's claim on money the company received: the claimed amount is allocated to the claimed item. Agency admins of the receiving company and finance staff. Answers the claim. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a claim the caller may not see (another company's answers the same); 409 COMMISSION_ALLOCATION_EXCEEDS_LINE when the line no longer holds the amount; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
         {
-          "flag": "--channel",
-          "wireName": "channel",
-          "in": "query",
-          "required": false,
+          "flag": "--claim-id",
+          "wireName": "claimId",
+          "in": "path",
+          "required": true,
           "type": "string"
         },
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
           "required": false,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
+      "headers": [],
+      "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "remittance-lines",
         "claims"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/remittance-lines/{remittanceLineId}/claims",
+      "path": "/claims",
       "summary": "Claim unmatched money",
-      "description": "Claims unmatched money for one of the caller's bookings (07-business-rules.md §12): a line of the caller's own company or of a host it is a member of, not archived for members, with money left. The receiving company approves or rejects the claim from the remittance. Advisors claim for their own bookings; a line the caller may not see answers 404.",
+      "description": "Claims unmatched money for one of the caller's bookings: a line of the caller's own company or of a host it is a member of, not archived for members, with money left. The receiving company approves or rejects the claim. Advisors claim for their own bookings. Answers the claim, PENDING. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 404 ERROR_NOT_FOUND for a line or item the caller may not use; 409 COMMISSION_NOTHING_TO_CLAIM for a line with nothing left or less than asked; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
-        {
-          "flag": "--remittance-line-id",
-          "wireName": "remittanceLineId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
         {
           "flag": "--amount-minor",
           "wireName": "amountMinor",
@@ -5036,261 +1591,509 @@ export const table: CommandTable = {
           "in": "body",
           "required": false,
           "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "remittance-lines",
-        "suggestions"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/remittance-lines/{remittanceLineId}/suggestions",
-      "summary": "Suggest matches for a line",
-      "description": "The commission items a line most likely pays, scored now by the matching engine (07-business-rules.md §6): five by default, at most ten, each with its score, the points every feature added and the amount the line would give it. Agency admins and finance staff of the company that received the money.",
-      "flags": [
+        },
         {
           "flag": "--remittance-line-id",
           "wireName": "remittanceLineId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "claims"
+      ],
+      "verb": "reject",
+      "httpMethod": "POST",
+      "path": "/claims/{claimId}/reject",
+      "summary": "Reject a claim",
+      "description": "Rejects a member's claim on money the company received, with a reason. Agency admins of the receiving company and finance staff. Answers the claim. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a claim the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Reject a claim. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--claim-id",
+          "wireName": "claimId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "remittances",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittances/{remittanceId}/actions",
-      "summary": "Run an action on a remittance",
-      "description": "Runs one action on posted money: ALLOCATE a line's unallocated money to commission items, REVERSE_ALLOCATION (all or part; the earnings and journals reverse with it), MARK_DUPLICATE or VOID (every allocation is reversed and the deposit's journal mirrored), UNMARK_DUPLICATE, or APPROVE_CLAIM / REJECT_CLAIM a member's claim. Allocating answers 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line and 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company. Reversing, voiding and duplicates are finance staff only.",
-      "confirmation": "Run an action on a remittance. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--remittance-id",
-          "wireName": "remittanceId",
-          "in": "path",
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "remittances"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/remittances",
-      "summary": "Record a payment",
-      "description": "Records a payment by hand: one remittance, posted, with up to 100 lines and where each line's money goes. One atomic write posts the deposit and its fee journal, the allocations, the earnings their split plan gives each party, the audit rows and the events; a line left unallocated stays claimable. Agency admins for the money they received, and finance staff.",
-      "confirmation": "Record a payment. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--channel",
-          "wireName": "channel",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "ARC",
-            "BSP",
-            "CHECK",
-            "ACH",
-            "WIRE",
-            "CARD",
-            "STRIPE",
-            "CASH",
-            "HOST_STATEMENT",
-            "OTHER"
-          ]
-        },
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--fee-minor",
-          "wireName": "feeMinor",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--lines",
-          "wireName": "lines",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        },
-        {
-          "flag": "--note",
-          "wireName": "note",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payable-on",
-          "wireName": "payableOn",
-          "in": "body",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--payer-kind",
-          "wireName": "payerKind",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "SUPPLIER",
-            "HOST",
-            "CLIENT",
-            "OTHER"
-          ]
-        },
-        {
-          "flag": "--payer-name",
-          "wireName": "payerName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--received-on",
-          "wireName": "receivedOn",
-          "in": "body",
-          "required": true,
-          "type": "date"
-        },
-        {
-          "flag": "--reference",
-          "wireName": "reference",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--tags",
-          "wireName": "tags",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "remittances"
+        "commission-settings"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/commerce/remittances/{remittanceId}",
-      "summary": "Get a remittance",
-      "description": "One remittance with a page of its lines (100 by default, at most 500, in line order), each line's allocations and their frozen split, the claims on it, notes, tags and the actions the caller may run. Another company's remittance answers 404.",
+      "path": "/commission-settings",
+      "summary": "Get commission settings",
+      "description": "The company's commission settings (the default payment term, paid tolerance, archive rules, payouts, whether the GDS reservation import records commission, whether its members may use commission tracking, version), its agency identifiers with payment instructions, the host relationships it is part of (memberships, from one day until another), its split plans with their rules and its current and future assignments (to itself, its advisors and its members), and the import and export presets it may use (built in and its own). A company that never wrote a commission answers the defaults. Agency admins and Nicer staff. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "commission-settings",
+        "identifiers"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commission-settings/identifiers",
+      "summary": "Add an agency identifier",
+      "description": "Adds a supplier-facing identifier of the company (IATA, ARC, CLIA, TIDS, TRUE or another number) with its payment instructions; a real IATA, ARC, CLIA, TIDS or TRUE number has one owner. Agency admins and Nicer staff. Answers the identifier. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_IDENTIFIER_TAKEN for a number another agency owns; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
         {
-          "flag": "--remittance-id",
-          "wireName": "remittanceId",
+          "flag": "--is-default",
+          "wireName": "isDefault",
+          "in": "body",
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "IATA",
+            "ARC",
+            "CLIA",
+            "TIDS",
+            "TRUE",
+            "INTERNAL"
+          ]
+        },
+        {
+          "flag": "--label",
+          "wireName": "label",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--number",
+          "wireName": "number",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payment-instructions",
+          "wireName": "paymentInstructions",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commission-settings",
+        "identifiers"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/commission-settings/identifiers/{identifierId}",
+      "summary": "Remove an agency identifier",
+      "description": "Removes one of the company's identifiers and answers its id (`object` `agency_identifier`, `deleted` true). Agency admins and Nicer staff. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an identifier the caller may not see (another company's answers the same); 409 COMMISSION_IDENTIFIER_IN_USE for an identifier bookings or a host relationship use; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Remove an agency identifier. This deletes it.",
+      "flags": [
+        {
+          "flag": "--identifier-id",
+          "wireName": "identifierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "commission-settings",
+        "identifiers"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/commission-settings/identifiers/{identifierId}",
+      "summary": "Replace an agency identifier",
+      "description": "Replaces one of the company's identifiers as a whole: kind, number, label, whether it is the default and its payment instructions. Agency admins and Nicer staff. Answers the identifier. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an identifier the caller may not see (another company's answers the same); 409 COMMISSION_IDENTIFIER_TAKEN for a number another agency owns; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Replace an agency identifier. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--identifier-id",
+          "wireName": "identifierId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
+          "flag": "--is-default",
+          "wireName": "isDefault",
+          "in": "body",
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "IATA",
+            "ARC",
+            "CLIA",
+            "TIDS",
+            "TRUE",
+            "INTERNAL"
+          ]
+        },
+        {
+          "flag": "--label",
+          "wireName": "label",
+          "in": "body",
           "required": false,
           "type": "string"
         },
+        {
+          "flag": "--number",
+          "wireName": "number",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payment-instructions",
+          "wireName": "paymentInstructions",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commission-settings"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/commission-settings",
+      "summary": "Update commission settings",
+      "description": "Changes the commission settings sent, over the version read: the default payment term and paid tolerance, the archive rule for unclaimed lines and, for Nicer staff only, payouts by Stripe Connect transfer, whether the GDS reservation import records commission and whether the agency's members may use commission tracking. The others keep their values. Agency admins and Nicer staff. Answers the whole settings document. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract or one that changes nothing; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below admin or a staff-only setting; 409 COMMISSION_RECORD_CHANGED for settings changed since they were read; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--default-payment-term-days",
+          "wireName": "defaultPaymentTermDays",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--expected-version",
+          "wireName": "expectedVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--gds-import-commission-enabled",
+          "wireName": "gdsImportCommissionEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--paid-tolerance-minor",
+          "wireName": "paidToleranceMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--stripe-connect-enabled",
+          "wireName": "stripeConnectEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--tracking-enabled",
+          "wireName": "trackingEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--unclaimed-archive-days",
+          "wireName": "unclaimedArchiveDays",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions",
+        "advisors"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/commissions/advisors",
+      "summary": "List advisors with commission bookings",
+      "description": "The distinct user ids of the advisors with at least one booking in the commission view asked (BOOKINGS by default), across all dates, to filter the advisor roster with. Access follows the commission list: an advisor sees only their own id, and RECEIVABLES needs an admin. Ascending, 25 a page by default and 100 at most; send nextPage as page for the next one. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
           "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKINGS",
+            "RECEIVABLES"
+          ]
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "remittances"
+        "commissions",
+        "attachments"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/commissions/{commissionId}/attachments",
+      "summary": "Attach a document to a commission",
+      "description": "Adds a document (PDF, JPEG, PNG or an email, up to 25 MiB) to a commission item and answers the attachment (`object` `attachment`) with `upload`, the presigned PUT its file goes through; the document lists on the item once the upload is checked. Advisors on their own items, admins and staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--content-type",
+          "wireName": "contentType",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "message/rfc822",
+            "text/csv",
+            "text/plain",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ]
+        },
+        {
+          "flag": "--file-name",
+          "wireName": "fileName",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--label",
+          "wireName": "label",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--sha256",
+          "wireName": "sha256",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--size-bytes",
+          "wireName": "sizeBytes",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "cancel",
+      "httpMethod": "POST",
+      "path": "/commissions/{commissionId}/cancel",
+      "summary": "Cancel a commission",
+      "description": "Cancels a commission item over the expectationVersion read, with a reason: it no longer expects money and leaves the balances. Advisors on their own items, admins and staff on the agency's. Answers the item. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMISSION_ITEM_CLOSED for an item already cancelled or written off; 409 COMMISSION_ITEM_NICER_COLLECTED; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Cancel a commission. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expectation-version",
+          "wireName": "expectationVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "confirm",
+      "httpMethod": "POST",
+      "path": "/commissions/{commissionId}/confirm",
+      "summary": "Confirm an imported commission",
+      "description": "Confirms a commission item a file import or the GDS import created, over the expectationVersion read. Advisors on their own items, admins and staff. Answers the item. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMISSION_ITEM_NOT_IMPORTED for an item of a Nicer checkout; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expectation-version",
+          "wireName": "expectationVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/commissions/{commissionId}",
+      "summary": "Get a commission",
+      "description": "One commission item: its status and money, the booking facts, the identifier it was booked under, every revision, notes, attachments, and the actions the caller may run now. An advisor reads their own items; an admin the agency's, and a host the items it receives money for. Errors: 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "commissions"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/commerce/remittances",
-      "summary": "List remittances",
-      "description": "The money the company received, newest first (25 by default, at most 100, keyset-paged by received date): posted, duplicate and void remittances and the drafts of batches under review, with allocated and unallocated totals computed on read. Agency admins and finance staff; staff reads of another company are audited.",
+      "path": "/commissions",
+      "summary": "List commissions",
+      "description": "The commission items of every booking, whatever its source (Nicer checkout, GDS import, booked elsewhere, file import), with status, balance, due date and aging. Keyset-paged on the date field (travel end by default), newest first: 25 a page unless limit says otherwise (at most 100); send the answer's nextPage as page for the next one. Advisors see their own bookings; admins the agency's; view=RECEIVABLES lists what the agency receives as the owner of the identifier (a host sees its members' items; admins and staff). Finance staff may read any company, audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
       "flags": [
         {
-          "flag": "--batch-id",
-          "wireName": "batchId",
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
           "in": "query",
           "required": false,
           "type": "string"
         },
         {
-          "flag": "--channel",
-          "wireName": "channel",
+          "flag": "--aging-bucket",
+          "wireName": "agingBucket",
           "in": "query",
           "required": false,
           "type": "string"
         },
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
+          "flag": "--category",
+          "wireName": "category",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--date-field",
+          "wireName": "dateField",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "TRAVEL_END",
+            "TRAVEL_START",
+            "BOOKED",
+            "DUE"
+          ]
+        },
+        {
+          "flag": "--exclude-advisor-user-ids",
+          "wireName": "excludeAdvisorUserIds",
           "in": "query",
           "required": false,
           "type": "string"
@@ -5303,11 +2106,29 @@ export const table: CommandTable = {
           "type": "date"
         },
         {
-          "flag": "--limit",
-          "wireName": "limit",
+          "flag": "--identifier-id",
+          "wireName": "identifierId",
           "in": "query",
           "required": false,
-          "type": "number"
+          "type": "string"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--needs-review",
+          "wireName": "needsReview",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
         },
         {
           "flag": "--q",
@@ -5317,214 +2138,11 @@ export const table: CommandTable = {
           "type": "string"
         },
         {
-          "flag": "--state",
-          "wireName": "state",
+          "flag": "--source",
+          "wireName": "source",
           "in": "query",
           "required": false,
           "type": "string"
-        },
-        {
-          "flag": "--to",
-          "wireName": "to",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--unallocated",
-          "wireName": "unallocated",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "true",
-            "false"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "settings",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/settings/actions",
-      "summary": "Save the commerce settlement",
-      "description": "Nicer staff mutation on the company's Stripe settlement account, the account checkout collects into. Agency admins pass the route scope but are refused with 403 ERROR_DO_NOT_HAVE_PERMISSION. Uses `expectedVersion` for optimistic concurrency and returns the new version. Commission shares and the Smith markup are split plans, saved through `POST /commerce/commission-settings/actions` (CREATE_SPLIT_PLAN, ASSIGN_SPLIT_PLAN).",
-      "confirmation": "Save the commerce settlement. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--enabled",
-          "wireName": "enabled",
-          "in": "body",
-          "required": true,
-          "type": "boolean"
-        },
-        {
-          "flag": "--expected-version",
-          "wireName": "expectedVersion",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--processor-account-reference",
-          "wireName": "processorAccountReference",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--settlement-version",
-          "wireName": "settlementVersion",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "SAVE_STRIPE_SETTLEMENT"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "statements",
-        "actions"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/commerce/statements/{statementId}/actions",
-      "summary": "Run a statement action",
-      "description": "One action on a statement. ADD_ADJUSTMENT and REMOVE_ADJUSTMENT (a credit or debit, unit amount times quantity, with a description) and RECOMPUTE (picks again the earnings its period covers) while it is OPEN or PENDING_APPROVAL; CLOSE moves an OPEN statement to approval; REOPEN takes it back; APPROVE releases its earnings and makes it payable — a negative total, or one under the payee's minimum payout, is carried to the next statement; VOID cancels an unapproved statement and frees its earnings. MARK_PAID records that an approved statement was paid outside Nicer (a check, a wire, another system) in one step: the day, optionally how and a reference; it becomes PAID with its payout and journal (409 COMMISSION_STATEMENT_ALREADY_PAID once a payout run holds it). ADD_ATTACHMENT (any status but VOID) answers a presigned upload for a document such as the payment's receipt. ADD_NOTE (Markdown, as on an item) at any time. An approved statement accepts no other change (409 COMMISSION_STATEMENT_FINAL). The payee may add notes; agency admins and finance staff run the rest. Returns the statement and, for ADD_ATTACHMENT, its upload link.",
-      "confirmation": "Run a statement action. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--statement-id",
-          "wireName": "statementId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "commerce",
-        "statements"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/statements/{statementId}",
-      "summary": "Get a statement",
-      "description": "One statement with a page of its lines (100 by default, at most 500), each with the booking it was earned on, its adjustments and notes, its payout, a link to its PDF signed for minutes, and the actions the caller may run. An advisor reads only their own; another company's statement answers 404. Every staff read is audited.",
-      "flags": [
-        {
-          "flag": "--statement-id",
-          "wireName": "statementId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "commerce",
-        "statements"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/commerce/statements",
-      "summary": "List statements",
-      "description": "The company's payee statements, newest cycle first (25 by default, at most 100, keyset-paged by cycle date): number, payee, cycle date and period, status, earnings, adjustments and total. Advisors see their own; agency admins every payee of the company; finance staff any company, audited.",
-      "flags": [
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--from",
-          "wireName": "from",
-          "in": "query",
-          "required": false,
-          "type": "date"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--payee-id",
-          "wireName": "payeeId",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--payee-kind",
-          "wireName": "payeeKind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "ADVISOR",
-            "COMPANY"
-          ]
         },
         {
           "flag": "--status",
@@ -5534,95 +2152,1744 @@ export const table: CommandTable = {
           "type": "string"
         },
         {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--tag",
+          "wireName": "tag",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
           "flag": "--to",
           "wireName": "to",
           "in": "query",
           "required": false,
           "type": "date"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKINGS",
+            "RECEIVABLES"
+          ]
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "suppliers",
-        "actions"
+        "commissions",
+        "notes"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/suppliers/{supplierId}/actions",
-      "summary": "Run an action on a supplier",
-      "description": "One action on a supplier: UPDATE its profile (agency admins, the company's own; global ones by staff), ADD_CONTACT / REMOVE_CONTACT, SET_PROGRAMS (staff), MERGE into another supplier (admins for their own, staff for global ones). Every action is audited and returns the supplier as the company sees it.",
-      "confirmation": "Run an action on a supplier. This may delete or overwrite what is there.",
+      "path": "/commissions/{commissionId}/notes",
+      "summary": "Add a note to a commission",
+      "description": "Adds a note in Markdown to a commission item, at any time. Advisors on their own items, admins and staff. Answers the item with its notes, newest first. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
         {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--body-markdown",
+          "wireName": "bodyMarkdown",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "reopen",
+      "httpMethod": "POST",
+      "path": "/commissions/{commissionId}/reopen",
+      "summary": "Reopen a commission",
+      "description": "Reopens a cancelled commission item (advisors on their own, admins and staff) or a written-off one (admins and staff), over the expectationVersion read, with a reason. Answers the item. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMISSION_ITEM_OPEN for an item that is not closed; 409 COMMISSION_ITEM_NICER_COLLECTED; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expectation-version",
+          "wireName": "expectationVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "report-missing",
+      "httpMethod": "POST",
+      "path": "/commissions",
+      "summary": "Report a missing commission",
+      "description": "Reports that a supplier has not paid a commission it owes: after travel, while money is still expected, the item is flagged and the note joins its notes for whoever chases the supplier. Advisors on their own items, admins and staff on the agency's. Answers the item. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMISSION_ITEM_NOT_CHASEABLE before travel ends or once nothing is owed; 409 COMMISSION_ITEM_NICER_COLLECTED for an item Nicer collected; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/commissions/{commissionId}",
+      "summary": "Update a commission",
+      "description": "Changes the fields sent on a commission item and answers it. Money (expectedMinor, rateBps, commissionableMinor, grossMinor, supplierCostMinor), dates (bookedOn, travelStart, travelEnd; the due date follows unless it was set by hand), dueOn, isCommissionable and advisorUserId change over the expectationVersion read, with a reason, and write a revision; flagged and tags need neither. On an item of a Nicer checkout a money change also clears needsReview, and making it commissionable with nothing expected or received puts it in review. An item of a booking made elsewhere takes its dates from the booking, so its dates answer 400. Advisors change their own items; isCommissionable and advisorUserId are for admins and staff. An item Nicer collected takes only flagged and tags. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract, for a body that changes nothing or a versioned field without expectationVersion and reason; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMISSION_ITEM_CLOSED for a cancelled or written-off item; 409 COMMISSION_IDENTIFIER_LOCKED for a new identifier once money arrived; 409 COMMISSION_ITEM_NICER_COLLECTED; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--booked-on",
+          "wireName": "bookedOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--commissionable-minor",
+          "wireName": "commissionableMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--due-on",
+          "wireName": "dueOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--expectation-version",
+          "wireName": "expectationVersion",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--expected-minor",
+          "wireName": "expectedMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--flagged",
+          "wireName": "flagged",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--gross-minor",
+          "wireName": "grossMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--is-commissionable",
+          "wireName": "isCommissionable",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--rate-bps",
+          "wireName": "rateBps",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-cost-minor",
+          "wireName": "supplierCostMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--tags",
+          "wireName": "tags",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--travel-end",
+          "wireName": "travelEnd",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--travel-start",
+          "wireName": "travelStart",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "commissions"
+      ],
+      "verb": "write-off",
+      "httpMethod": "POST",
+      "path": "/commissions/{commissionId}/write-off",
+      "summary": "Write off a commission",
+      "description": "Writes off what a commission item still expects, over the expectationVersion read, with a reason. Admins and staff. Answers the item. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMISSION_ITEM_CLOSED for an item already cancelled or written off; 409 COMMISSION_ITEM_NICER_COLLECTED; 404 ERROR_NOT_FOUND for an item the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Write off a commission. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--commission-id",
+          "wireName": "commissionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expectation-version",
+          "wireName": "expectationVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "connected-apps"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/connected-apps/{connectionId}",
+      "summary": "Revoke a connected app",
+      "description": "Revokes one connection to Nicer's MCP servers: its access token and refresh token stop working on their next request, because the MCP server checks the token on every request, so a client already connected is refused too and must be approved again to reconnect. Any signed-in person may revoke their own, with their own session; userId names another person's, for Nicer staff only (a lost laptop, a client that should not have access). Errors: 403 ERROR_MCP_SESSION_REQUIRED for a token minted from a connection; 403 ERROR_FORBIDDEN for another person's connection revoked by anyone but a platform superadmin; 404 ERROR_ITEM_NOT_FOUND for a connection the person does not hold.",
+      "confirmation": "Revoke a connected app. This deletes it.",
+      "flags": [
+        {
+          "flag": "--connection-id",
+          "wireName": "connectionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The connection's owner when it is another person, for Nicer staff. Absent, the caller."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "connected-apps"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/connected-apps",
+      "summary": "List connected apps",
+      "description": "Lists the AI clients a person has connected to Nicer's MCP servers, newest first, in one page: the client's name and client id, the host it receives its codes at (redirectHost), the server it opens (surface), the most it may do (access), and when it was connected, last used and ends. Connections that have ended are left out. Never a token. Any signed-in person may call it for their own connections, with their own session; userId names another person's, for Nicer staff only. Errors: 403 ERROR_MCP_SESSION_REQUIRED for a token minted from a connection; 403 ERROR_FORBIDDEN for another person's connections asked by anyone but a platform superadmin.",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Another person's user id, for Nicer staff. Absent, the caller's own connections."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "conversations"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/conversations/{conversationId}",
+      "summary": "Get a conversation with its messages",
+      "description": "Returns the conversation, a page of its messages with per-participant seen flags, and the participants, past authors and system senders, and marks it read for the caller. A traveler must be a participant; an advisor must belong to its agency; Nicer staff reads any; otherwise it answers 403 ERROR_UNAUTHORIZED. An unknown id answers 404.",
+      "flags": [
+        {
+          "flag": "--conversation-id",
+          "wireName": "conversationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "How many messages a page holds, the latest ones: 20 by default."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage value of the previous response, to read older messages."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "conversations"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/conversations",
+      "summary": "List conversations",
+      "description": "Lists conversations, latest activity first, with participant summaries, unread counts, the caller's archive state and whether the trip has an open order. A row's trip carries no destination photo galleries; read the trip for them. The default scope is the caller's own conversations. Scope AGENCY requires an agency admin and scope ALL a Nicer superadmin; otherwise it answers 403 ERROR_UNAUTHORIZED.",
+      "flags": [
+        {
+          "flag": "--archived",
+          "wireName": "archived",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "true lists only the conversations the caller archived, false only the others; absent lists both. Applies to scope MINE."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage value from the previous response."
+        },
+        {
+          "flag": "--scope",
+          "wireName": "scope",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "MINE",
+            "AGENCY",
+            "ALL"
+          ],
+          "description": "Whose conversations to list: MINE (the default), the caller's own, for every role; AGENCY, every trip conversation of the agency, for its admins; ALL, every trip conversation on the platform, for Nicer staff."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "conversations",
+        "messages"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/conversations/{conversationId}/messages",
+      "summary": "Send a message in a conversation",
+      "description": "Adds a message, text and/or attachments, to the conversation, moves its last-message time, marks it read for the author and emits a conversation-created event. Requires text or at least one attachment (ERROR_VALIDATION); each attachment must be a reachable HTTPS URL (ERROR_ASSET_VALIDATION). The caller needs the same access as to read the conversation (403 ERROR_UNAUTHORIZED). Returns the message object, its HTML stripped from the plain text and kept as messageHtml.",
+      "flags": [
+        {
+          "flag": "--conversation-id",
+          "wireName": "conversationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--attachment-urls",
+          "wireName": "attachmentUrls",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "Reachable HTTPS URLs of files to attach, such as a file's url."
+        },
+        {
+          "flag": "--message",
+          "wireName": "message",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The text, plain or HTML, up to 10,000 characters."
+        },
+        {
+          "flag": "--needs-ai-response",
+          "wireName": "needsAiResponse",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Ask the agency's assistant to answer in the conversation."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "conversations"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/conversations/{conversationId}",
+      "summary": "Archive or unarchive a conversation",
+      "description": "Sets the caller's own archive state: on a trip conversation it is the caller's trip membership, on a direct conversation the caller's place in its archived-by set. Sending the same value twice changes nothing. Only a participant may archive (403 ERROR_UNAUTHORIZED).",
+      "flags": [
+        {
+          "flag": "--conversation-id",
+          "wireName": "conversationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--archived",
+          "wireName": "archived",
+          "in": "body",
+          "required": true,
+          "type": "boolean",
+          "description": "Archive the conversation for the caller (true) or bring it back (false). Other participants keep their own state."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "email-templates"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/email-templates/{name}",
+      "summary": "Preview a branded email",
+      "description": "Renders one of the traveler emails of the agency the request acts for, with its current brand and sample data: subject, sender, Reply-To, HTML and plain text. The agency's admins and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 EMAIL_TEMPLATE_NOT_FOUND for a name that is not one of the agency's traveler emails (PreviewEmailName lists them).",
+      "flags": [
+        {
+          "flag": "--name",
+          "wireName": "name",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "email-templates"
       ],
+      "verb": "test",
+      "httpMethod": "POST",
+      "path": "/email-templates/{name}/test",
+      "summary": "Send a test email",
+      "description": "Sends one of the traveler emails of the agency the request acts for, with its brand and sample data, to the caller's own email address, and answers where it went. The agency's admins and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED; 400 ERROR_EMAIL_REQUIRED when the caller has no email address; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 EMAIL_TEMPLATE_NOT_FOUND for a name that is not one of the agency's traveler emails (PreviewEmailName lists them).",
+      "flags": [
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "events"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/events",
+      "summary": "List events",
+      "description": "The company's commission audit trail as audit_event objects, newest first (25 a page by default, at most 100; send nextPage as page): every write and every audited read, with who acted, from where, what changed (a personal field only as changed, never its value) and why. subjectKind and subjectId together answer one record's Activity tab; actorUserId, action, from and to narrow the staff audit search. Agency admins read their own company; finance staff read any, and each of their reads is audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list or only one of subjectKind and subjectId; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--action",
+          "wireName": "action",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--actor-user-id",
+          "wireName": "actorUserId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--from",
+          "wireName": "from",
+          "in": "query",
+          "required": false,
+          "type": "date-time"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--subject-id",
+          "wireName": "subjectId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--subject-kind",
+          "wireName": "subjectKind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "AGENCY_IDENTIFIER",
+            "ALLOCATION",
+            "AUDIT_TRAIL",
+            "COMMISSION_FILE",
+            "COMMISSION_INVOICE",
+            "COMMISSION_ITEM",
+            "COMMISSION_SETTINGS",
+            "COMPANY",
+            "EXPORT",
+            "EXTERNAL_BOOKING",
+            "HOST_RELATIONSHIP",
+            "ORDER",
+            "PAYEE",
+            "PAYOUT",
+            "PAYOUT_RUN",
+            "REMITTANCE",
+            "REMITTANCE_LINE",
+            "SPLIT_PLAN",
+            "STATEMENT",
+            "SUPPLIER"
+          ]
+        },
+        {
+          "flag": "--to",
+          "wireName": "to",
+          "in": "query",
+          "required": false,
+          "type": "date-time"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "file-links"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/file-links",
+      "summary": "Get a file's download link",
+      "description": "Answers a presigned link to download one private file. A signed-in caller reads, for an hour, an itinerary file of a trip they take part in, advise or administer, their own assistant file, ID document or raw avatar, and, as Nicer staff, any of those and any private asset or itinerary import output. Anyone, signed in or not, reads for five minutes a file listed on an itinerary they may see: with the trip's share token while it is visible, or as its participant or advisor when it is hidden; a document the assistant attached needs that itinerary's tripItineraryId. Errors: 403 ERROR_UNAUTHORIZED for a file the caller may not download.",
+      "flags": [
+        {
+          "flag": "--asset-type",
+          "wireName": "assetType",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "agentAttachment",
+            "tripItineraryAsset",
+            "tripItineraryAttachment",
+            "tripItineraryItineraryDocumentAI",
+            "userDocument",
+            "rawAvatar",
+            "privateAsset",
+            "ai-itinerary-output"
+          ]
+        },
+        {
+          "flag": "--key",
+          "wireName": "key",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--trip-itinerary-id",
+          "wireName": "tripItineraryId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "suppliers"
+        "files"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/commerce/suppliers",
-      "summary": "Create a supplier",
-      "description": "Creates a supplier private to the company (or, for Nicer staff, one in the verified directory). With a Google place id it first answers the supplier that place already names, so a type-ahead miss never creates a duplicate. Returns the supplier as the company sees it.",
+      "path": "/files",
+      "summary": "Upload or write a file",
+      "description": "Source UPLOAD answers the file with the form to upload its bytes straight to storage (the presigned POST, valid for an hour), its key and, for a public kind, the URL it will be served at. Itinerary kinds need a tripItineraryId the caller may edit. Source CONTENT renders the content as a PDF, Markdown, text or CSV file in the caller's private storage and answers it; only the caller reads it, through POST /file-links. A replay with the same idempotency key answers the same file. Any signed-in person may call it. Errors: 400 ERROR_ASSET_INVALID_TYPE for a kind that cannot be uploaded this way; 400 ERROR_ASSET_INVALID_MEDIA_TYPE for a media type the kind does not take; 400 ERROR_VALIDATION for an itinerary kind without tripItineraryId.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "flight-status"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/flight-status/{flightNumber}",
+      "summary": "Get a flight's status",
+      "description": "Resolves a flight number and a date to its scheduled legs, with airports from the travel reference, so a flight can be added to an itinerary without running a full search. Every call reaches the flight status provider. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for a date that is not YYYY-MM-DD; 404 ERROR_NOT_FOUND for a malformed flight number; 429 for a spent budget.",
       "flags": [
         {
-          "flag": "--address",
-          "wireName": "address",
+          "flag": "--flight-number",
+          "wireName": "flightNumber",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--date",
+          "wireName": "date",
+          "in": "query",
+          "required": true,
+          "type": "date",
+          "description": "Departure date, YYYY-MM-DD."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "flights"
+      ],
+      "verb": "search",
+      "httpMethod": "POST",
+      "path": "/flights/search",
+      "summary": "Search flights",
+      "description": "Searches flights for a journey: one leg is one way, two that return to the origin a round trip, more a multi-city journey. Every offer expires with the search; read it again with offers.get before buying. Without a caller the agency comes from the Nicer-Agency header. Errors: 400 ERROR_BODY_VALIDATION for criteria that are not valid, 422 PROVIDER_NOT_CONFIGURED when no provider sells flights for the agency.",
+      "flags": [
+        {
+          "flag": "--legs",
+          "wireName": "legs",
+          "in": "body",
+          "required": true,
+          "type": "json",
+          "description": "One leg is a one-way trip, two that return to the origin a round trip, more a multi-city journey."
+        },
+        {
+          "flag": "--passengers",
+          "wireName": "passengers",
+          "in": "body",
+          "required": true,
+          "type": "json",
+          "description": "Who flies: 1 to 9 seated passengers with at least one adult."
+        },
+        {
+          "flag": "--cabin",
+          "wireName": "cabin",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BUSINESS",
+            "ECONOMY",
+            "FIRST",
+            "PREMIUM_ECONOMY"
+          ],
+          "description": "Every flight's cabin unless its leg names another. ECONOMY when omitted."
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--filters",
+          "wireName": "filters",
           "in": "body",
           "required": false,
           "type": "json"
         },
         {
-          "flag": "--commission-channel",
-          "wireName": "commissionChannel",
+          "flag": "--max-connections",
+          "wireName": "maxConnections",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--stops",
+          "wireName": "stops",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "many": true,
+          "description": "Stops a slice may make, technical stops included: 0 is nonstop, 2 two or more. Any when omitted."
+        },
+        {
+          "flag": "--time-windows",
+          "wireName": "timeWindows",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--sort",
+          "wireName": "sort",
           "in": "body",
           "required": false,
           "type": "string",
           "values": [
-            "ARC",
-            "BSP",
-            "CHECK",
-            "ACH",
-            "WIRE",
-            "CARD",
-            "STRIPE",
-            "CASH",
-            "HOST_STATEMENT",
-            "OTHER"
+            "best",
+            "price",
+            "-price",
+            "duration",
+            "departure",
+            "-departure",
+            "arrival",
+            "-arrival",
+            "stops"
+          ],
+          "description": "How results are listed: best match, price (or -price), shortest duration, earliest (or latest, with -) departure or arrival, or fewest stops. best weighs 10% over the lowest price like 20% over the shortest duration or one more stop."
+        },
+        {
+          "flag": "--group",
+          "wireName": "group",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "slice"
+          ],
+          "description": "slice lists one result per schedule of the first slice not in slices, the cheapest itinerary flying it."
+        },
+        {
+          "flag": "--slices",
+          "wireName": "slices",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "Slices already chosen, in journey order."
+        },
+        {
+          "flag": "--chosen-from",
+          "wireName": "chosenFrom",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The offer the chosen slices were picked from."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Results per page, 20 when omitted."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage of a previous answer to the same criteria."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "hotels"
+      ],
+      "verb": "get",
+      "httpMethod": "POST",
+      "path": "/hotels/{hotelId}",
+      "summary": "Get a hotel for a stay",
+      "description": "Reads one hotel for a stay: its content and every offer of the stay, priced by the provider now. The stay is sent again each time; the hotel's id never expires. Buy an offer with quotes.create before its expiresAt. Without a caller the agency comes from the Nicer-Agency header. Errors: 400 ERROR_BODY_VALIDATION for a stay that is not valid, 404 for an id no hotel has, 504 HOTEL_DETAILS_TIMEOUT when the provider did not answer in time.",
+      "flags": [
+        {
+          "flag": "--hotel-id",
+          "wireName": "hotelId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--check-in",
+          "wireName": "checkIn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--check-out",
+          "wireName": "checkOut",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The currency prices are shown in. USD when omitted."
+        },
+        {
+          "flag": "--rooms",
+          "wireName": "rooms",
+          "in": "body",
+          "required": true,
+          "type": "json",
+          "description": "One entry per room, each with its own guests."
+        },
+        {
+          "flag": "--rate-codes",
+          "wireName": "rateCodes",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "Negotiated rate codes to price as well."
+        },
+        {
+          "flag": "--refresh",
+          "wireName": "refresh",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Ask the provider again instead of reading a recent answer."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "hotels"
+      ],
+      "verb": "search",
+      "httpMethod": "POST",
+      "path": "/hotels/search",
+      "summary": "Search hotels",
+      "description": "Searches hotels in a place or around a point for a stay, each priced with the cheapest rate of the stay. Prices are previews: the offers of a hotel come from hotels.get. The search waits about ten seconds for the providers; an answer with status PARTIAL gives the same page as nextPage to read what arrived since. Without a caller the agency comes from the Nicer-Agency header. Errors: 400 ERROR_BODY_VALIDATION for criteria that are not valid, 502 PROVIDER_UNAVAILABLE when no provider answered.",
+      "flags": [
+        {
+          "flag": "--check-in",
+          "wireName": "checkIn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--check-out",
+          "wireName": "checkOut",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The currency prices are shown in. USD when omitted."
+        },
+        {
+          "flag": "--rooms",
+          "wireName": "rooms",
+          "in": "body",
+          "required": true,
+          "type": "json",
+          "description": "One entry per room, each with its own guests."
+        },
+        {
+          "flag": "--destination",
+          "wireName": "destination",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--filters",
+          "wireName": "filters",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--focus",
+          "wireName": "focus",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "A hotel or a landmark the caller has in mind: the answer says whether that hotel is available, and distances count from the landmark."
+        },
+        {
+          "flag": "--sort",
+          "wireName": "sort",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "distance",
+            "price",
+            "-price",
+            "recommended"
+          ],
+          "description": "How hotels are listed, recommended when omitted."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Hotels per page, 50 when omitted."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage of a previous answer to the same criteria."
+        },
+        {
+          "flag": "--min-results",
+          "wireName": "minResults",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Widen the area, up to 200 km, until this many hotels are available; 0 searches the given area only. The page size when omitted."
+        },
+        {
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "pins"
+          ],
+          "many": true,
+          "description": "pins adds a map pin for every hotel found, not only this page."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "commit",
+      "httpMethod": "POST",
+      "path": "/imports/{importId}/commit",
+      "summary": "Commit an import",
+      "description": "Commits an import as a resumable job; answers it at once. A file of bookings books one booking made elsewhere with its commission item per valid row (status COMMITTING, then COMMITTED; duplicates are skipped and counted). A remittance file posts its money and allocates every chosen match (status COMMITTING, then COMMITTED); a file reconciled once cannot be reconciled again. A commit that failed resumes when asked again. Agency admins and finance staff for a remittance file. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_IMPORT_NOTHING_TO_COMMIT; 409 COMMISSION_JOB_RUNNING while a job of the import runs; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Commit an import. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/imports",
+      "summary": "Start an import",
+      "description": "Registers a file (CSV, TSV, TXT or XLSX, up to 100 MiB) and answers the import with upload, the presigned PUT its file goes through: COMMISSIONS, bookings made elsewhere (object commission_import), or REMITTANCES, a remittance file such as a clearinghouse or chain statement (object remittance_import; agency admins and finance staff). Once S3 has the file a worker reads it (status PARSING, then READY); a remittance file without a preset stops at UPLOADED with its column names until PATCH /imports/{importId} sends a mapping. Poll GET /imports/{importId}. Admins may map the emails a file of bookings names to members (advisors). Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_FILE_ALREADY_IMPORTED for the same file twice; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "discard",
+      "httpMethod": "POST",
+      "path": "/imports/{importId}/discard",
+      "summary": "Discard an import",
+      "description": "Drops an import that was not committed. A remittance file may say why (reason); a file of bookings takes no body. Answers the import. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_BATCH_NOT_IN_REVIEW for an import already committed; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Discard an import. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/imports/{importId}",
+      "summary": "Get an import",
+      "description": "An import with a page of its contents as a list (50 by default, at most 200, in file order; the list's nextPage, passed as page, reads the next). A file of bookings (imp_…, object commission_import) answers rows: the cells as read (cleared once committed), the values the mapping makes of them, and why a row is invalid or a duplicate; status keeps one kind of row, and an advisor gets their own imports only. A remittance file (rb_…, object remittance_import) answers lines, each with the engine's proposals, the chosen match and, once reconciled, its allocations; matchState keeps the lines of the review tabs (agency admins and finance staff). Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list (status for COMMISSIONS, matchState for REMITTANCES); 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--match-state",
+          "wireName": "matchState",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "VALID",
+            "INVALID",
+            "DUPLICATE",
+            "COMMITTED",
+            "SKIPPED"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "imports",
+        "lines",
+        "suggestions"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/imports/{importId}/lines/{lineId}/suggestions",
+      "summary": "Suggest matches for a line",
+      "description": "The commission items a line of a remittance file most likely pays, scored now by the matching engine, as a list of match_proposal objects, best first, in one page (hasMore is false): five by default, at most ten, each with its score, the points every feature added and the amount the line would give it. Agency admins and finance staff of the company that received the money. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a line of another company or of another file.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--line-id",
+          "wireName": "lineId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "imports",
+        "lines"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/imports/{importId}/lines/{lineId}",
+      "summary": "Change a line of an import",
+      "description": "Changes one line of a remittance file under review, one thing at a time: its fields as read (amountMinor, checkIn, checkOut, clientName, confirmationNumber, identifierNumber, supplierName; null clears one), excluded (true with an exclusionReason, false to include it again), or match (the items it pays and how much, or null to clear the match). Agency admins and finance staff. Answers the line. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract or one that changes more than one thing; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a line of another company or of a file of bookings; 409 COMMISSION_BATCH_NOT_IN_REVIEW once reconciled; 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--line-id",
+          "wireName": "lineId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/imports",
+      "summary": "List imports",
+      "description": "The company's imports of one type, newest first (25 a page by default, at most 100; send nextPage as page), each with its status and where its rows or lines stand: COMMISSIONS lists the files of bookings made elsewhere (an advisor sees their own), REMITTANCES the remittance files (agency admins and finance staff). Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list (channel is for REMITTANCES only); 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "values": [
+            "COMMISSIONS",
+            "REMITTANCES"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "rematch",
+      "httpMethod": "POST",
+      "path": "/imports/{importId}/rematch",
+      "summary": "Match an import again",
+      "description": "Runs the matching engine again over the open lines of a remittance file; reset true first clears every match not chosen by hand. Agency admins and finance staff. Answers the import. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_IMPORT_KIND for a file of bookings; 409 COMMISSION_BATCH_NOT_IN_REVIEW once reconciled; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reset",
+          "wireName": "reset",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "revert",
+      "httpMethod": "POST",
+      "path": "/imports/{importId}/revert",
+      "summary": "Revert a reconciled import",
+      "description": "Undoes a reconciled remittance file, with a reason: every allocation it made is reversed and its remittances are voided. Finance staff only. Answers the import. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_IMPORT_KIND for a file of bookings; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Revert a reconciled import. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "imports"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/imports/{importId}",
+      "summary": "Map an import",
+      "description": "Changes how an import is read, one thing at a time; each reads the file again (status PARSING, then READY): mapping, the columns of the file (a bookings mapping for COMMISSIONS, a remittance mapping for REMITTANCES), or advisors (COMMISSIONS only, admins and staff), the members the emails of the file stand for, replacing the map. Answers the import. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_BATCH_NOT_IN_REVIEW or COMMISSION_IMPORT_NOT_READY for an import past review; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--import-id",
+          "wireName": "importId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "insurance"
+      ],
+      "verb": "search",
+      "httpMethod": "POST",
+      "path": "/insurance/search",
+      "summary": "Search travel insurance for a trip",
+      "description": "Quotes travel insurance for one trip: its insurable itinerary items (all of them, or the segmentIds sent) plus any customItems, covered from the trip's start date to its end date. Each quote in data is an insurance_quote with its id (the quote's id) and expiresAt; a quote is booked from one of them. While a traveler misses a field the provider needs, data is empty and missingFields lists what to fill. Only the trip's advisor, a traveler on it or an admin of its agency may ask. The same Idempotency-Key answers the same quotes. Every call reaches the insurance provider. Errors: 400 ERROR_BODY_VALIDATION; 400 INSURANCE_ITEMS_REQUIRED when nothing insurable is selected and INSURANCE_DESTINATION_REQUIRED when the trip has no destination country; 403 BOOKING_TRIP_FORBIDDEN for a trip the caller may not quote; 404 ERROR_ITEM_NOT_FOUND for an unknown trip; 409 INSURANCE_TRIP_DATES_REQUIRED for a trip without both dates; 422 ARCH_CONFIGURATION_REQUIRED when the agency has no insurance provider; 502 when the provider fails.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The trip to cover. Its start and end dates are the coverage dates."
+        },
+        {
+          "flag": "--custom-items",
+          "wireName": "customItems",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "default": []
+        },
+        {
+          "flag": "--deposit-date",
+          "wireName": "depositDate",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--language",
+          "wireName": "language",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "en-us",
+            "es-es"
+          ],
+          "default": "en-us"
+        },
+        {
+          "flag": "--plan-id",
+          "wireName": "planId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-ids",
+          "wireName": "segmentIds",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "default": []
+        },
+        {
+          "flag": "--selected-coverage-codes",
+          "wireName": "selectedCoverageCodes",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "default": []
+        },
+        {
+          "flag": "--travelers",
+          "wireName": "travelers",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "invitations"
+      ],
+      "verb": "accept",
+      "httpMethod": "POST",
+      "path": "/invitations/{invitationId}/accept",
+      "summary": "Accept a portal invitation after email OTP verification",
+      "description": "Accepts a portal invitation for the signed-in person after their email or phone was verified with a one-time code: records their name and acceptance of the terms and makes them a member of the inviting agency with the invited role. Answers an invitation_acceptance; the caller then refreshes their token to act in the agency. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract or terms not accepted; 403 ERROR_UNAUTHORIZED for an invitation that cannot be used (expired, cancelled, for another contact, an agency that is not active, or a contact the caller did not verify); 429 ERROR_RATE_LIMIT after five attempts a minute.",
+      "flags": [
+        {
+          "flag": "--invitation-id",
+          "wireName": "invitationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--contact-type",
+          "wireName": "contactType",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "email",
+            "phone"
           ]
         },
         {
-          "flag": "--default-commission-bps",
-          "wireName": "defaultCommissionBps",
+          "flag": "--verification-reference",
+          "wireName": "verificationReference",
           "in": "body",
-          "required": false,
-          "type": "number"
+          "required": true,
+          "type": "string",
+          "description": "The `registrationVerification` the sign-up challenge returned; with the signed-in session it proves the caller verified the contact with a one-time code."
         },
         {
-          "flag": "--default-payment-term-days",
-          "wireName": "defaultPaymentTermDays",
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--terms-accepted",
+          "wireName": "termsAccepted",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            true
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "invitations"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/invitations",
+      "summary": "Invite a person to the agency's staff",
+      "description": "Invites a person to the staff of the agency the request acts for, as an advisor or an admin (role), by email, phoneNumber, givenName and familyName, and sends them the invitation unless sendMessage is false. Answers the pending invitation (object invitation). A person who already has a staff account joins the agency at once instead, with the role sent, and the answer is that member (object member). Travelers are invited from the CRM (POST /travelers/{travelerId}/invitations). Agency admins only; only Nicer staff name another agency with companyName. Errors: 400 ERROR_BODY_VALIDATION for a body that fails the schema, such as one with another role or with no phone, email or name; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an admin, or who names another agency; 400 USER_IDENTITY_ALREADY_INVITED for a contact the caller already invited; 400 ERROR_IDENTITY_USER_EXISTS for a contact that already has an account; 409 ERROR_USER_IS_TRAVELER for a contact that belongs to a traveler's account not opened from a staff invitation; 429 ERROR_RATE_LIMIT when the agency or the contact received too many invitations today.",
+      "flags": [
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
           "in": "body",
           "required": false,
-          "type": "number"
+          "type": "string",
+          "description": "Nicer staff only: the agency to invite to."
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--metadata",
+          "wireName": "metadata",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--phone-number",
+          "wireName": "phoneNumber",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--role",
+          "wireName": "role",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "advisor",
+            "admin"
+          ]
+        },
+        {
+          "flag": "--send-message",
+          "wireName": "sendMessage",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "default": true,
+          "description": "Whether to send the invitation; true by default."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "invitations"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/invitations/{invitationId}",
+      "summary": "Cancel a staff invitation",
+      "description": "Cancels a pending staff invitation of the acting agency and frees its email and phone lookup rows when nothing else uses them. An admin cancels any of the agency's; anyone else only one they sent. Answers the invitation deleted. Errors: 400 ERROR_INVALID_QUERY for an empty inviterId; 403 ERROR_UNAUTHORIZED for a caller below advisor in the agency; 404 ERROR_ITEM_NOT_FOUND for no pending invitation of the agency with that id from that sender, or another sender's for a caller who is not an admin.",
+      "confirmation": "Cancel a staff invitation. This deletes it.",
+      "flags": [
+        {
+          "flag": "--invitation-id",
+          "wireName": "invitationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--inviter-id",
+          "wireName": "inviterId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The sender's user ID. Defaults to the signed-in person."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "invitations"
+      ],
+      "verb": "lookup",
+      "httpMethod": "POST",
+      "path": "/invitations/lookup",
+      "summary": "Find the portal invitation for a contact the caller verified",
+      "description": "Tells the invitation sign-up page which agency and role a current portal invitation is for, once the signed-in invitee has verified that email or phone number with a one-time code. A contact the caller has not verified gets the same `available: false` as one with no invitation. Answers an invitation_lookup. Errors: 400 ERROR_BODY_VALIDATION for a body with both or neither of email and phoneNumber, or a malformed verificationReference; 429 ERROR_RATE_LIMIT after eight lookups a minute.",
+      "flags": [
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--phone-number",
+          "wireName": "phoneNumber",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--invitation-id",
+          "wireName": "invitationId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--verification-reference",
+          "wireName": "verificationReference",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The `registrationVerification` the sign-up challenge returned; with the signed-in session it proves the caller verified the contact with a one-time code."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "invitations"
+      ],
+      "verb": "resend",
+      "httpMethod": "POST",
+      "path": "/invitations/{invitationId}/resend",
+      "summary": "Resend a staff invitation",
+      "description": "Resends the named staff invitation in the selected agency to its stored contact, renews it for seven days and answers the invitation with its new expiry. An agency administrator may resend an invitation at most four times. Errors: 400 ERROR_INVALID_QUERY for an empty inviterId; 403 ERROR_UNAUTHORIZED for a caller who is not an agency administrator; 404 ERROR_ITEM_NOT_FOUND for no pending staff invitation of this agency; 409 ERROR_INVITE_RESEND_LIMIT_EXCEEDED after the fourth resend or when the invitation changed meanwhile.",
+      "flags": [
+        {
+          "flag": "--invitation-id",
+          "wireName": "invitationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--inviter-id",
+          "wireName": "inviterId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The sender's user ID. Defaults to the signed-in person."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "invoices"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/invoices",
+      "summary": "Issue a commission invoice",
+      "description": "Issues a default (one item) or combined (many items) commission invoice of the company that receives the commission: to the supplier (its balance, the estimate or the gross of each item) or to the client. Every item is the company's to receive, in one currency, and a supplier invoice names one supplier. replacesInvoiceId issues the next version of an invoice. The PDF is rendered right after; the invoice answers its link once ready. Agency admins and finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice to replace that is not the company's; 422 COMMISSION_INVOICE_ITEMS for items of another company, currency or supplier; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--amount-basis",
+          "wireName": "amountBasis",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "BALANCE",
+            "ESTIMATE",
+            "GROSS"
+          ]
+        },
+        {
+          "flag": "--commission-item-ids",
+          "wireName": "commissionItemIds",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
         },
         {
           "flag": "--kind",
@@ -5631,17 +3898,228 @@ export const table: CommandTable = {
           "required": true,
           "type": "string",
           "values": [
-            "PROPERTY",
-            "CRUISE_LINE",
-            "TOUR_OPERATOR",
-            "DMC",
-            "AIRLINE",
-            "CAR_RENTAL",
-            "RAIL",
-            "INSURANCE",
-            "TRANSFER",
-            "OTHER"
+            "SUPPLIER",
+            "CLIENT"
           ]
+        },
+        {
+          "flag": "--replaces-invoice-id",
+          "wireName": "replacesInvoiceId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "invoices"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/invoices/{invoiceId}",
+      "summary": "Get a commission invoice",
+      "description": "One commission invoice with its lines and a link to its PDF signed for minutes (null until rendered). Agency admins and finance staff; every staff read is audited. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--invoice-id",
+          "wireName": "invoiceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "knowledge"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/knowledge",
+      "summary": "Search Nicer's knowledge",
+      "description": "Searches what Nicer knows as a whole, rather than what it knows about one traveler: itineraries that advisors actually built and sent, community threads where somebody answered a question, and Nicer's own product documentation, narrowed to one kind of source when kind says so. Ask it in words, the way you would ask a colleague (\"four nights in Cartagena with two children\", \"how do I send a proposal for approval\"), and quote what comes back rather than inventing around it. Passages come best match first. Any signed-in person may call it, travelers included: results come only from the caller's own agencies and what is public, and no argument reaches another agency's knowledge. Errors: 503 ERROR_SERVICE_UNAVAILABLE when the knowledge base is not configured.",
+      "flags": [
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ITINERARY",
+            "THREAD",
+            "DOC"
+          ],
+          "description": "Narrow to one sort of source."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "8 by default."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage value from the previous response."
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "description": "What to look for, in words, as you would ask a colleague."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "me"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/me",
+      "summary": "Close my account",
+      "description": "Closes the signed-in person's account, removes their sign-in and announces their departure from every agency. The operation identifies the account from the verified session. Errors: 401 when the token is missing or invalid; 404 ERROR_ITEM_NOT_FOUND for an account already closed.",
+      "confirmation": "Close my account. This deletes it.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "me",
+        "email-connection"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/me/email-connection",
+      "summary": "Start connecting my email",
+      "description": "Starts connecting the signed-in person's email to the email assistant: checks the CAPTCHA and emails them a six-digit code, answering the connection with the session to send back with that code to POST /me/email-connection/verify. Each call sends a new code, five at most in fifteen minutes. Any signed-in person with an email on their account may call it, for their own email only. Errors: 400 ERROR_EMAIL_REQUIRED for an account without an email; 403 ERROR_UNAUTHORIZED for a CAPTCHA that fails; 429 ERROR_RATE_LIMIT after five codes.",
+      "flags": [
+        {
+          "flag": "--captcha-token",
+          "wireName": "captchaToken",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The CAPTCHA the person solved in the app."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "me",
+        "email-connection"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/me/email-connection",
+      "summary": "Disconnect my email",
+      "description": "Disconnects the signed-in person's email from the email assistant and revokes the sign-in it kept; the id is the person's user id. Any signed-in person with an email on their account may call it, for their own email only. Errors: 400 ERROR_EMAIL_REQUIRED for an account without an email.",
+      "confirmation": "Disconnect my email. This deletes it.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "me",
+        "email-connection"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/me/email-connection",
+      "summary": "Get my email connection",
+      "description": "Answers whether the signed-in person's email is connected to the email assistant, and the address on their account. Any signed-in person may call it, for their own connection only. Errors: 401 when the token is missing or invalid; nothing else, since a person without an email reads connected false and email null.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "me",
+        "email-connection"
+      ],
+      "verb": "verify",
+      "httpMethod": "POST",
+      "path": "/me/email-connection/verify",
+      "summary": "Confirm my email connection",
+      "description": "Finishes connecting the signed-in person's email: when the code matches their account and address, keeps a sign-in for the email assistant on the server, encrypted and never sent back, and answers the connection as connected. A wrong code answers it unconnected with a new session to try again. Any signed-in person with an email on their account may call it, for their own email only. Errors: 400 ERROR_EMAIL_REQUIRED for an account without an email; 403 ERROR_UNAUTHORIZED for a code of another account; 400 ERROR_INVALID_CODE for a code that expired.",
+      "flags": [
+        {
+          "flag": "--code",
+          "wireName": "code",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The six-digit code emailed to the person."
+        },
+        {
+          "flag": "--session",
+          "wireName": "session",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The session POST /me/email-connection answered."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "me",
+        "favorites"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/me/favorites",
+      "summary": "Save a place",
+      "description": "Saves a place for the signed-in person, or refreshes its card (a new photo, a renamed property) when it is already saved: one place is one favorite, whatever the idempotency key. Never a price, since rates are per date. Any signed-in person may call it. Errors: 400 ERROR_REQUEST_VALIDATION for a body that does not match.",
+      "flags": [
+        {
+          "flag": "--activity",
+          "wireName": "activity",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--city",
+          "wireName": "city",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--country",
+          "wireName": "country",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--image-url",
+          "wireName": "imageUrl",
+          "in": "body",
+          "required": false,
+          "type": "string"
         },
         {
           "flag": "--latitude",
@@ -5665,78 +4143,76 @@ export const table: CommandTable = {
           "type": "string"
         },
         {
-          "flag": "--phone",
-          "wireName": "phone",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--website",
-          "wireName": "website",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--google-place-id",
-          "wireName": "googlePlaceId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--scope",
-          "wireName": "scope",
+          "flag": "--rate-codes",
+          "wireName": "rateCodes",
           "in": "body",
           "required": false,
           "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--star-rating",
+          "wireName": "starRating",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
           "values": [
-            "GLOBAL",
-            "COMPANY"
+            "HOTEL",
+            "ACTIVITY"
           ]
+        },
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "A hotel's search hotelReference, or a tour's product code."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "commerce",
-        "suppliers"
+        "me",
+        "favorites"
       ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/commerce/suppliers/{supplierId}",
-      "summary": "Get a supplier",
-      "description": "One supplier as the company sees it: the shared profile, the company's own terms and contacts, preferred programs, other systems' ids, and what the company booked, received and is owed with it per currency. An advisor gets the production of the bookings attributed to them only. Another company's supplier answers 404.",
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/me/favorites/{placeId}",
+      "summary": "Remove a saved place",
+      "description": "Removes a saved place from the signed-in person's list. placeId is the favorite's id: its kind and reference, KIND#reference, base64url-encoded. Removing a place that is not saved answers the same, so a double tap never fails. Any signed-in person may call it, for their own list only. Errors: 400 ERROR_VALIDATION for a placeId that is not a favorite's id.",
+      "confirmation": "Remove a saved place. This deletes it.",
       "flags": [
         {
-          "flag": "--supplier-id",
-          "wireName": "supplierId",
+          "flag": "--place-id",
+          "wireName": "placeId",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "commerce",
-        "suppliers"
+        "me",
+        "favorites"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/commerce/suppliers",
-      "summary": "Search suppliers",
-      "description": "Type-ahead over Nicer's global supplier directory and the company's own suppliers, best match first, with Sabre Global Property IDs where available. When fewer than three fit a query of three characters or more and there is no strong Sabre match, it also suggests up to five Google places (lodging for PROPERTY, car rental for CAR_RENTAL). Creating a supplier with a suggestion's `googlePlaceId` reuses the supplier that place already names. Google failing or slow (1.5 s) answers no suggestions, never an error.",
+      "path": "/me/favorites",
+      "summary": "List my saved places",
+      "description": "Lists the places the signed-in person saved, newest first, 100 to a page unless limit says otherwise, and the link that shares them (share, null when they are not sharing). Always the caller's own list: there is no way to read another person's. Any signed-in person may call it. Errors: 400 ERROR_VALIDATION for a page this list did not return.",
       "flags": [
         {
           "flag": "--kind",
@@ -5745,17 +4221,10 @@ export const table: CommandTable = {
           "required": false,
           "type": "string",
           "values": [
-            "PROPERTY",
-            "CRUISE_LINE",
-            "TOUR_OPERATOR",
-            "DMC",
-            "AIRLINE",
-            "CAR_RENTAL",
-            "RAIL",
-            "INSURANCE",
-            "TRANSFER",
-            "OTHER"
-          ]
+            "HOTEL",
+            "ACTIVITY"
+          ],
+          "description": "Only the places of this kind; absent lists every kind."
         },
         {
           "flag": "--limit",
@@ -5765,46 +4234,94 @@ export const table: CommandTable = {
           "type": "number"
         },
         {
-          "flag": "--q",
-          "wireName": "q",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
-          "required": true,
-          "type": "string"
+          "required": false,
+          "type": "string",
+          "description": "The nextPage value from the previous response."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "community"
+        "me",
+        "favorites",
+        "share"
       ],
-      "verb": "auth",
+      "verb": "create",
       "httpMethod": "POST",
-      "path": "/community/auth",
-      "summary": "Open a realtime community session",
-      "description": "Opens a session with the realtime service behind the community for the caller: it names them, the agency the request acts for and the channels they are in, always with the agency-wide group, and answers the service's own reply, which holds a session token the portal's realtime client uses as it is. The session carries that agency's channels only. Any member of the agency may call it. Errors: 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "path": "/me/favorites/share",
+      "summary": "Share my saved places",
+      "description": "Shares the signed-in person's saved places through a link and answers it. One link per person: sharing again answers the same link, with the greeting's first name and photo refreshed. Anyone with the link reads the list through GET /shared-favorites/{shareId}. Any signed-in person may call it. Errors: 400 ERROR_REQUEST_VALIDATION for an avatarUrl that is not an https URL.",
+      "flags": [
+        {
+          "flag": "--avatar-url",
+          "wireName": "avatarUrl",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The photo the shared list greets with. Kept only when it is one of Nicer's own media files; anything else is dropped."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "me",
+        "favorites",
+        "share"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/me/favorites/share",
+      "summary": "Stop sharing my saved places",
+      "description": "Stops sharing the signed-in person's saved places: the link stops working at once, and sharing again creates a new one. Answers the id of the link that stopped. Any signed-in person may call it. Errors: 404 FAVORITES_SHARE_NOT_FOUND when the caller is not sharing their list.",
+      "confirmation": "Stop sharing my saved places. This deletes it.",
       "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "community",
-        "channels"
+        "me"
       ],
-      "verb": "archive",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/archive",
-      "summary": "Delete a community channel",
-      "description": "Deletes one of the agency's channels for good, with its messages and its member list: nothing is archived, whatever the path says. Publishes app.CommunityChannel.archived and answers archived true. Only the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for a caller who is not an admin or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "confirmation": "Delete a community channel. This may delete or overwrite what is there.",
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/me",
+      "summary": "Get my account profile",
+      "description": "Reads the signed-in person's account profile. Use expand to include effective feature flags or onboarding in the selected agency. Errors: 400 ERROR_INVALID_QUERY for an expand value other than features and onboarding; 403 ERROR_DO_NOT_HAVE_PERMISSION for a Nicer-Agency the caller does not belong to; 403 ERROR_UNAUTHORIZED for expand=onboarding when the request acts for no agency; 404 ERROR_ITEM_NOT_FOUND when the account no longer exists.",
       "flags": [
         {
-          "flag": "--channel-id",
-          "wireName": "channelId",
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comma-separated features and onboarding. Onboarding requires an active agency."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "me",
+        "photos"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/me/photos/{photoId}",
+      "summary": "Delete a travel photo",
+      "description": "Deletes one of the signed-in person's photos for good, with its image. Any signed-in person may call it, for their own photos only. Errors: 404 ERROR_ITEM_NOT_FOUND when the caller has no photo with that id.",
+      "confirmation": "Delete a travel photo. This deletes it.",
+      "flags": [
+        {
+          "flag": "--photo-id",
+          "wireName": "photoId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -5815,29 +4332,29 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels",
-        "browse"
+        "me",
+        "photos"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/community/channels/browse",
-      "summary": "List public community channels",
-      "description": "Lists the agency's public channels, whether or not the caller is in them, to find one to join: 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. Channels here carry no memberCount. Any member of the agency the request acts for may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "path": "/me/photos",
+      "summary": "List my travel photos",
+      "description": "Lists the photos of the signed-in person's travel gallery, newest upload first, 100 to a page unless limit says otherwise: each with where it was taken and the country it is filed under, to group them by country. Only the caller's own gallery. Any signed-in person may call it. Errors: 400 ERROR_INVALID_QUERY for a limit outside 1 to 100 or a parameter outside the contract; 400 ERROR_VALIDATION for a page this list did not return.",
       "flags": [
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
-          "type": "string"
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage value from the previous response."
         }
       ],
       "headers": [],
@@ -5845,21 +4362,43 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels"
+        "me",
+        "photos"
       ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels",
-      "summary": "Create a community channel",
-      "description": "Creates a channel in the agency's community and answers it with its memberCount. The creator is always a member; initialMemberIds adds people by userId, and autoJoin on a public channel adds everyone active in the agency. private makes it invite-only; writePolicy creator-only lets only the creator and the writers added later with PUT /community/channels/{channelId} post. Publishes app.CommunityChannel.created. Only the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for a caller who is not an admin, or for an initialMemberIds entry who is not an active member of the agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/me/photos/{photoId}",
+      "summary": "Update a travel photo",
+      "description": "Corrects where one of the signed-in person's photos was taken, or its description, and answers the photo. Only the fields sent change. Any signed-in person may call it, for their own photos only. Errors: 400 ERROR_REQUEST_VALIDATION for a body that does not match; 404 ERROR_ITEM_NOT_FOUND when the caller has no photo with that id.",
       "flags": [
         {
-          "flag": "--auto-join",
-          "wireName": "autoJoin",
+          "flag": "--photo-id",
+          "wireName": "photoId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--city",
+          "wireName": "city",
           "in": "body",
           "required": false,
-          "type": "boolean"
+          "type": "string"
+        },
+        {
+          "flag": "--country",
+          "wireName": "country",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "A new country is looked up again for the country the gallery files the photo under."
+        },
+        {
+          "flag": "--country-code",
+          "wireName": "countryCode",
+          "in": "body",
+          "required": false,
+          "type": "string"
         },
         {
           "flag": "--description",
@@ -5869,37 +4408,39 @@ export const table: CommandTable = {
           "type": "string"
         },
         {
-          "flag": "--initial-member-ids",
-          "wireName": "initialMemberIds",
+          "flag": "--full-address",
+          "wireName": "fullAddress",
           "in": "body",
           "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--name",
-          "wireName": "name",
-          "in": "body",
-          "required": true,
           "type": "string"
         },
         {
-          "flag": "--private",
-          "wireName": "private",
+          "flag": "--latitude",
+          "wireName": "latitude",
           "in": "body",
           "required": false,
-          "type": "boolean"
+          "type": "number"
         },
         {
-          "flag": "--write-policy",
-          "wireName": "writePolicy",
+          "flag": "--longitude",
+          "wireName": "longitude",
           "in": "body",
           "required": false,
-          "type": "string",
-          "values": [
-            "all-members",
-            "creator-only"
-          ]
+          "type": "number"
+        },
+        {
+          "flag": "--state",
+          "wireName": "state",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--zip-code",
+          "wireName": "zipCode",
+          "in": "body",
+          "required": false,
+          "type": "string"
         }
       ],
       "headers": [],
@@ -5907,94 +4448,39 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/community/channels/{channelId}",
-      "summary": "Get a community channel",
-      "description": "Returns one channel of the agency's community with its memberCount, the userIds of its members, and its writers: its creator (isCreator) and anyone granted posting on a creator-only channel. A public channel answers to anyone in the agency, a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not; 400 ERROR_UNAUTHORIZED for a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "community",
-        "channels"
-      ],
-      "verb": "join",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/join",
-      "summary": "Join a community channel",
-      "description": "Adds the caller to a public channel of the agency's community; joining a channel they are already in changes nothing and still answers joined true. A private channel cannot be joined: one of its members or an admin adds people with POST /community/channels/{channelId}/members. Any member of the agency may call it. Errors: 400 ERROR_UNAUTHORIZED for a private channel or a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "community",
-        "channels"
-      ],
-      "verb": "leave",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/leave",
-      "summary": "Leave a community channel",
-      "description": "Removes the caller from a channel of the agency's community and answers left true, also when they were not in it. Any member of the agency may call it. Errors: 400 ERROR_UNAUTHORIZED for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "community",
-        "channels"
+        "me",
+        "referrals"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/community/channels",
-      "summary": "List community channels",
-      "description": "Lists the channels of the agency's community that the caller can see: every public channel and the private ones they belong to, 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. Channels here carry no memberCount. Any member of the agency the request acts for may call it: the x-nicer-company header names it, or the caller's only agency. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "path": "/me/referrals",
+      "summary": "List my referrals",
+      "description": "Lists the signed-in advisor's referrals to the selected agency, each a referral object: a staff invitation they sent that is still pending (type Invite) or a person who registered through them (type User). Errors: 400 ERROR_INVALID_QUERY for a query outside the contract; 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a traveler or an agency the caller does not belong to.",
       "flags": [
-        {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "Invite",
+            "User"
+          ]
         }
       ],
       "headers": [],
@@ -6002,30 +4488,97 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels",
-        "members"
+        "me"
       ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/channels/{channelId}/members",
-      "summary": "Add people to a community channel",
-      "description": "Adds people of the agency, by userId (500 at most), to a channel of its community and answers the channel's whole member list. Anyone in the agency may add to a public channel; a private one takes one of its members or an admin. Adding someone already in it changes nothing. Errors: 400 ERROR_UNAUTHORIZED for a caller who may not add to a private channel, for a channel of another agency, or for a userId who is not an active member of the agency, and then nobody is added; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/me",
+      "summary": "Update my account",
+      "description": "Changes the signed-in person's own account: givenName, familyName, email, biography, calendarUrl, instagram, location, zoneinfo and tourProgress; companyName, only as the agency the request acts for; and their bookingAccessEnabled and onboardingCompleted settings at that agency, which need it to be named (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise). A new email is also the one they sign in with, in every agency. Any other field, or a value of the wrong type, is refused with 400 ERROR_BODY_VALIDATION. Answers the account as it now stands. Any signed-in person, for their own account only. An MCP connection or an API key may not call it: the email it changes is the one the person signs in with.",
       "flags": [
         {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
+          "flag": "--biography",
+          "wireName": "biography",
+          "in": "body",
+          "required": false,
           "type": "string"
         },
         {
-          "flag": "--user-ids",
-          "wireName": "userIds",
+          "flag": "--calendar-url",
+          "wireName": "calendarUrl",
           "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--company-name",
+          "wireName": "companyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--booking-access-enabled",
+          "wireName": "bookingAccessEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--family-name",
+          "wireName": "familyName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--given-name",
+          "wireName": "givenName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--instagram",
+          "wireName": "instagram",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--location",
+          "wireName": "location",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--onboarding-completed",
+          "wireName": "onboardingCompleted",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--tour-progress",
+          "wireName": "tourProgress",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--zoneinfo",
+          "wireName": "zoneinfo",
+          "in": "body",
+          "required": false,
+          "type": "string"
         }
       ],
       "headers": [],
@@ -6033,24 +4586,15 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels",
-        "members"
+        "members",
+        "agreements"
       ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/community/channels/{channelId}/members/{userId}",
-      "summary": "Remove someone from a community channel",
-      "description": "Removes one person (userId) from a channel of the agency's community and publishes app.CommunityChannelMember.removed. On a public channel only an admin removes someone else, and anyone may remove themselves; on a private channel any of its members or an admin may remove anyone. Errors: 400 ERROR_UNAUTHORIZED for a caller who may not, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "confirmation": "Remove someone from a community channel. This deletes it.",
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/members/{userId}/agreements",
+      "summary": "List a member's agreement signatures",
+      "description": "Lists every agreement version of the agency the request acts for, in one page, each with whether the member signed it and their signature, with a short-lived link to the signed PDF. Agency admins and Nicer staff only. Errors: 403 ERROR_UNAUTHORIZED for a caller who is not an admin of the agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
       "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
         {
           "flag": "--user-id",
           "wireName": "userId",
@@ -6064,22 +4608,97 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels",
+        "members"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/members/{userId}",
+      "summary": "Remove a member from an agency",
+      "description": "Removes a person from an agency's staff and answers the member deleted. The membership row is kept with status removed, so the person's next token, when it is issued or refreshed, no longer carries the agency, and app.CompanyMember.removed is published, which tells the CRM to leave the travelers they served for an admin to reassign. The person's account, and their memberships in other agencies, are untouched. Only an admin of the agency, or Nicer staff, may call it; staff must name the agency with Nicer-Agency. The legacy company-level superadmin membership is Nicer staff's, and only staff remove it. An admin may remove themself unless they are the agency's last admin. Errors: 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin removing the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while it was removed: read it again).",
+      "confirmation": "Remove a member from an agency. This deletes it.",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "members"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/members/{userId}",
+      "summary": "Get a member",
+      "description": "Returns a person's membership of the agency the request acts for, as a member object: role, status, settings and documents, with the onboarding flags the portal reads (shouldUploadDocuments, and for an advisor whether they must still sign the agency's current agreement, with its text). A person with no staff membership there is answered with the flags alone, without role or status. A person reads their own; an admin or Nicer staff anyone's in the agency. Errors: 403 ERROR_UNAUTHORIZED when a caller who is not an admin reads another person's membership; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
         "members"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/community/channels/{channelId}/members",
-      "summary": "List a community channel's members",
-      "description": "Returns the userIds of everyone in one channel of the agency's community. A public channel answers to anyone in the agency, a private one only to its members. Errors: 404 ERROR_ITEM_NOT_FOUND for a channel there is not, a channel of another agency or a private channel the caller is not in; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
+      "path": "/members",
+      "summary": "List agency members",
+      "description": "Lists active advisors and administrators of the selected agency, each a member object with its name and role (GET /members/{userId} answers the whole member). Requires agency administrator access. A filtered page may be empty and still have a continuation. Use ids for a bounded lookup within the same agency. Errors: 400 ERROR_INVALID_QUERY for a query outside the contract, ids with no id or more than 100, or ids with page; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an admin of the agency.",
       "flags": [
         {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
+          "flag": "--ids",
+          "wireName": "ids",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Up to 100 member user IDs, separated by commas."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--role",
+          "wireName": "role",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ADMIN",
+            "ADVISOR"
+          ],
+          "description": "The member's role in the agency. The legacy company-level superadmin membership of Nicer staff reads ADMIN."
         }
       ],
       "headers": [],
@@ -6087,96 +4706,20 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "channels"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/community/channels/{channelId}",
-      "summary": "Update a community channel",
-      "description": "Changes a channel's name or description, or, on a creator-only channel, who may post (writersToAdd and writersToRemove, by userId), and answers the channel without a memberCount. Only the channel's creator or the agency's admins may call it. Errors: 400 ERROR_UNAUTHORIZED for any other caller, for writer changes on a channel where all members post, for removing the creator from the writers, for a writer who is not an active member of the agency, or for a channel of another agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "confirmation": "Update a community channel. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--channel-id",
-          "wireName": "channelId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--description",
-          "wireName": "description",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--name",
-          "wireName": "name",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--writers-to-add",
-          "wireName": "writersToAdd",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--writers-to-remove",
-          "wireName": "writersToRemove",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "community",
-        "dm"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/dm",
-      "summary": "Open a community direct message",
-      "description": "Answers the direct-message conversation between the caller and the people in userIds, creating it when it does not exist yet: the same people always get the same conversation, so calling again never makes a second one. Every participant must be an active member of the agency the request acts for. Any member of the agency may call it. Errors: 400 ERROR_BODY_VALIDATION for a conversation with nobody but the caller; 400 ERROR_UNAUTHORIZED for a participant who is not an active member of the agency; 400 ERROR_COMPANY_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION as on every community route.",
-      "flags": [
-        {
-          "flag": "--user-ids",
-          "wireName": "userIds",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "community",
-        "dm"
+        "members",
+        "referrals"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/community/dm",
-      "summary": "List community direct messages",
-      "description": "Lists the direct-message conversations the caller is in at the agency the request acts for, 30 a page unless limit says otherwise (100 at most); send the answer's nextCursor back as cursor for the next page, until it is absent. A conversation with fewer than two people is left out. Any member of the agency may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
+      "path": "/members/{userId}/referrals",
+      "summary": "List a member's referrals",
+      "description": "Lists a member's referrals within the selected agency, each a referral object: a staff invitation they sent that is still pending (type Invite) or a person who registered through them (type User). An agency administrator can read referrals for an active member of that agency. Nicer staff can read any member's referrals for the selected agency. Errors: 400 ERROR_INVALID_QUERY for a query outside the contract; 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an admin of the agency; 403 ERROR_UNAUTHORIZED for a person who is not an active member of it.",
       "flags": [
         {
-          "flag": "--cursor",
-          "wireName": "cursor",
-          "in": "query",
-          "required": false,
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
           "type": "string"
         },
         {
@@ -6184,7 +4727,25 @@ export const table: CommandTable = {
           "wireName": "limit",
           "in": "query",
           "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "Invite",
+            "User"
+          ]
         }
       ],
       "headers": [],
@@ -6192,39 +4753,18 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "community",
-        "webhooks",
-        "liveblocks"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/community/webhooks/liveblocks",
-      "summary": "Receive the community's realtime events",
-      "description": "Receives the events of the realtime service behind the community (new threads and comments, notifications, deleted rooms) and publishes them as community events. Only that service calls it: the handler verifies its signature over the raw request body and refuses anything that fails, so it is not anonymous.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "config"
+        "members",
+        "site-page"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/config/{type}/{id}",
-      "summary": "Get a platform config row",
-      "description": "Returns one platform-wide config row by type and id; AppVersion is the only type, by versionCode (`web` for the web apps). The web apps and the native app read it to show a maintenance screen (`isUnderMaintenance`) or ask for an update (`requiresUpdate`). Any signed-in caller may read it.",
+      "path": "/members/{userId}/site-page",
+      "summary": "Get a member's booking page",
+      "description": "Reads a member's own booking page in the agency the request acts for: its switch, whether it is live, its address and the link the advisor shares. An advisor reads their own; the agency's admins and Nicer staff read any member's. Errors: 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for an advisor reading someone else's page or a caller who is not an active advisor or admin of the agency; 404 ERROR_ITEM_NOT_FOUND for a person who is not a member.",
       "flags": [
         {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--id",
-          "wireName": "id",
+          "flag": "--user-id",
+          "wireName": "userId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -6235,327 +4775,95 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "config",
-        "promotion"
+        "members",
+        "site-page"
       ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/config/promotion",
-      "summary": "Create a promotion",
-      "description": "Creates a promotion for the agency the request acts for from a title, description, images and button label, with an optional price, tag and date window, and answers it with its promotionId. It is saved as a draft unless status says otherwise; the agency, its author and its last editor come from the caller, never from the body. Only the agency's admins may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/members/{userId}/site-page",
+      "summary": "Turn a member's booking page on or off",
+      "description": "Turns a member's own booking page on or off and answers the page as it now stands. An advisor turns their own, while the agency offers advisor pages; the agency's admins and Nicer staff turn any member's. Turning a page on needs its advisor to be an active member and the page to have an active address; turning it off never does. Errors: 400 ERROR_BODY_VALIDATION; 400 ERROR_COMPANY_REQUIRED; 403 ERROR_DO_NOT_HAVE_PERMISSION for an advisor changing someone else's page or while the agency offers no advisor pages; 403 ERROR_ADVISOR_NOT_IN_COMPANY when turning on the page of someone who is not an active advisor or admin; 404 ERROR_ADVISOR_NOT_IN_COMPANY for a person who is not a member; 409 PAGE_HAS_NO_ADDRESS when the page has no address yet.",
+      "confirmation": "Turn a member's booking page on or off. This may delete or overwrite what is there.",
       "flags": [
         {
-          "flag": "--button-name",
-          "wireName": "buttonName",
-          "in": "body",
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--description",
-          "wireName": "description",
+          "flag": "--enabled",
+          "wireName": "enabled",
           "in": "body",
+          "required": true,
+          "type": "boolean",
+          "description": "Turns the page on or off. On needs the page's address first; off keeps its addresses the advisor's."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "members"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/members/{userId}",
+      "summary": "Change a member's settings or role in an agency",
+      "description": "Changes a person's membership in the agency selected by Nicer-Agency: the settings noLeads, bookingAccessEnabled, hasAdvisorPortalAccess and isTestUser, and the role, between advisor and admin. It never changes the person's account, their contact details or their memberships in other agencies. Only the agency's admins and Nicer staff may call it, and staff must name the agency. The legacy company-level superadmin membership is Nicer staff's: only staff change its settings, and its role stays. The agency always keeps at least one admin; an admin may change themself under the same rule. A change of role publishes identity.company-member-role-changed.v1, a change of a setting identity.company-member-settings-changed.v1, and turning an advisor's portal access off app.CompanyMember.removed; the person's next token reflects the membership as it now stands. A request that changes nothing writes nothing. Answers the member as the membership now stands, without the name and onboarding flags GET /members/{userId} adds. Errors: 400 ERROR_MALFORMED_BODY (not JSON), 400 ERROR_BODY_VALIDATION (an unknown field, a value of the wrong type, or nothing to change), 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin changing the legacy superadmin membership), 409 ERROR_IDENTITY_INVALID_ROLE (a role change on the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while this change was made: read it again).",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--end-date",
-          "wireName": "endDate",
+          "flag": "--booking-access-enabled",
+          "wireName": "bookingAccessEnabled",
           "in": "body",
           "required": false,
-          "type": "date-time"
+          "type": "boolean",
+          "description": "Whether the portal shows the member the agency's flight booking link."
         },
         {
-          "flag": "--images",
-          "wireName": "images",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--price",
-          "wireName": "price",
+          "flag": "--has-advisor-portal-access",
+          "wireName": "hasAdvisorPortalAccess",
           "in": "body",
           "required": false,
-          "type": "string"
+          "type": "boolean",
+          "description": "Whether an advisor may use the agency's portal. Turned off, the advisor's next token no longer carries the agency, and the CRM leaves the travelers they served for an admin to reassign. An admin keeps the agency either way."
         },
         {
-          "flag": "--start-date",
-          "wireName": "startDate",
+          "flag": "--is-test-user",
+          "wireName": "isTestUser",
           "in": "body",
           "required": false,
-          "type": "date-time"
+          "type": "boolean",
+          "description": "Whether this membership is a test account."
         },
         {
-          "flag": "--tag",
-          "wireName": "tag",
+          "flag": "--no-leads",
+          "wireName": "noLeads",
           "in": "body",
           "required": false,
-          "type": "json"
+          "type": "boolean",
+          "description": "Whether the member is left out when the agency assigns new leads automatically."
         },
         {
-          "flag": "--title",
-          "wireName": "title",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
+          "flag": "--role",
+          "wireName": "role",
           "in": "body",
           "required": false,
           "type": "string",
           "values": [
-            "published",
-            "draft",
-            "deactivated"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "config",
-        "promotion"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/config/promotion/{promotionId}",
-      "summary": "Delete a promotion",
-      "description": "Deletes one of the agency's promotions for good and answers it as it was. Only the agency's admins may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
-      "confirmation": "Delete a promotion. This deletes it.",
-      "flags": [
-        {
-          "flag": "--promotion-id",
-          "wireName": "promotionId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "config",
-        "promotion"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/config/promotion",
-      "summary": "List promotions",
-      "description": "Returns the promotions of the agency the request acts for, which its advisors see on the portal's Discover page. The agency's admins get every promotion, drafts and deactivated ones included; anyone else signed in to the agency, travelers included, gets only the published ones that have not ended. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "config",
-        "promotion"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/config/promotion/{promotionId}",
-      "summary": "Update a promotion",
-      "description": "Changes any of the editable fields of one of the agency's promotions, leaving the rest as they are, and answers the promotion as saved. Only the agency's admins may call it. Errors: 404 ERROR_ITEM_NOT_FOUND for a promotion the agency does not have; 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
-      "confirmation": "Update a promotion. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--promotion-id",
-          "wireName": "promotionId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--button-name",
-          "wireName": "buttonName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--description",
-          "wireName": "description",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--end-date",
-          "wireName": "endDate",
-          "in": "body",
-          "required": false,
-          "type": "date-time"
-        },
-        {
-          "flag": "--images",
-          "wireName": "images",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--price",
-          "wireName": "price",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--start-date",
-          "wireName": "startDate",
-          "in": "body",
-          "required": false,
-          "type": "date-time"
-        },
-        {
-          "flag": "--tag",
-          "wireName": "tag",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--title",
-          "wireName": "title",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "published",
-            "draft",
-            "deactivated"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "config"
-      ],
-      "verb": "update",
-      "httpMethod": "POST",
-      "path": "/config/{type}",
-      "summary": "Create a platform config row",
-      "description": "Creates a platform-wide config row of the given type; AppVersion is the only one. An AppVersion row is the version gate of one app (versionCode, `web` for the web apps): `isUnderMaintenance` puts every user of that app on a maintenance screen and `requiresUpdate` asks the native app to update. A row that already exists is never overwritten. Only Nicer staff may create an AppVersion row; an agency admin gets 403.",
-      "flags": [
-        {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "crm",
-        "activity"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/crm/activity",
-      "summary": "List a traveler's timeline",
-      "description": "Returns what happened to one traveler (travelerId), newest first: changes in the CRM, notes and tasks, trips, bookings, payments, invitations, emails and itineraries sent. Each entry has its type, a one-line summary and the ids it is about in data, never the values that changed. 50 a page unless limit says otherwise; send the answer's nextToken back to read the next page, until it is null. Errors: 400 ERROR_INVALID_QUERY for a missing travelerId, a limit out of range or a nextToken of another list; 404 ERROR_ITEM_NOT_FOUND for a traveler the caller may not see.",
-      "flags": [
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "description": "How many entries a page holds, 1 to 100; 50 when left out."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the page before, to read the next one; left out for the first page."
-        },
-        {
-          "flag": "--traveler-id",
-          "wireName": "travelerId",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "description": "The traveler (TRV…) whose timeline to list."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "crm",
-        "me"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/crm/me",
-      "summary": "Get my travel profile",
-      "description": "Returns the signed-in person's own traveler at the agency they act in, as they see and fill it; the family they may fill in for there; and the advisors who serve them at every agency, each with the name and photo of their Nicer account. The caller is a person signed in to Nicer, with their id token as Authorization: Bearer <token>. x-nicer-company names the agency; a person who belongs to one agency may leave it out. The answer holds only the caller's own records: traveler is null before they have one at that agency or when no agency is selected, family lists only the children, spouse or partner related to their traveler there who have no account of their own, and the traveler's documents come with their full numbers. A traveler without an account fills their profile through the profile form link an advisor sends instead. Errors: 401 when the token is missing or invalid, 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "crm",
-        "me"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/me",
-      "summary": "Update my travel profile",
-      "description": "Saves the signed-in person's own traveler at the agency they act in, adding it on the first change, and the travelers of the children, spouse or partner they fill in for there, then answers as GET /crm/me does. The caller is a person signed in to Nicer, with their id token as Authorization: Bearer <token>; x-nicer-company names the agency, and a person who belongs to one agency may leave it out. They may change only the sections of TravelerSelfUpdate: identity, contact, documents, important dates and preferences, never the agency's own fields. Send each traveler's revision; the change that adds their own traveler needs name instead. The traveler is saved first and then each family member in the order sent: a refusal stops there and keeps what was saved before it. Errors: 400 ERROR_BODY_VALIDATION, 400 ERROR_COMPANY_REQUIRED without an agency, 401 when the token is missing or invalid, 403 ERROR_DO_NOT_HAVE_PERMISSION for an agency the caller does not belong to, 404 ERROR_ITEM_NOT_FOUND for a family member they may not fill in for, 409 CRM_REVISION_CONFLICT.",
-      "flags": [
-        {
-          "flag": "--family",
-          "wireName": "family",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Changes to the family members the person may fill in for, at most 10, saved one after the other in the order sent."
-        },
-        {
-          "flag": "--traveler",
-          "wireName": "traveler",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "The change to the person's own traveler at the agency they act in; the first one adds it and must include name."
+            "advisor",
+            "admin"
+          ],
+          "description": "The member's role in the agency. A role moves between advisor and admin only."
         }
       ],
       "headers": [],
@@ -6563,14 +4871,13 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "crm",
         "notes"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/crm/notes",
+      "path": "/notes",
       "summary": "Add a note",
-      "description": "Adds a note about one traveler or one trip. Log a call, an email, a meeting or a message with its kind. Requires an Idempotency-Key header. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "description": "Adds a note about one traveler or one trip. Log a call, an email, a meeting or a message with its kind. Send an Idempotency-Key if you need to retry the request. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
       "flags": [
         {
           "flag": "--content",
@@ -6620,20 +4927,16 @@ export const table: CommandTable = {
           "description": "The trip (TT…) the note is about. Required unless travelerId is sent; never both."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "notes"
       ],
       "verb": "delete",
       "httpMethod": "DELETE",
-      "path": "/crm/notes/{noteId}",
+      "path": "/notes/{noteId}",
       "summary": "Delete a note",
       "description": "Deletes a note for good and publishes crm.note-changed.v1 with action DELETED. Answers the note's id with deleted set to true; deleting it again answers 404. Errors: 404 ERROR_ITEM_NOT_FOUND for a note there is not, or about a traveler or trip the caller may not see.",
       "confirmation": "Delete a note. This deletes it.",
@@ -6646,21 +4949,18 @@ export const table: CommandTable = {
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "notes"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/crm/notes",
+      "path": "/notes",
       "summary": "List notes",
-      "description": "Lists the notes about one traveler (travelerId) or one trip (travelersTripId), newest first, 50 a page unless limit says otherwise; send the answer's nextToken back to read the next page, until it is null. A trip's notes are its staff's: its advisor of record and the agency's admins. Errors: 400 ERROR_INVALID_QUERY for neither or both of travelerId and travelersTripId, a limit out of range or a nextToken of another list; 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not see.",
+      "description": "Lists the notes about one traveler (travelerId) or one trip (travelersTripId), newest first, 50 a page unless limit says otherwise; set page to the answer's nextPage to read the next page, until it is null. A trip's notes are its staff's: its advisor of record and the agency's admins. Errors: 400 ERROR_INVALID_QUERY for neither or both of travelerId and travelersTripId, a limit out of range or a page token from another list; 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not see.",
       "flags": [
         {
           "flag": "--limit",
@@ -6671,12 +4971,12 @@ export const table: CommandTable = {
           "description": "How many notes a page holds, 1 to 100; 50 when left out."
         },
         {
-          "flag": "--next-token",
-          "wireName": "nextToken",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "The nextToken of the page before, to read the next one; left out for the first page."
+          "description": "Pass nextPage from the previous response to continue."
         },
         {
           "flag": "--traveler-id",
@@ -6695,22 +4995,18 @@ export const table: CommandTable = {
           "description": "The trip (TT…) whose notes to list. Required unless travelerId is sent; never both."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "notes"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/notes/{noteId}",
+      "httpMethod": "PATCH",
+      "path": "/notes/{noteId}",
       "summary": "Update a note",
       "description": "Replaces a note's text, kind or pin. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
-      "confirmation": "Update a note. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--note-id",
@@ -6751,19 +5047,1355 @@ export const table: CommandTable = {
           "description": "What the note records."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
+        "offers"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/offers/{offerId}",
+      "summary": "Get an offer",
+      "description": "Reads one offer by the id a search or a hotel's details gave it, with what booking it requires: the people it is for and what each must bring. A flight or a car rental is priced again with its provider; status PRICE_CHANGED gives the previous price and UNAVAILABLE a reasonCode. A hotel offer is the one the hotel's details priced, until its expiresAt. Without a caller the agency comes from the Nicer-Agency header. Errors: 404 BOOKING_OFFER_NOT_FOUND for an id no offer of the agency has, 410 OFFER_EXPIRED when the search that found it expired.",
+      "flags": [
+        {
+          "flag": "--offer-id",
+          "wireName": "offerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "cancel",
+      "httpMethod": "POST",
+      "path": "/orders/{orderId}/cancel",
+      "summary": "Cancel an order",
+      "description": "Cancels an order under the cancellation terms the caller accepted (acceptedTermsDigest, the order's termsDigest). An unpaid order closes and a held reservation is released; a booking is cancelled with its provider and refunded, which only the agency's staff and Nicer's may do (403 ERROR_DO_NOT_HAVE_PERMISSION for a traveler). Its payment links stop working. A payment in progress answers 409 COMMERCE_PAYMENT_IN_PROGRESS, other terms 409 COMMERCE_TERMS_CHANGED, a policy that does not allow it 409 COMMERCE_CANCELLATION_NOT_ALLOWED, an order past cancelling 409 COMMERCE_ORDER_NOT_CANCELLABLE. Answers the order; a provider cancellation goes on after the answer (status CANCELLATION_PROCESSING). Send the same Idempotency-Key to retry.",
+      "confirmation": "Cancel an order. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        },
+        {
+          "flag": "--accepted-terms-digest",
+          "wireName": "acceptedTermsDigest",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "default": null
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "confirm",
+      "httpMethod": "POST",
+      "path": "/orders/{orderId}/confirm",
+      "summary": "Confirm an order",
+      "description": "Confirms a draft order with its travelers and the terms the person accepted (acceptedTermsDigest, the order's termsDigest): travelers and terms are sent once, here. It starts a flight's hold, or a booking that needs no payment; otherwise the order waits for its payment (orders.pay, on the pay page). Called by someone with access to the order, or by the pay page with the order's payment link token as the Bearer. A second confirm of the same order answers 409 COMMERCE_CHECKOUT_ALREADY_SUBMITTED, other terms 409 COMMERCE_TERMS_CHANGED, missing traveler details 409 COMMERCE_PARTICIPANTS_INCOMPLETE, an unsupported hold 409 COMMERCE_HOLD_NOT_ALLOWED. Answers the order. Send the same Idempotency-Key to retry. At most 30 calls a minute from one address.",
+      "confirmation": "Confirm an order. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        },
+        {
+          "flag": "--accepted-terms-digest",
+          "wireName": "acceptedTermsDigest",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--air-planning-fee-minor",
+          "wireName": "airPlanningFeeMinor",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "Air planning fee in USD cents for the whole reservation."
+        },
+        {
+          "flag": "--participants",
+          "wireName": "participants",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--payment-terms-kind",
+          "wireName": "paymentTermsKind",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "HOLD",
+            "PAY_NOW"
+          ],
+          "description": "HOLD requires a confirmed airline deadline at least 12 hours away and gives the customer half the remaining window to pay. PAY_NOW books with the card sent next. Omitted means HOLD where allowed. An unsupported hold answers 409 COMMERCE_HOLD_NOT_ALLOWED; a window that no longer qualifies answers 409 COMMERCE_HOLD_WINDOW_UNAVAILABLE."
+        },
+        {
+          "flag": "--special-request",
+          "wireName": "specialRequest",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "default": null
+        },
+        {
+          "flag": "--notify-travelers",
+          "wireName": "notifyTravelers",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "False sends this order's emails (its booking confirmation and its hold, declined-payment, ticketing and cancellation notices) to its advisor alone, never to its travelers or payer. The payer still gets the receipt of a card payment, and sendOrderConfirmation still reaches the addresses it names. Omitted means true."
+        },
+        {
+          "flag": "--validating-carrier",
+          "wireName": "validatingCarrier",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The airline that issues a flight's ticket, one of productSnapshot.validatingCarriers. The default (the first) or an absent choice leaves issuance to the provider. The choice is the agency's: only an advisor or staff caller, or the agency's own payment link, may send a code; a traveler or a traveler link answers 403 COMMERCE_VALIDATING_CARRIER_ADVISOR_ONLY, and a code the fare does not offer answers 409 COMMERCE_VALIDATING_CARRIER_NOT_OFFERED."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/orders",
+      "summary": "Create an order",
+      "description": "Creates an unpaid order, in one step, from a quote, from the agency's own charge (directProduct, such as a planning fee) or from a live hotel, flight or car offer. An offer is revalidated with its provider, with one bounded retry for transient hotel-provider failures; with travelersTripId it also lands on the trip's itinerary. paymentLink: true also makes the traveler's payment link, answered as paymentLink; nothing is charged or booked until someone pays. A new hotel checkout with a payment link uses the current price of the exact room and rate, and a price-only change does not stop it: the pay page shows the final amount before confirmation. When the price or the hotel's conditions changed otherwise, the answer is 200 with an `order_offer_review` (status PRICE_CHANGED): the previous price, the current quote and termsChanged, and no order is made: show the person the new quote, then send the same offerReference with acceptedQuoteId and a new Idempotency-Key. An offer that is gone answers 409 BOOKING_OFFER_UNAVAILABLE, and a quote that is no longer usable 409 COMMERCE_QUOTE_UNAVAILABLE. The same Idempotency-Key with the same body answers the same order and its active link; with another body, 409 COMMERCE_IDEMPOTENCY_CONFLICT. The order is cut as orders.get cuts it for a caller who is not its payer.",
+      "flags": [
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/orders/{orderId}",
+      "summary": "Get an order",
+      "description": "Returns the order with its items, participants, payment state and commercial terms. A signed-in caller needs a relationship to the order or an administrator's role in its agency. The traveler's pay page calls it with the order's payment link token as the Bearer (`Authorization: Bearer payment-link.…`): a live, unrevoked link of this exact order, or one that expired less than 24 hours ago, so the page can offer to renew it. A link whose order is already paid answers 410 COMMERCE_PAYMENT_LINK_PAID; an expired one past that window, and every order the caller may not read, 404 COMMERCE_ORDER_NOT_FOUND. Card data is cut for each caller: everyone who may read the order gets each card's brand, last four digits and expiry; payment.methods lists only the saved cards the caller may pay with; the funding and wallet of the card that paid and a guarantee's holder name and contact go only to the order's payer and Nicer staff; the Stripe client secret of a payment waiting for an action goes only to the payer. The payer is the holder of the order's payment link, or the signed-in user the order records as its payer.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/orders",
+      "summary": "List orders",
+      "description": "Lists the agency's orders, newest first, as summaries. The agency is the one the credential acts for (`Nicer-Agency` when the person belongs to several). The default view lists the orders the caller takes part in; the agency view lists everyone's and answers 403 COMMERCE_COMPANY_VIEW_FORBIDDEN to a caller who is not an agency administrator. Filters combine. A page token from other filters, another view or another agency answers 400 COMMERCE_CURSOR_INVALID.",
+      "flags": [
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "mine",
+            "agency"
+          ],
+          "default": "mine",
+          "description": "mine: the orders the caller takes part in (advisor, payer, participant, creator or trip member). agency: every order of the agency, for its administrators."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "default": 20
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "nextPage from the previous page, with the same filters."
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Text in the order id, the provider locator, the payer's email or phone, or the product's name."
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "One or more order statuses, comma-separated."
+        },
+        {
+          "flag": "--product-type",
+          "wireName": "productType",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "One or more product types, comma-separated."
+        },
+        {
+          "flag": "--advisor-id",
+          "wireName": "advisorId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "One or more advisors responsible for the order, by user id, comma-separated."
+        },
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--hotel-reference",
+          "wireName": "hotelReference",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--provider-locator",
+          "wireName": "providerLocator",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--origin-airport",
+          "wireName": "originAirport",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "A flight order with a leg leaving this airport."
+        },
+        {
+          "flag": "--payer-user-id",
+          "wireName": "payerUserId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payer-email",
+          "wireName": "payerEmail",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payer-phone",
+          "wireName": "payerPhone",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--participant-user-id",
+          "wireName": "participantUserId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--participant-email",
+          "wireName": "participantEmail",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--participant-phone",
+          "wireName": "participantPhone",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--created-from",
+          "wireName": "createdFrom",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Created on or after this day (UTC), YYYY-MM-DD."
+        },
+        {
+          "flag": "--created-to",
+          "wireName": "createdTo",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Created on or before this day (UTC), YYYY-MM-DD."
+        },
+        {
+          "flag": "--include-temporary",
+          "wireName": "includeTemporary",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "false",
+            "true"
+          ],
+          "default": "false",
+          "description": "true also lists checkouts that never became a booking: unpaid, expired or cancelled before reserving."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "renew",
+      "httpMethod": "POST",
+      "path": "/orders/{orderId}/renew",
+      "summary": "Renew an order's checkout",
+      "description": "Renews a checkout left past its window, with a new payment link. An unpaid order is priced again with its provider and comes back as a new order (orderId) at today's price; a held flight is verified with the provider and keeps its order, reservation and payment deadline. An order renews once: renewing it again hands back its successor with a fresh link. Called by someone with access to the order, or by the pay page with the order's payment link token as the Bearer, up to 24 hours after the link expired. An order that cannot be renewed answers 409 COMMERCE_CHECKOUT_RENEWAL_UNAVAILABLE. Send the same Idempotency-Key to retry. At most 30 calls a minute from one address.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "send-confirmation",
+      "httpMethod": "POST",
+      "path": "/orders/{orderId}/send-confirmation",
+      "summary": "Send an order's confirmation",
+      "description": "Sends the order's confirmation email again, to up to ten addresses. Requires an advisor with access to the order, and at most 20 calls an hour per agency. Answers the order; the emails leave after the answer. Errors: 400 ERROR_BODY_VALIDATION; 403 ERROR_UNAUTHORIZED below an advisor; 404 COMMERCE_ORDER_NOT_FOUND for an order the caller may not read; 409 COMMERCE_CONFIRMATION_NOT_SUPPORTED for an order that is not a travel reservation, COMMERCE_ORDER_NOT_COMMITTED before its checkout was submitted, COMMERCE_CONFIRMATION_NOT_READY until it is booked and paid, and COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key used with other addresses; 429 ERROR_RATE_LIMIT past 20 calls an hour.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        },
+        {
+          "flag": "--emails",
+          "wireName": "emails",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true,
+          "description": "Up to ten addresses; repeated ones are sent once."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "orders"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/orders/{orderId}",
+      "summary": "Update an order",
+      "description": "Changes who is responsible for the order: an agency administrator assigns an advisor, leaves it with none, or goes back to the advisor the booking names. Checked against expectedVersion and kept in the order's audit with its reason. It does not call a provider, change its DK or move commissions already earned. Answers the order. Errors: 400 ERROR_BODY_VALIDATION; 403 ASSIGNMENT_ADMIN_REQUIRED for a caller who is not an active administrator of the order's agency; 404 COMMERCE_ORDER_NOT_FOUND for an order the caller may not read; 409 COMMERCE_ORDER_VERSION_CONFLICT when the order changed after expectedVersion, and COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key used for another action; 422 ASSIGNMENT_MEMBER_REQUIRED for an advisor who is not an active member of the agency.",
+      "flags": [
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--order-view",
+          "wireName": "orderView",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "extended"
+          ],
+          "description": "Include masked hotel memberships and, on imported orders, supplier commission amounts that have no usable currency. The default response omits these fields. The caller's access rules apply to both views."
+        },
+        {
+          "flag": "--advisor-id",
+          "wireName": "advisorId",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The advisor responsible for the order, an active advisor of its agency; null leaves the order with none."
+        },
+        {
+          "flag": "--inherit-advisor",
+          "wireName": "inheritAdvisor",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            true
+          ],
+          "description": "Instead of advisorId: go back to the advisor the booking itself names (the order's own, or its provider profile's)."
+        },
+        {
+          "flag": "--expected-version",
+          "wireName": "expectedVersion",
+          "in": "body",
+          "required": true,
+          "type": "number",
+          "description": "The orderVersion read last. Another version answers 409 COMMERCE_ORDER_VERSION_CONFLICT."
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "Why, kept in the order's audit."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payees"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/payees",
+      "summary": "List payees",
+      "description": "The company's payees with their statement cycle, payout method, legal name, tax form, Stripe Connect status, next cycle date and the earnings no statement holds yet (keyset-paged by payee, at most 100; send nextPage as page). An advisor sees only themselves, with the defaults before anything is configured; agency admins and finance staff see every configured payee. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-kind",
+          "wireName": "payeeKind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ADVISOR",
+            "COMPANY"
+          ]
+        },
+        {
+          "flag": "--statements-enabled",
+          "wireName": "statementsEnabled",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "payees",
+        "onboarding-links"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/payees/{payeeId}/onboarding-links",
+      "summary": "Create a payee onboarding link",
+      "description": "Creates the payee's Stripe Connect Express account when it has none and answers a hosted onboarding link, valid for minutes. A retry with the same Idempotency-Key signs a new link for the same account. The payee for themselves; agency admins and finance staff for anyone. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 503 COMMISSION_STRIPE_UNAVAILABLE when Stripe does not answer; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-kind",
+          "wireName": "payeeKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ADVISOR",
+            "COMPANY"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payees"
+      ],
+      "verb": "refresh",
+      "httpMethod": "POST",
+      "path": "/payees/{payeeId}/refresh",
+      "summary": "Refresh a payee's Stripe account",
+      "description": "Reads back from Stripe whether the payee's Connect account may receive transfers, and answers the payee. The payee for themselves; agency admins and finance staff for anyone. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_STRIPE_NOT_ONBOARDED for a payee without an account; 503 COMMISSION_STRIPE_UNAVAILABLE when Stripe does not answer; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-kind",
+          "wireName": "payeeKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ADVISOR",
+            "COMPANY"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payees"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/payees/{payeeId}",
+      "summary": "Update a payee",
+      "description": "Changes the settings sent on a payee of the company (an advisor's user id, or the agency's company name), over the version read: the statement cycle (one to four days of the month, 31 for its last day), statements on or off and from which date, the minimum payout, the payout method, the legal name and the tax form status; the others keep their values. Agency admins and finance staff. Answers the payee. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract or one that changes nothing; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_RECORD_CHANGED for a newer change; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--cycle-days",
+          "wireName": "cycleDays",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "many": true
+        },
+        {
+          "flag": "--expected-version",
+          "wireName": "expectedVersion",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--legal-name",
+          "wireName": "legalName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--minimum-payout-minor",
+          "wireName": "minimumPayoutMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--payee-kind",
+          "wireName": "payeeKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ADVISOR",
+            "COMPANY"
+          ]
+        },
+        {
+          "flag": "--payout-method",
+          "wireName": "payoutMethod",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "STRIPE_CONNECT",
+            "CHECK",
+            "MANUAL"
+          ]
+        },
+        {
+          "flag": "--statements-enabled",
+          "wireName": "statementsEnabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--statements-start-on",
+          "wireName": "statementsStartOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--tax-form-status",
+          "wireName": "taxFormStatus",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "MISSING",
+            "W9_ON_FILE",
+            "W8_ON_FILE"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payment-links"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/payment-links",
+      "summary": "Create a payment link",
+      "description": "Makes the link where the order is paid, on the agency's pay page when it has one, and retires the order's previous link. Its url carries the link's token and is answered only here: the traveler's pay page uses that token as the Bearer on the order's own routes. A booking's link ends at most 15 minutes from now and, for an order not yet held, 10 minutes after the order was created; past it, the same link still opens for 24 hours and the traveler renews the checkout there. A planning fee's or an extra payment's link lasts until its order expires. Requires a signed-in person with access to the order; an order that can no longer be paid answers 409 COMMERCE_ORDER_NOT_PAYABLE or 409 COMMERCE_ORDER_EXPIRED. The same Idempotency-Key answers the same link.",
+      "confirmation": "Create a payment link. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--audience",
+          "wireName": "audience",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "SELF",
+            "TRAVELER"
+          ],
+          "default": "TRAVELER",
+          "description": "TRAVELER: a link to send to the person who pays. SELF: a link for the caller to open themselves, which pays as the caller's role in the agency (an advisor's link shows the agency's own choices)."
+        },
+        {
+          "flag": "--expires-in-minutes",
+          "wireName": "expiresInMinutes",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "default": 43200,
+          "description": "Can only shorten the link, never lengthen it. A booking's link ends at most 15 minutes from now and, for an order not yet held, 10 minutes after the order was created, because its price holds only that long; past it, the same link still opens for 24 hours and the traveler renews the checkout there at the current price. A planning fee's or an extra payment's link holds no price and lasts until its order expires, 30 days after it was created. The answer's expiresAt says when."
+        },
+        {
+          "flag": "--order-id",
+          "wireName": "orderId",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The order the link pays."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payment-links"
+      ],
+      "verb": "revoke",
+      "httpMethod": "POST",
+      "path": "/payment-links/{paymentLinkId}/revoke",
+      "summary": "Revoke a payment link",
+      "description": "Stops a payment link from opening its order's checkout, at once. Requires a signed-in person with access to the order; a link of an order the caller may not manage answers 404 COMMERCE_PAYMENT_LINK_NOT_FOUND. Revoking a link that is no longer active changes nothing. Answers the link.",
+      "confirmation": "Revoke a payment link. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--payment-link-id",
+          "wireName": "paymentLinkId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "payment-methods"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/payment-methods/{paymentMethodId}",
+      "summary": "Delete a payment method",
+      "description": "Removes one authorization of a saved card, at once: the caller's own card, a trip's card, or a card authorized to an advisor. The card can no longer pay through it. Removing one that is already gone changes nothing. A trip the caller cannot reach answers 403 COMMERCE_TRIP_PAYMENT_METHOD_FORBIDDEN.",
+      "confirmation": "Delete a payment method. This deletes it.",
+      "flags": [
+        {
+          "flag": "--payment-method-id",
+          "wireName": "paymentMethodId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--scope",
+          "wireName": "scope",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "values": [
+            "USER",
+            "TRIP",
+            "ADVISOR"
+          ],
+          "description": "Which authorization of the card to remove: USER, the caller's own card; TRIP, a trip's (with travelersTripId); ADVISOR, an authorization to an advisor."
+        },
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "With scope TRIP: the trip whose card it is."
+        },
+        {
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "With scope ADVISOR. Left out, or the caller's own id: the authorization made to the caller. Another advisor's id: an authorization the caller gave that advisor."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "payment-methods"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/payment-methods",
+      "summary": "List payment methods",
+      "description": "Lists the saved cards the signed-in caller may use, newest first: their own, a trip's they work, and those clients authorized to them as an active advisor of the agency, plus the authorizations the caller gave advisors, which they may see and revoke but not use. Brand, last four digits, expiry and whether the card can be used; never the card. A trip the caller cannot reach answers 403 COMMERCE_TRIP_PAYMENT_METHOD_FORBIDDEN.",
+      "flags": [
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "A trip the caller works: its cards are listed too, and when the trip has CRM travelers the cards clients authorized to the caller are limited to theirs, plus those that name no traveler."
+        },
+        {
+          "flag": "--traveler-id",
+          "wireName": "travelerId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "A CRM traveler of the caller's agency: only the cards whose authorization names that traveler. A traveler of another agency answers 404 COMMERCE_TRAVELER_NOT_FOUND."
+        },
+        {
+          "flag": "--include-advisor-notes",
+          "wireName": "includeAdvisorNotes",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "false",
+            "true"
+          ],
+          "description": "true includes the private notes on the caller's own advisor authorizations."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "default": 20
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "nextPage from the previous page, with the same filters."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "payment-methods"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/payment-methods/{paymentMethodId}",
+      "summary": "Update a payment method's note",
+      "description": "Sets or clears the private note on a card's authorization to an advisor, which only that advisor and the agency's administrators read. A note on someone else's authorization answers 403 COMMERCE_CARD_NOTE_FORBIDDEN; a card with no live authorization to that advisor, 404 COMMERCE_CARD_GRANT_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--payment-method-id",
+          "wireName": "paymentMethodId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The advisor whose authorization the note is on; defaults to the caller. Only an active administrator of the agency can edit another advisor's note."
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "A private label for the card's authorization to the advisor; null clears it."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payments"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/payments",
+      "summary": "Record an outside payment",
+      "description": "Records a payment made outside Nicer, by bank transfer, cash, cheque or card, against an order or an itinerary item, with a receipt asset and its checksum. Requires an authenticated company user who works the trip. Errors: 409 COMMERCE_EXTERNAL_PAYMENT_ORDER_INVALID for an order of another company or currency; 409 COMMERCE_EXTERNAL_PAYMENT_ITINERARY_REQUIRED or COMMERCE_EXTERNAL_PAYMENT_ITINERARY_INVALID when there is no itinerary item of the company to book it against; 403 COMMERCE_EXTERNAL_PAYMENT_FORBIDDEN for a trip the caller does not work; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key used for another payment.",
+      "confirmation": "Record an outside payment. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--amount",
+          "wireName": "amount",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--target",
+          "wireName": "target",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--paid-at",
+          "wireName": "paidAt",
+          "in": "body",
+          "required": true,
+          "type": "date-time"
+        },
+        {
+          "flag": "--payee",
+          "wireName": "payee",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payment-method",
+          "wireName": "paymentMethod",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "BANK_TRANSFER",
+            "CARD",
+            "CASH",
+            "CHECK",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--provider-reference",
+          "wireName": "providerReference",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--purpose",
+          "wireName": "purpose",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "DEPOSIT",
+            "FULL_PAYMENT",
+            "GUARANTEE",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--receipt",
+          "wireName": "receipt",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payments"
+      ],
+      "verb": "reverse",
+      "httpMethod": "POST",
+      "path": "/payments/{paymentId}/reverse",
+      "summary": "Reverse an outside payment",
+      "description": "Reverses a payment recorded outside Nicer, with a reason: a reversal entry is written against it and the payment answers REVERSED. A payment is reversed once. Errors: 404 COMMERCE_EXTERNAL_PAYMENT_NOT_FOUND; 409 COMMERCE_EXTERNAL_PAYMENT_ALREADY_REVERSED; 403 COMMERCE_EXTERNAL_PAYMENT_FORBIDDEN for a trip the caller does not work; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key used for another payment.",
+      "confirmation": "Reverse an outside payment. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--payment-id",
+          "wireName": "paymentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payouts"
+      ],
+      "verb": "cancel",
+      "httpMethod": "POST",
+      "path": "/payouts/{payoutId}/cancel",
+      "summary": "Cancel payouts",
+      "description": "Drops pending or failed payouts of a run once the run is not being sent, with a reason; their statements stay approved for another run or for POST /statements/{statementId}/mark-paid. Agency admins and finance staff. Answers the run. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a payout run the caller may not see (another company's answers the same); 409 COMMISSION_PAYOUT_RUN_BUSY while the run is being sent; 409 COMMISSION_PAYOUT_FINAL for a payout already paid; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Cancel payouts. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--payout-id",
+          "wireName": "payoutId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--payout-ids",
+          "wireName": "payoutIds",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "payouts"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/payouts/{payoutId}",
+      "summary": "Get a payout",
+      "description": "One payout run with a page of its payouts (100 by default, at most 500; nextPage reads the next): status, processor reference, failure reason, attempts; and the actions the caller may run. Agency admins and finance staff. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a payout run the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--payout-id",
+          "wireName": "payoutId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "payouts"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/payouts",
+      "summary": "List payouts",
+      "description": "The company's payout runs, newest first (25 a page by default, at most 100; send nextPage as page), each with its status, payout count and totals paid and failed per currency. Agency admins and finance staff; staff reads are audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "places"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/places/{placeId}",
+      "summary": "Get a place",
+      "description": "The full record of one place from a places list: every image, amenities, description and reference data. Use it when creating a segment; the list is intentionally light. expand=programs adds the hotel programs the place belongs to (an empty list when none), which needs a signed-in person's own session. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for an unknown expand; 401 ERROR_AUTHENTICATION_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION for programs without a person's session; 404 ERROR_NOT_FOUND for an unknown place; 429 for a spent budget.",
+      "flags": [
+        {
+          "flag": "--place-id",
+          "wireName": "placeId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "programs"
+          ],
+          "many": true,
+          "description": "programs adds the hotel programs the place belongs to. Needs a signed-in person."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "places"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/places",
+      "summary": "List places",
+      "description": "Searches hotels, cities, airports, venues and activity destinations by text, ranked like a maps search box: hotels from the Smith and shared catalogs first, then Google; cities and airports from the travel reference; destinations near the city the text names. A text search answers one page (hasMore false); `Accept: text/event-stream` streams ranked snapshots as sources finish. With program=preferred it lists the hotels of the preferred hotel program instead, by name when q is set, a page at a time (set page to the answer's nextPage). The program list and expand=data.programs need a signed-in person's own session. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for a missing or short q without program, an unknown type, a limit out of range or a page token from another list; 401 ERROR_AUTHENTICATION_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION for program data without a person's session; 406 NOT_ACCEPTABLE for an event stream of a program list; 429 for a spent budget; 503 PLACE_SOURCES_UNAVAILABLE when every source failed.",
+      "flags": [
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Free text: a hotel, city, airport, venue or destination name. Required unless program is set."
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "hotel",
+            "city",
+            "airport",
+            "place",
+            "destination"
+          ],
+          "many": true,
+          "description": "Types to return. Repeat type or separate the values with commas. Every type but destination when omitted."
+        },
+        {
+          "flag": "--category",
+          "wireName": "category",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Venue category for place results, a Google place type such as restaurant or tourist_attraction."
+        },
+        {
+          "flag": "--program",
+          "wireName": "program",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "preferred"
+          ],
+          "description": "Only the hotels of this program, by name when q is set. Needs a signed-in person."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "default": 10,
+          "description": "Maximum items in the page."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The previous answer's nextPage. Only a program list has more than one page."
+        },
+        {
+          "flag": "--photos",
+          "wireName": "photos",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "default": 0,
+          "description": "Photos per item in the list. The place resource carries the full album."
+        },
+        {
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "data.programs"
+          ],
+          "many": true,
+          "description": "data.programs adds the hotel programs of each place. Needs a signed-in person."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "presets"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/presets",
+      "summary": "Save a preset",
+      "description": "Saves a preset of the company under a name: IMPORT keeps the mapping of an import for the company's next files of its kind (agency admins); EXPORT keeps a report run's columns and format, replacing the company's export preset of that subject and name. Answers the preset. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an import the caller may not see (another company's answers the same); 409 COMMISSION_PRESET_NAME_TAKEN; 409 COMMISSION_IMPORT_NOT_MAPPED for an import without a mapping; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Save a preset. This may delete or overwrite what is there.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "presets"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/presets/{presetId}",
+      "summary": "Delete a preset",
+      "description": "Deletes one of the company's own import or export presets and answers its id (`object` `export_preset` or `import_preset`, `deleted` true). Built-in presets cannot be deleted. Agency admins and finance staff. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a built-in preset or another company's; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Delete a preset. This deletes it.",
+      "flags": [
+        {
+          "flag": "--preset-id",
+          "wireName": "presetId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
         "profile-forms"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/crm/profile-forms/{token}",
+      "path": "/profile-forms/{token}",
       "summary": "Open a profile form",
       "description": "Opens the traveler a profile form link was sent for, without an account, with the name the agency presents itself with. The token is the link's secret. Errors: 404 ERROR_ITEM_NOT_FOUND for an unknown or expired link.",
       "flags": [
@@ -6780,14 +6412,14 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "crm",
         "profile-forms"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/profile-forms/{token}",
+      "httpMethod": "PATCH",
+      "path": "/profile-forms/{token}",
       "summary": "Fill a profile form",
       "description": "Saves what the traveler filled in a profile form, without an account, and returns it as GET does. Send the revision read. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND for an unknown or expired link, 409 CRM_REVISION_CONFLICT.",
+      "confirmation": "Fill a profile form. This may delete or overwrite what is there.",
       "flags": [
         {
           "flag": "--token",
@@ -6942,141 +6574,2358 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "crm",
-        "settings"
+        "promotions"
       ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/crm/settings",
-      "summary": "Get the CRM settings",
-      "description": "Returns how the agency uses its CRM: the custom fields its travelers carry (the keys and types a traveler's customFields takes), its task templates (the templateId POST /crm/task-templates/{templateId}/apply takes), its saved segments (the segmentId GET /crm/travelers takes), who sees a new traveler by default, and its webhooks with the last four characters of each signing secret, never the secret itself. The revision is the one PUT /crm/settings needs; an agency that never saved its settings reads the defaults at revision 0. The agency's advisors and admins may read them. Errors: 403 ERROR_UNAUTHORIZED for a traveler.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "crm",
-        "settings"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/settings",
-      "summary": "Update the CRM settings",
-      "description": "Replaces the sections of the settings the body names (customFields, defaultVisibility, segments, taskTemplates, webhooks) if the settings are still at the revision sent, and answers the settings as GET /crm/settings does, at the next revision. Each list sent replaces the stored one whole: an item sent with its id keeps it, one without is new and gets an id, and a stored item left out is deleted; a section left out stays as it is. A webhook sent without the webhookId of a stored one is new: its signing secret is in this answer, as that webhook's secret, and in no answer again, so store it now. Every delivery to the webhook is signed with it (X-Nicer-Signature). The change publishes crm.settings-updated.v1 with the sections it replaced. Admins only. Errors: 400 ERROR_BODY_VALIDATION, also for a body with the revision alone or two custom fields with one key; 403 ERROR_UNAUTHORIZED for anyone but an admin; 409 CRM_REVISION_CONFLICT when the settings changed since they were read: read them again.",
-      "confirmation": "Update the CRM settings. This may delete or overwrite what is there.",
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/promotions",
+      "summary": "Create a promotion",
+      "description": "Creates a promotion for the agency the request acts for from a title, description, images and button label, with an optional price, tag and date window, and answers it with its id. It is saved as a draft unless status says otherwise; the agency, its author and its last editor come from the caller, never from the body. Only the agency's admins and Nicer staff may call it. Errors: 400 ERROR_BODY_VALIDATION, 400 ERROR_COMPANY_REQUIRED for a request that names no agency, 403 ERROR_UNAUTHORIZED for anyone but an admin.",
       "flags": [
         {
-          "flag": "--custom-fields",
-          "wireName": "customFields",
+          "flag": "--button-name",
+          "wireName": "buttonName",
           "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Every custom field to keep, up to 50, each key once; a stored field left out is deleted."
+          "required": true,
+          "type": "string"
         },
         {
-          "flag": "--default-visibility",
-          "wireName": "defaultVisibility",
+          "flag": "--description",
+          "wireName": "description",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--end-date",
+          "wireName": "endDate",
+          "in": "body",
+          "required": false,
+          "type": "date-time"
+        },
+        {
+          "flag": "--images",
+          "wireName": "images",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--price",
+          "wireName": "price",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--start-date",
+          "wireName": "startDate",
+          "in": "body",
+          "required": false,
+          "type": "date-time"
+        },
+        {
+          "flag": "--tag",
+          "wireName": "tag",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--title",
+          "wireName": "title",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
           "in": "body",
           "required": false,
           "type": "string",
           "values": [
-            "ADVISORS",
-            "COMPANY"
+            "published",
+            "draft",
+            "deactivated"
           ],
-          "description": "Who sees a new traveler unless it says otherwise."
-        },
-        {
-          "flag": "--revision",
-          "wireName": "revision",
-          "in": "body",
-          "required": true,
-          "type": "number",
-          "description": "The revision of the settings as read; a change made since answers 409 CRM_REVISION_CONFLICT."
-        },
-        {
-          "flag": "--segments",
-          "wireName": "segments",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Every segment to keep, up to 50; a stored segment left out is deleted."
-        },
-        {
-          "flag": "--task-templates",
-          "wireName": "taskTemplates",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Every task template to keep, up to 30; a stored template left out is deleted."
-        },
-        {
-          "flag": "--webhooks",
-          "wireName": "webhooks",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Every webhook to keep, up to 10; a stored webhook left out is deleted and its secret with it."
+          "description": "draft unless it says otherwise."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
-        "task-templates"
+        "promotions"
       ],
-      "verb": "apply",
-      "httpMethod": "POST",
-      "path": "/crm/task-templates/{templateId}/apply",
-      "summary": "Apply a task template to a trip",
-      "description": "Applies one of the agency's task templates (templateId from GET /crm/settings, taskTemplates) to a trip: each step of the template becomes a task of the trip, dated its offsetDays from the trip's start, end or creation (undated when the trip lacks that date), with origin TEMPLATE, all written at once. Every task is assigned to the caller, to assignedUserId, or with assignedUserId null to the trip's advisor. Publishes crm.task-changed.v1 with action CREATED for each task, and answers them all, in the template's order, with nextToken null. The caller must be the trip's advisor of record or an agency admin. Requires an Idempotency-Key header: a retry with the same key and body answers the same tasks. Errors: 400 ERROR_BODY_VALIDATION, 400 CRM_TASK_TEMPLATE_NOT_FOUND for a template the agency does not have, 404 ERROR_ITEM_NOT_FOUND for a trip the caller may not write about, 409 CRM_IDEMPOTENCY_CONFLICT for a key used with another body, and for a template already applied to the trip.",
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/promotions/{promotionId}",
+      "summary": "Delete a promotion",
+      "description": "Deletes one of the agency's promotions for good. Answers its id with deleted set to true; deleting it again answers 404. Only the agency's admins and Nicer staff may call it. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency, 403 ERROR_UNAUTHORIZED for anyone but an admin, 404 ERROR_ITEM_NOT_FOUND for a promotion the agency does not have.",
+      "confirmation": "Delete a promotion. This deletes it.",
       "flags": [
         {
-          "flag": "--template-id",
-          "wireName": "templateId",
+          "flag": "--promotion-id",
+          "wireName": "promotionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "promotions"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/promotions",
+      "summary": "List promotions",
+      "description": "Lists the promotions of the agency the request acts for, newest first, which its advisors see on the portal's Discover page. The agency's admins and Nicer staff get every promotion, drafts and deactivated ones included; anyone else signed in to the agency, travelers included, gets only the published ones that have not ended, so a page may hold fewer than limit. Follow nextPage through the full list. Errors: 400 ERROR_COMPANY_REQUIRED for a request that names no agency.",
+      "flags": [
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "Promotions per page, 1 to 100; 20 when left out."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage of the previous page."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "promotions"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/promotions/{promotionId}",
+      "summary": "Update a promotion",
+      "description": "Changes the fields sent of one of the agency's promotions, leaving the rest as they are, and answers the promotion as saved. Only the agency's admins and Nicer staff may call it. Errors: 400 ERROR_BODY_VALIDATION, also for a body with no field; 400 ERROR_COMPANY_REQUIRED for a request that names no agency; 403 ERROR_UNAUTHORIZED for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND for a promotion the agency does not have.",
+      "flags": [
+        {
+          "flag": "--promotion-id",
+          "wireName": "promotionId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--assigned-user-id",
-          "wireName": "assignedUserId",
+          "flag": "--button-name",
+          "wireName": "buttonName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--description",
+          "wireName": "description",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--end-date",
+          "wireName": "endDate",
+          "in": "body",
+          "required": false,
+          "type": "date-time"
+        },
+        {
+          "flag": "--images",
+          "wireName": "images",
           "in": "body",
           "required": false,
           "type": "string",
-          "description": "The user id of the advisor or admin every task goes to. Left out, the caller; null, the trip's advisor, or nobody when the trip has none."
+          "many": true
         },
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--price",
+          "wireName": "price",
           "in": "body",
-          "required": true,
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--start-date",
+          "wireName": "startDate",
+          "in": "body",
+          "required": false,
+          "type": "date-time"
+        },
+        {
+          "flag": "--tag",
+          "wireName": "tag",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--title",
+          "wireName": "title",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "body",
+          "required": false,
           "type": "string",
-          "description": "The trip (TT…) the tasks are for. Each task is dated from the trip's start, end or creation, as its step says."
+          "values": [
+            "published",
+            "draft",
+            "deactivated"
+          ],
+          "description": "draft unless it says otherwise."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
+        "providers"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/providers/{provider}",
+      "summary": "Get a provider",
+      "description": "Reads one provider of inventory for the agency named in `Nicer-Agency`, as `providers.list` answers it: whose account it sells through, how the agency earns on it, what it sells for the agency now and whether it works. For an admin of the agency or Nicer staff naming it. Errors: 400 ERROR_INVALID_PARAMETER for a provider that is not `ARCH`, `SABRE` or `SMITH`; 403 ERROR_UNAUTHORIZED below an agency admin.",
+      "flags": [
+        {
+          "flag": "--provider",
+          "wireName": "provider",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "providers"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/providers",
+      "summary": "List providers",
+      "description": "Lists every provider of inventory for the agency named in `Nicer-Agency`, by id, in one page: `ARCH`, `SABRE` and `SMITH`. Each says whose account it sells through (`AGENCY` or `NICER`), how the agency earns on it (`COMMISSION` or `MARKUP`), the products it sells for the agency now and its `status`: `ACTIVE`; `OFF` when the agency's connection is off or sells nothing; `INACTIVE` with `reason` `NOT_CONNECTED` when the agency has no connection, or `SIGN_IN_FAILED` when the last Sabre sign-in test since the connection last changed failed. Mr & Mrs Smith sells through Nicer's account and is always `ACTIVE` with `HOTEL`. For an admin of the agency or Nicer staff naming it. Errors: 403 ERROR_UNAUTHORIZED below an agency admin.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "providers"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/providers/{provider}",
+      "summary": "Update a provider",
+      "description": "Changes what a provider sells for the agency named in `Nicer-Agency`, and whether the agency's connection to it is on, then answers the provider as it is now. `products` is exactly what it sells, among the products the provider sells; the agency's default channel binds them to its connection and publishes `booking.channel-saved.v1`, and the order among providers stays the server's. `enabled`, when it changes, turns the connection on or off as `sabre.update` does and publishes `booking.provider-connection-saved.v1`; a connection turned on with no `products` sells everything its provider sells. Credentials, the office and the configuration of Sabre are `sabre.update`. For an admin of the agency or Nicer staff naming it. Errors: 400 ERROR_INVALID_PARAMETER for an unknown provider; 400 ERROR_BODY_VALIDATION for an empty body, a product the provider does not sell, or a Sabre connection turned on without its PCC and credentials; 403 BOOKING_PROVIDER_MANAGED for Mr & Mrs Smith, which Nicer sells for every agency, and for an admin turning on or off a connection Nicer manages; 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency has no connection to the provider; 409 BOOKING_SETTINGS_VERSION_CONFLICT when the connection or the channel changed meanwhile.",
+      "flags": [
+        {
+          "flag": "--provider",
+          "wireName": "provider",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--enabled",
+          "wireName": "enabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--products",
+          "wireName": "products",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "CAR_RENTAL",
+            "FLIGHT",
+            "HOTEL",
+            "INSURANCE"
+          ],
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "quotes"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/quotes",
+      "summary": "Create a quote from an offer",
+      "description": "Revalidates a live offer (`offerId`), or the offer of a selection a trip holds (`selectionId`), with its provider and stores an immutable quote with its price, payment terms and participant requirements. Without a caller the agency comes from the Nicer-Agency header. Answers a `quote_result` whose `status` is `OK`, `PRICE_CHANGED` (with `previousPrice` and `requiresAcceptance`) or `UNAVAILABLE` with a `reasonCode`; a changed price is an answer, not an error. The quote carries `commercialSnapshot` only for the agency's advisors and admins and for Nicer staff. Errors: 404 BOOKING_TRIP_NOT_FOUND and 401 or 403 BOOKING_TRIP_FORBIDDEN for a `tripId` the caller cannot book for, 422 BOOKING_SABRE_DK_REQUIRED for a Sabre offer when neither the advisor nor the agency has a DK to book with.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "quotes"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/quotes/{quoteId}",
+      "summary": "Get a quote",
+      "description": "Reads a quote (`QT…`, `object: \"quote\"`) as it was stored, or a selection a trip holds (`selection_…`, `object: \"selection\"`). A selection whose last price is older than 15 minutes is priced again with its provider, stored and projected onto its itinerary item; a failed refresh still serves the stored offer, and only a provider that no longer offers the product sets `availability` to `UNAVAILABLE`. Readable by whoever may open the trip it belongs to: the trip's travelers, its advisor of record, the agency's admins and Nicer staff; outside a trip, a selection by the person who saved it, and both by the agency's admins and Nicer staff. `commercialSnapshot` reaches only the agency's advisors and admins and Nicer staff. Errors: 404 BOOKING_QUOTE_NOT_FOUND or BOOKING_SELECTION_NOT_FOUND when missing, expired or not readable by the caller, checked before any provider call; 409 BOOKING_SELECTION_TRAVEL_PAST once a selection's travel dates are more than a day past.",
+      "flags": [
+        {
+          "flag": "--quote-id",
+          "wireName": "quoteId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances",
+        "allocations"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/remittances/{remittanceId}/allocations",
+      "summary": "Allocate a remittance line",
+      "description": "Allocates a line's unallocated money to commission items (up to 20), with the earnings their split plan gives each party. Agency admins for the money they received, and finance staff. Answers the remittance. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance the caller may not see (another company's answers the same); 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past the line; 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--allocations",
+          "wireName": "allocations",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--remittance-line-id",
+          "wireName": "remittanceLineId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "remittances",
+        "allocations"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/remittances/{remittanceId}/allocations/{allocationId}",
+      "summary": "Reverse an allocation",
+      "description": "Reverses an allocation, all of it or amountMinor of it, with a reason; the earnings and journals reverse with it and the money is unallocated again. Finance staff only. Answers the allocation's id (`object` `remittance_allocation`, `deleted` true). Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance or allocation the caller may not see (another company's answers the same); 409 COMMISSION_NOTHING_TO_REVERSE for an allocation already reversed; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Reverse an allocation. This deletes it.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--allocation-id",
+          "wireName": "allocationId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--amount-minor",
+          "wireName": "amountMinor",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/remittances",
+      "summary": "Record a remittance",
+      "description": "Records a payment by hand: one remittance, posted, with up to 100 lines and where each line's money goes. One atomic write posts the deposit and its fee journal, the allocations, the earnings their split plan gives each party, the audit rows and the events; a line left unallocated stays claimable. Agency admins for the money they received, and finance staff. Answers the remittance. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an item or supplier the company may not use; 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past a line; 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ARC",
+            "BSP",
+            "CHECK",
+            "ACH",
+            "WIRE",
+            "CARD",
+            "STRIPE",
+            "CASH",
+            "HOST_STATEMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--fee-minor",
+          "wireName": "feeMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--lines",
+          "wireName": "lines",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payable-on",
+          "wireName": "payableOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--payer-kind",
+          "wireName": "payerKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "SUPPLIER",
+            "HOST",
+            "CLIENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--payer-name",
+          "wireName": "payerName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--received-on",
+          "wireName": "receivedOn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--tags",
+          "wireName": "tags",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/remittances/{remittanceId}",
+      "summary": "Get a remittance",
+      "description": "One remittance with a page of its lines (100 by default, at most 500, in line order; nextPage reads the next), each line's allocations and their frozen split, the claims on it, notes, tags and the actions the caller may run. Agency admins and finance staff. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/remittances",
+      "summary": "List remittances",
+      "description": "The money the company received, newest first (25 a page by default, at most 100, keyset-paged by received date; send nextPage as page): posted, duplicate and void remittances and the drafts of remittance files under review, with allocated and unallocated totals computed on read. Agency admins and finance staff; staff reads of another company are audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--batch-id",
+          "wireName": "batchId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--from",
+          "wireName": "from",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--state",
+          "wireName": "state",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--to",
+          "wireName": "to",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--unallocated",
+          "wireName": "unallocated",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/remittances/{remittanceId}",
+      "summary": "Mark a remittance a duplicate",
+      "description": "Marks a remittance a duplicate of another (duplicateOf), which reverses every allocation and mirrors the deposit's journal, or, with duplicateOf null, a duplicate no longer one; always with a reason. Finance staff only. Answers the remittance. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance the caller may not see (another company's answers the same); 409 COMMISSION_REMITTANCE_NOT_DUPLICATE to unmark a remittance that is not a duplicate; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Mark a remittance a duplicate. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--duplicate-of",
+          "wireName": "duplicateOf",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "void",
+      "httpMethod": "POST",
+      "path": "/remittances/{remittanceId}/void",
+      "summary": "Void a remittance",
+      "description": "Voids a remittance, with a reason: every allocation is reversed, with the earnings and journals that came with it, and the deposit's journal is mirrored. Finance staff only. Answers the remittance. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Void a remittance. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "report-runs"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/report-runs",
+      "summary": "Run a report",
+      "description": "Queues an export of a commission list (items, payments, remittances, statements, suppliers, payees, payouts, commission invoices or earnings) as CSV, XLSX or PDF, with a preset or ad-hoc columns, or AGENCY: everything of the company in one ZIP archive with a CSV file of each list (AGENCY takes nothing but its subject); and answers the run QUEUED. A worker pages through the rows and streams them to the file; GET the run until it is READY for a link that works for 15 minutes. The file is kept 7 days. Advisors export their own bookings and statements; agency admins and finance staff anything of the company (payees never with a legal name). CSV holds 2,000,000 rows (so does each file of an archive), XLSX 1,048,575, PDF 10,000 and an archive 4 GiB (the run fails COMMISSION_EXPORT_TOO_LARGE past them). The request and its filter are audited. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract, columns of another subject or a filter the subject's list refuses; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an unknown preset; 429 COMMISSION_RATE_LIMITED past 3 runs queued or running; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "report-runs"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/report-runs/{reportRunId}",
+      "summary": "Get a report run",
+      "description": "One report run and its progress. While READY, each read signs a download link that works for 15 minutes and records the download in the audit log; after 7 days it answers EXPIRED without a link. Advisors read the runs they requested; agency admins and finance staff any run of the company. Errors: 404 ERROR_NOT_FOUND for a report run the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--report-run-id",
+          "wireName": "reportRunId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "report-runs"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/report-runs",
+      "summary": "List report runs",
+      "description": "The company's report runs (exports), newest first (25 a page by default, at most 100; send nextPage as page), without download links. Advisors see the runs they requested; agency admins and finance staff all of the company's. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "reports"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/reports/{reportKind}",
+      "summary": "Get a commission report",
+      "description": "A commission report of the company, by kind. commission-summary is the commission dashboard for the commission list's filter: totals per currency (expected, received, balance, overdue, due in the next 30 days), counts and amounts by status and aging bucket, the ten suppliers that owe the most, and the same in the reporting currency; without from/to it covers the current year. commission-overview is everything the agency's commission tracking holds in one read (setup, this year's production, receivables and aging, the last 90 days of money received and lines to reconcile, what it owes its payees, statements, payouts and files; admins). The keyset reports page by page (50 rows by default, at most 200; nextPage reads the next) with totals per currency over the whole report: production-by-supplier, production-by-advisor and production-by-destination add up the items of whole months by when their travel ends (basis TRAVEL_END, the default), starts (TRAVEL_START) or they were booked (BOOKED); production-by-client by client name; receivables-aging is what suppliers owe today by aging bucket; reconciliation-exceptions lists unmatched and pending-review lines, overpaid items and pending claims; supplier-directory lists every supplier the company sees, those booked in the period first, compared with the period before (compare). Production and receivables rows also carry their amounts in the reporting currency (US dollars) and an item that needs a rate its currency lacks is named in unconvertedCurrencies. Advisors read the summary, production, receivables and the directory of their own bookings only; the other reports are for agency admins and finance staff. Finance staff may read any company, audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list or a parameter the report does not take; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--report-kind",
+          "wireName": "reportKind",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--advisor-user-id",
+          "wireName": "advisorUserId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--basis",
+          "wireName": "basis",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "TRAVEL_END",
+            "BOOKED",
+            "TRAVEL_START"
+          ]
+        },
+        {
+          "flag": "--category",
+          "wireName": "category",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--city",
+          "wireName": "city",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--compare",
+          "wireName": "compare",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PREVIOUS_PERIOD",
+            "SAME_PERIOD_LAST_YEAR",
+            "NONE"
+          ]
+        },
+        {
+          "flag": "--country-code",
+          "wireName": "countryCode",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--exception",
+          "wireName": "exception",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--exclude-advisor-user-ids",
+          "wireName": "excludeAdvisorUserIds",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--from",
+          "wireName": "from",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--has-bookings",
+          "wireName": "hasBookings",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "flag": "--identifier-id",
+          "wireName": "identifierId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--program-id",
+          "wireName": "programId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-kind",
+          "wireName": "supplierKind",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--to",
+          "wireName": "to",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--verified",
+          "wireName": "verified",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "flag": "--aging-bucket",
+          "wireName": "agingBucket",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--date-field",
+          "wireName": "dateField",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "TRAVEL_END",
+            "TRAVEL_START",
+            "BOOKED",
+            "DUE"
+          ]
+        },
+        {
+          "flag": "--needs-review",
+          "wireName": "needsReview",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
+        },
+        {
+          "flag": "--source",
+          "wireName": "source",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--tag",
+          "wireName": "tag",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKINGS",
+            "RECEIVABLES"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre",
+        "agents"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/sabre/agents/{userId}",
+      "summary": "Delete a person's Sabre agents",
+      "description": "Turns off every Sabre agent of a person (`userId`) at the agency named in `Nicer-Agency`, and takes the agency's default from them, so they book under the default agent from now on. Agents are kept, so the bookings imported under their DKs keep them, and it works for someone who already left the agency; removing someone without an agent changes nothing. Answers `{ id, object: \"sabre_agent\", deleted: true }` with the person's id (the path's `userId`), and publishes `booking.sabre-agent-removed.v1` when an agent was turned off. For an admin of the agency or Nicer staff naming it. Errors: 400 ERROR_INVALID_PARAMETER for a blank `userId`; 403 ERROR_UNAUTHORIZED below an agency admin.",
+      "confirmation": "Delete a person's Sabre agents. This deletes it.",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre",
+        "agents"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/sabre/agents",
+      "summary": "List Sabre agents",
+      "description": "Lists every Sabre agent of the agency named in `Nicer-Agency`, in one page: on or off, each with its DK in full and masked, the person it books for (`null` for a DK reservation import found that nobody owns yet) and, for one that was claimed, who claimed it and when. `isDefault` marks the agency's default agent, which books for everyone without an agent of their own. Empty when the agency has no Sabre connection. For an admin of the agency or Nicer staff naming it. Errors: 403 ERROR_UNAUTHORIZED below an agency admin.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre",
+        "agents"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/sabre/agents/{userId}",
+      "summary": "Set a person's Sabre agent",
+      "description": "Sets the Sabre agent of a person (`userId`) at the agency named in `Nicer-Agency`, then answers the agent as it is now. A body with only `profileId` and `expectedVersion` claims an agent reservation import found that nobody owns: the person becomes the advisor of every booking imported under its DK, and the claim is recorded. Any other body is the agent in full: its DK, corporate profile, PCC override, name, email and phone, on or off; `null` for `dkNumber`, `corporationName` or `isDefault` keeps the stored value, `isDefault: true` makes it the agency's default agent, and `expectedVersion: null` creates it. Turning an agent on turns off the person's other agents. Versions are the server's: an agent gets a new one only when its DK, PCC override, corporate profile or owner changes. Publishes `booking.sabre-agent-saved.v1` for every agent written. For an admin of the agency or Nicer staff naming it. Errors: 400 ERROR_BODY_VALIDATION for a field that breaks its rule, an agent on without a DK, or a default agent that is off; 403 BOOKING_PROVIDER_MANAGED for an admin giving a PCC override on a connection Nicer manages; 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency has no Sabre connection; 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the agent's or a row changed meanwhile; 409 BOOKING_DK_OWNER_CONFLICT when the DK or the agent belongs to someone else; 422 ASSIGNMENT_MEMBER_REQUIRED when the person is not an active advisor, admin or superadmin of the agency.",
+      "confirmation": "Set a person's Sabre agent. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "sabre"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/sabre",
+      "summary": "Get the Sabre connection",
+      "description": "Reads the Sabre connection of the agency named in `Nicer-Agency`: whether it is on, the office it works in (`sessionPcc`), where its credential signs in (`homePcc`), the products it sells, its configuration and its last sign-in test. The server picks the connection: an agency has one. The credential is never returned: `secretConfigured` says whether one is stored and `publicConfiguration.maskedUsername` which one; `secretName` and `sharedWith` (the other agencies signing in with the same credential) are present only when Nicer staff ask. For an admin of the agency or Nicer staff naming it. Errors: 403 ERROR_UNAUTHORIZED below an agency admin; 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency never connected Sabre.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre",
+        "me"
+      ],
+      "verb": "activate",
+      "httpMethod": "PUT",
+      "path": "/sabre/me",
+      "summary": "Activate my Sabre agent",
+      "description": "The signed-in advisor or admin sets the DK their own Sabre searches and bookings carry at the agency they act in (Nicer-Agency); sending a different DK later changes it. The caller is always the token's person: there is no user id, PCC, corporate profile or default flag to send, and an admin who activates their own DK books under it like any advisor. A DK that reservation import already found at this agency and nobody owns becomes the caller's, together with the imported bookings made under it. The change reaches searches within about 30 seconds. Errors: 400 ERROR_BODY_VALIDATION (a DK is 1 to 10 letters and digits), 404 BOOKING_PROVIDER_NOT_CONFIGURED when the agency has no Sabre connection that is on, 409 BOOKING_DK_OWNER_CONFLICT when another person at the agency already has that DK, 409 BOOKING_DEFAULT_AGENT_MANAGED when the caller holds the agency's default agent (an admin changes that one with `sabre.agents.update`), 422 ASSIGNMENT_MEMBER_REQUIRED when the caller is not an active advisor or admin of the agency.",
+      "confirmation": "Activate my Sabre agent. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--dk-number",
+          "wireName": "dkNumber",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The customer number (DK) Sabre stamps on a booking to say which agent of the agency made it: 1 to 10 letters and digits, stored upper-case."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "sabre",
+        "me"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/sabre/me",
+      "summary": "Get my Sabre agent",
+      "description": "Tells the signed-in advisor or admin whether the agency they act in (Nicer-Agency) books through Sabre, which products it sells there, and whose DK their own searches and bookings carry: their own agent, the agency's default agent, or none. When the agency has no Sabre connection or it is off, it answers 200 with `enabled: false`, never an error. It never returns another person's DK, a PCC or anything about the credential. Errors: 400 ERROR_COMPANY_REQUIRED, 403 ERROR_UNAUTHORIZED for a traveler.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre"
+      ],
+      "verb": "test",
+      "httpMethod": "POST",
+      "path": "/sabre/test",
+      "summary": "Test the Sabre sign-in",
+      "description": "Signs in to Sabre with the stored credential of the agency named in `Nicer-Agency`, then signs out, and records the result as the connection's `lastTest`. Nothing else changes, in Sabre or in the settings. A failed sign-in is an answer, not an error: `ok: false` with `error.code` `SABRE_NOT_CONFIGURED` when the connection is missing, off, or has no PCC or credential, or `SABRE_CONNECTION_FAILED` when Sabre refused it, and a fixed sentence as `error.message`. For an admin of the agency or Nicer staff naming it. Errors: 403 ERROR_UNAUTHORIZED below an agency admin.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "sabre"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/sabre",
+      "summary": "Update the Sabre connection",
+      "description": "Changes the Sabre connection of the agency named in `Nicer-Agency`, or creates it, then answers it as it is now. A key left out keeps the stored value. `credentials` are stored as a new secret the connection then signs in with; `publicConfiguration` merges key by key (an absent key keeps its stored value, `null` removes it); `expectedVersion` makes the save fail if the connection changed since it was read. Turning it on needs `sessionPcc` and a credential; a connection created or turned on sells every product Sabre sells until `providers.update` says otherwise. Which products it sells is `providers.update`. Who may change what: an admin may change `enabled`, `sessionPcc`, `credentials`, `domain`, `alias`, the agency and hotel point-of-sale addresses and `agencyProfile`; only Nicer staff may send `homePcc` or `secretReference`, change `sabreExecutionMode`, `ticketingQueue`, `ticketingPrinter`, `hotelIataOverride` or `excludedAirlineCodes`, or change a connection that has a `homePcc`. Publishes `booking.provider-connection-saved.v1`, and `booking.channel-saved.v1` when its products changed. For an admin of the agency or Nicer staff naming it. Errors: 400 ERROR_BODY_VALIDATION for a field that breaks its rule or a connection on without its PCC and credential; 403 BOOKING_PROVIDER_MANAGED for a change only Nicer staff may make; 409 BOOKING_SETTINGS_VERSION_CONFLICT when `expectedVersion` is not the stored version or the connection changed meanwhile.",
+      "flags": [
+        {
+          "flag": "--credentials",
+          "wireName": "credentials",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--enabled",
+          "wireName": "enabled",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "flag": "--expected-version",
+          "wireName": "expectedVersion",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--home-pcc",
+          "wireName": "homePcc",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--public-configuration",
+          "wireName": "publicConfiguration",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--secret-reference",
+          "wireName": "secretReference",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--session-pcc",
+          "wireName": "sessionPcc",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "setup-links"
+      ],
+      "verb": "complete",
+      "httpMethod": "POST",
+      "path": "/setup-links/current/complete",
+      "summary": "Complete a setup link",
+      "description": "Completes a single-use setup link with the card the card page has just stored: the body carries the link's `token`, names that card (`paymentMethodId`) and echoes the exact statement the page showed, which must still be the link's. No card number travels on this route, and the token never travels in the path. Whoever holds the token may complete the link; a link for a personal card also needs its owner signed in, with their session as the request's `Authorization`, which is why the token is in the body. The card is then authorized to whom the link names: the advisor who made it, its trip, or its owner. Errors: 401 ERROR_INVALID_TOKEN for a session that does not verify; 403 COMMERCE_PERSONAL_CARD_AUTHENTICATION_REQUIRED for a personal card's link completed by anyone but its signed-in owner; 409 COMMERCE_PAYMENT_METHOD_CONSENT_CHANGED when the statement changed since the page showed it; 409 COMMERCE_PAYMENT_METHOD_LINK_ADVISOR_MISSING for an advisor's link whose advisor is no longer an active advisor of the agency; 409 COMMERCE_PROVIDER_CARD_SCOPE_INVALID for a card not stored with this link, or a link that is missing, expired or revoked; 409 COMMERCE_PAYMENT_METHOD_LINK_CONSUMED for a link already completed with another card.",
+      "confirmation": "Complete a setup link. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--consent-accepted",
+          "wireName": "consentAccepted",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            true
+          ]
+        },
+        {
+          "flag": "--consent-copy",
+          "wireName": "consentCopy",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The statement the person accepted: the link's consentCopy exactly as the card page showed it. The server refuses the completion when it is no longer the link's statement."
+        },
+        {
+          "flag": "--payment-method-id",
+          "wireName": "paymentMethodId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--token",
+          "wireName": "token",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The link's token, as `token` in the answer that made it and after `#capability=` in its url. It is the link's credential: it never travels in a path or a query string."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "setup-links"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/setup-links",
+      "summary": "Create a setup link",
+      "description": "Makes a link where a card is saved, on the agency's pay page: a client's card authorized to the advisor who asks (ADVISOR, emailed to recipientEmail when given), the caller's own card (USER) or a trip's (TRIP). Its token and url are answered only here, and the same Idempotency-Key answers the same link while it is active. Errors: 403 COMMERCE_TRIP_PAYMENT_METHOD_FORBIDDEN for a trip the caller cannot reach or a caller who may not ask the agency's travelers for a card; 400 COMMERCE_CARD_LINK_TARGET_REQUIRED for an ADVISOR link with neither a trip nor a traveler; 404 COMMERCE_TRAVELER_NOT_FOUND for a traveler who is not on the trip or not at the agency; 409 COMMERCE_PAYMENT_METHOD_LINK_REPLACED when the link this key made was replaced.",
+      "confirmation": "Create a setup link. This may delete or overwrite what is there.",
+      "flags": [],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "setup-links"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/setup-links/current",
+      "summary": "Get a setup link",
+      "description": "Reads a live setup link before the card page shows consent: the exact statement the person accepts, when the link expires, and what completing it grants. The link is the one whose token the request carries as the Bearer (`Authorization: Bearer payment-link.…`), never in the path: whoever holds the token may read it. Errors: 401 ERROR_AUTHENTICATION_REQUIRED without a link token; 404 COMMERCE_PAYMENT_METHOD_LINK_NOT_FOUND for a link that is missing, expired or revoked, or whose advisor is no longer an active advisor of the agency.",
+      "flags": [],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "shared-favorites"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/shared-favorites/{shareId}",
+      "summary": "Get a shared list of saved places",
+      "description": "Answers a shared list of saved places, newest first, with its owner's first name and photo. Needs no token: the link's id (shareId) is the only credential, and it stops working the moment its owner stops sharing. Errors: 404 FAVORITES_SHARE_NOT_FOUND for an unknown, malformed or revoked link.",
+      "flags": [
+        {
+          "flag": "--share-id",
+          "wireName": "shareId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "split-plans"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/split-plans",
+      "summary": "Create a split plan",
+      "description": "Creates a commission split plan with its rules, which never change (to change shares or the markup, create another plan and assign it from a day). SHARE rules split money received; a MARKUP rule sets the rate Nicer charges over a net-rate hotel's price (15 % when no plan sets one). Agency admins and Nicer staff. Answers the plan. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 409 COMMISSION_SPLIT_PLAN_EXISTS for a name the company already uses; 422 COMMISSION_SPLIT_INVALID for rules that do not add up; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--rules",
+          "wireName": "rules",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "split-plans",
+        "members"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/split-plans/{splitPlanId}/members/{userId}",
+      "summary": "End a split plan assignment",
+      "description": "Takes the assignee off the plan from the day given in `effectiveFrom` and answers the assignment ended (`object` `split_plan_assignment`, `deleted` true) with the assignee's id as `id`, since an assignment has none of its own. Agency admins and Nicer staff. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND when the assignee is not on that plan; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "End a split plan assignment. This deletes it.",
+      "flags": [
+        {
+          "flag": "--split-plan-id",
+          "wireName": "splitPlanId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--assignee-kind",
+          "wireName": "assigneeKind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "COMPANY",
+            "ADVISOR",
+            "MEMBER"
+          ]
+        },
+        {
+          "flag": "--effective-from",
+          "wireName": "effectiveFrom",
+          "in": "query",
+          "required": true,
+          "type": "date"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "split-plans",
+        "members"
+      ],
+      "verb": "update",
+      "httpMethod": "PUT",
+      "path": "/split-plans/{splitPlanId}/members/{userId}",
+      "summary": "Assign a split plan",
+      "description": "Applies the plan from a day to an advisor (by default), to the company itself (`assigneeKind: COMPANY`, the user id being the company's name) or, for Nicer staff, to a member agency the host hosts that day (`MEMBER`). An advisor's own plan answers before the company's, the markup and each share on their own. Agency admins and Nicer staff. Answers the assignment. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a split plan the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Assign a split plan. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--split-plan-id",
+          "wireName": "splitPlanId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--user-id",
+          "wireName": "userId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--assignee-kind",
+          "wireName": "assigneeKind",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "COMPANY",
+            "ADVISOR",
+            "MEMBER"
+          ]
+        },
+        {
+          "flag": "--effective-from",
+          "wireName": "effectiveFrom",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "statements",
+        "adjustments"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/adjustments",
+      "summary": "Add an adjustment to a statement",
+      "description": "Adds a credit or a debit to an OPEN or PENDING_APPROVAL statement: the unit amount times the quantity, with a description. Agency admins and finance staff. Answers the statement. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMISSION_STATEMENT_STATUS for a statement that is not open or pending approval; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--description",
+          "wireName": "description",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "CREDIT",
+            "DEBIT"
+          ]
+        },
+        {
+          "flag": "--quantity",
+          "wireName": "quantity",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--unit-amount-minor",
+          "wireName": "unitAmountMinor",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "statements",
+        "adjustments"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/statements/{statementId}/adjustments/{adjustmentId}",
+      "summary": "Remove an adjustment from a statement",
+      "description": "Removes an adjustment from an OPEN or PENDING_APPROVAL statement and answers its id (`object` `statement_adjustment`, `deleted` true). Agency admins and finance staff. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement or adjustment the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Remove an adjustment from a statement. This deletes it.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--adjustment-id",
+          "wireName": "adjustmentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "approve",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/approve",
+      "summary": "Approve a statement",
+      "description": "Approves a statement and releases its earnings: it becomes payable. A negative total, or one under the payee's minimum payout, is carried to the next statement. Agency admins and finance staff. Answers the statement. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMISSION_STATEMENT_STATUS for a statement that is not pending approval; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Approve a statement. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements",
+        "attachments"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/attachments",
+      "summary": "Attach a document to a statement",
+      "description": "Adds a document, such as a payment's receipt, to a statement of any status but VOID and answers the attachment (`object` `attachment`) with `upload`, the presigned PUT its file goes through. Agency admins and finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--content-type",
+          "wireName": "contentType",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "application/pdf",
+            "image/jpeg",
+            "image/png",
+            "message/rfc822",
+            "text/csv",
+            "text/plain",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ]
+        },
+        {
+          "flag": "--file-name",
+          "wireName": "fileName",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--label",
+          "wireName": "label",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--sha256",
+          "wireName": "sha256",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--size-bytes",
+          "wireName": "sizeBytes",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "close",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/close",
+      "summary": "Close a statement",
+      "description": "Sends an OPEN statement to approval (PENDING_APPROVAL); a worker renders its PDF. Agency admins and finance staff. Answers the statement. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_STATUS for a statement that is not open; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/statements/{statementId}",
+      "summary": "Get a statement",
+      "description": "One statement with a page of its lines (100 by default, at most 500; nextPage reads the next), each with the booking it was earned on, its adjustments and notes, its payout, a link to its PDF signed for minutes, and the actions the caller may run. An advisor reads only their own. Every staff read is audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/statements",
+      "summary": "List statements",
+      "description": "The company's payee statements, newest cycle first (25 a page by default, at most 100, keyset-paged by cycle date; send nextPage as page): number, payee, cycle date and period, status, earnings, adjustments and total. Advisors see their own; agency admins every payee of the company; finance staff any company, audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "flags": [
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--from",
+          "wireName": "from",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-id",
+          "wireName": "payeeId",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payee-kind",
+          "wireName": "payeeKind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ADVISOR",
+            "COMPANY"
+          ]
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--to",
+          "wireName": "to",
+          "in": "query",
+          "required": false,
+          "type": "date"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "mark-paid",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/mark-paid",
+      "summary": "Mark a statement paid",
+      "description": "Records that an APPROVED statement was paid outside Nicer (a check, a wire, another system) in one step: the day, optionally how and a reference. It becomes PAID with its payout and journal. Agency admins and finance staff. Answers the statement. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_ALREADY_PAID once a payout run holds it; 409 COMMISSION_STATEMENT_STATUS for a statement that is not approved; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Mark a statement paid. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--method",
+          "wireName": "method",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "CHECK",
+            "MANUAL"
+          ]
+        },
+        {
+          "flag": "--paid-on",
+          "wireName": "paidOn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "statements",
+        "notes"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/notes",
+      "summary": "Add a note to a statement",
+      "description": "Adds a note in Markdown to a statement, at any time. The payee may add notes; agency admins and finance staff too. Answers the statement. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--body-markdown",
+          "wireName": "bodyMarkdown",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "recompute",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/recompute",
+      "summary": "Recompute a statement",
+      "description": "Picks again the earnings an OPEN or PENDING_APPROVAL statement's period covers, then a worker closes it again. Agency admins and finance staff. Answers the statement. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMISSION_STATEMENT_STATUS for a statement that is not open or pending approval; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "reopen",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/reopen",
+      "summary": "Reopen a statement",
+      "description": "Takes a PENDING_APPROVAL statement back to OPEN. Agency admins and finance staff. Answers the statement. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMISSION_STATEMENT_STATUS for a statement that is not pending approval; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "statements"
+      ],
+      "verb": "void",
+      "httpMethod": "POST",
+      "path": "/statements/{statementId}/void",
+      "summary": "Void a statement",
+      "description": "Cancels an unapproved statement, with a reason, and frees its earnings for the next one. Agency admins and finance staff. Answers the statement. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a statement the caller may not see (another company's answers the same); 409 COMMISSION_STATEMENT_FINAL for an approved statement; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Void a statement. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--statement-id",
+          "wireName": "statementId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--reason",
+          "wireName": "reason",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "suppliers",
+        "contacts"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/suppliers/{supplierId}/contacts",
+      "summary": "Add a supplier contact",
+      "description": "Adds a contact (an email or a phone, and its role) to a supplier: the company's own, or, for Nicer staff, one shared with every company. Answers the supplier as the company sees it. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a shared contact added by anyone but staff; 404 ERROR_NOT_FOUND for a supplier the caller may not see (another company's answers the same); 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--email",
+          "wireName": "email",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--notes",
+          "wireName": "notes",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--phone",
+          "wireName": "phone",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--role",
+          "wireName": "role",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "COMMISSIONS",
+            "ACCOUNTING",
+            "RESERVATIONS",
+            "SALES",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--shared",
+          "wireName": "shared",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "suppliers",
+        "contacts"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/suppliers/{supplierId}/contacts/{contactId}",
+      "summary": "Remove a supplier contact",
+      "description": "Removes a contact from a supplier and answers its id (`object` `supplier_contact`, `deleted` true): the company's own contact, or, for Nicer staff, a shared one. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a supplier or contact the caller may not see; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Remove a supplier contact. This deletes it.",
+      "flags": [
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--contact-id",
+          "wireName": "contactId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "suppliers"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/suppliers",
+      "summary": "Create a supplier",
+      "description": "Creates a supplier private to the company (or, for Nicer staff, one in the verified directory with `scope: GLOBAL`). With a Google place id it first answers the supplier that place already names, so a type-ahead miss never creates a duplicate. Answers the supplier as the company sees it. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a GLOBAL supplier created by anyone but staff; 409 COMMISSION_SUPPLIER_EXISTS for a supplier of that identity; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--address",
+          "wireName": "address",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--commission-channel",
+          "wireName": "commissionChannel",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ARC",
+            "BSP",
+            "CHECK",
+            "ACH",
+            "WIRE",
+            "CARD",
+            "STRIPE",
+            "CASH",
+            "HOST_STATEMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--default-commission-bps",
+          "wireName": "defaultCommissionBps",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--default-payment-term-days",
+          "wireName": "defaultPaymentTermDays",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "PROPERTY",
+            "CRUISE_LINE",
+            "TOUR_OPERATOR",
+            "DMC",
+            "AIRLINE",
+            "CAR_RENTAL",
+            "RAIL",
+            "INSURANCE",
+            "TRANSFER",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--latitude",
+          "wireName": "latitude",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--longitude",
+          "wireName": "longitude",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--phone",
+          "wireName": "phone",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--website",
+          "wireName": "website",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--google-place-id",
+          "wireName": "googlePlaceId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--scope",
+          "wireName": "scope",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "GLOBAL",
+            "COMPANY"
+          ]
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "suppliers"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/suppliers/{supplierId}",
+      "summary": "Get a supplier",
+      "description": "One supplier as the company sees it: the shared profile, the company's own terms and contacts, preferred programs, other systems' ids, and what the company booked, received and is owed with it per currency. An advisor gets the production of the bookings attributed to them only. Errors: 404 ERROR_NOT_FOUND for a supplier the caller may not see (another company's answers the same).",
+      "flags": [
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "suppliers"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/suppliers",
+      "summary": "List suppliers",
+      "description": "Type-ahead over Nicer's global supplier directory and the company's own suppliers, best match first, with Sabre Global Property IDs where available: one page of at most 20 (hasMore is always false). When fewer than three fit a query of three characters or more and there is no strong Sabre match, `suggestions` also holds up to five Google places (lodging for PROPERTY, car rental for CAR_RENTAL). Creating a supplier with a suggestion's `googlePlaceId` reuses the supplier that place already names. Google failing or slow (1.5 s) answers no suggestions, never an error. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list.",
+      "flags": [
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PROPERTY",
+            "CRUISE_LINE",
+            "TOUR_OPERATOR",
+            "DMC",
+            "AIRLINE",
+            "CAR_RENTAL",
+            "RAIL",
+            "INSURANCE",
+            "TRANSFER",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "suppliers"
+      ],
+      "verb": "merge",
+      "httpMethod": "POST",
+      "path": "/suppliers/{supplierId}/merge",
+      "summary": "Merge a supplier",
+      "description": "Merges the supplier in the path into another: its commission items, remittances and contacts move over and it is kept as MERGED. Agency admins merge the company's own suppliers, Nicer staff global ones. Answers the supplier as the company sees it. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a supplier the caller may not see (another company's answers the same); 409 COMMISSION_MERGE_TARGET_INVALID unless both suppliers are active, different and the caller's to merge; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Merge a supplier. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--into-supplier-id",
+          "wireName": "intoSupplierId",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "suppliers"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/suppliers/{supplierId}",
+      "summary": "Update a supplier",
+      "description": "Changes the profile fields sent on a supplier, over the `updatedAt` read; the others keep their values and null clears an optional one. Agency admins change the company's own suppliers, Nicer staff the global directory. Answers the supplier as the company sees it. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract or one that changes nothing; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a supplier the caller may not see (another company's answers the same); 409 COMMISSION_RECORD_CHANGED for a supplier changed since it was read; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--address",
+          "wireName": "address",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--commission-channel",
+          "wireName": "commissionChannel",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ARC",
+            "BSP",
+            "CHECK",
+            "ACH",
+            "WIRE",
+            "CARD",
+            "STRIPE",
+            "CASH",
+            "HOST_STATEMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--default-commission-bps",
+          "wireName": "defaultCommissionBps",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--default-payment-term-days",
+          "wireName": "defaultPaymentTermDays",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--kind",
+          "wireName": "kind",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PROPERTY",
+            "CRUISE_LINE",
+            "TOUR_OPERATOR",
+            "DMC",
+            "AIRLINE",
+            "CAR_RENTAL",
+            "RAIL",
+            "INSURANCE",
+            "TRANSFER",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--latitude",
+          "wireName": "latitude",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--longitude",
+          "wireName": "longitude",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--phone",
+          "wireName": "phone",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--website",
+          "wireName": "website",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--expected-updated-at",
+          "wireName": "expectedUpdatedAt",
+          "in": "body",
+          "required": true,
+          "type": "date-time"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
         "tasks"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/crm/tasks",
+      "path": "/tasks",
       "summary": "Add a task",
-      "description": "Adds one task about one traveler (travelerId) or one trip (travelersTripId), assigned to the caller unless assignedUserId says otherwise, and publishes crm.task-changed.v1 with action CREATED. Answers the task, named after what it is about (travelerName, or tripName with associatedTripItineraryId). To add the tasks of one of the agency's task templates to a trip, apply the template instead (POST /crm/task-templates/{templateId}/apply). Requires an Idempotency-Key header: a retry with the same key and body answers the same task. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not write about, 409 CRM_IDEMPOTENCY_CONFLICT for a key used with another body.",
+      "description": "Adds one task about one traveler (travelerId) or one trip (travelersTripId), assigned to the caller unless assignedUserId says otherwise, and publishes crm.task-changed.v1 with action CREATED. Answers the task, named after what it is about (travelerName, or tripName with associatedTripItineraryId). To add the tasks of one of the agency's task templates to a trip, apply the template instead (POST /tasks/templates/{templateId}/apply). Use an Idempotency-Key to replay safely: a retry with the same key and body answers the same task. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not write about, 409 CRM_IDEMPOTENCY_CONFLICT for a key used with another body.",
       "flags": [
         {
           "flag": "--assigned-user-id",
@@ -7127,22 +8976,18 @@ export const table: CommandTable = {
           "description": "The trip (TT…) the task is about. Required unless travelerId is sent; never both."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "tasks"
       ],
       "verb": "delete",
       "httpMethod": "DELETE",
-      "path": "/crm/tasks/{taskId}",
+      "path": "/tasks/{taskId}",
       "summary": "Delete a task",
-      "description": "Deletes a task for good, taking it off its assignee's list and its day's reminders, and publishes crm.task-changed.v1 with action DELETED. Answers the task's id with deleted set to true; deleting it again answers 404. To close a task that was done, mark it completed with PUT /crm/tasks/{taskId} instead. Errors: 404 ERROR_ITEM_NOT_FOUND for a task there is not, or about a traveler or trip the caller may not see.",
+      "description": "Deletes a task for good, taking it off its assignee's list and its day's reminders, and publishes crm.task-changed.v1 with action DELETED. Answers the task's id with deleted set to true; deleting it again answers 404. To close a task that was done, mark it completed with PATCH /tasks/{taskId} instead. Errors: 404 ERROR_ITEM_NOT_FOUND for a task there is not, or about a traveler or trip the caller may not see.",
       "confirmation": "Delete a task. This deletes it.",
       "flags": [
         {
@@ -7153,21 +8998,18 @@ export const table: CommandTable = {
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "tasks"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/crm/tasks",
+      "path": "/tasks",
       "summary": "List tasks",
-      "description": "Lists open tasks of exactly one of: the caller (assignedUserId=me), another person (their user id, for an admin), one traveler (travelerId) or one trip (travelersTripId). completed=true lists the done ones instead. 50 a page unless limit says otherwise, each page soonest first and the undated last; send the answer's nextToken back to read the next page, until it is null. Each task names what it is about: travelerName, or tripName with the trip's associatedTripItineraryId. Errors: 400 ERROR_INVALID_QUERY for none or more than one of assignedUserId, travelerId and travelersTripId, a value out of range or a nextToken of another list; 403 ERROR_UNAUTHORIZED for another person's tasks unless the caller is an admin; 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not see.",
+      "description": "Lists open tasks of exactly one of: the caller (assignedUserId=me), another person (their user id, for an admin), one traveler (travelerId) or one trip (travelersTripId). completed=true lists the done ones instead. 50 a page unless limit says otherwise, each page soonest first and the undated last; set page to the answer's nextPage to read the next page, until it is null. Each task names what it is about: travelerName, or tripName with the trip's associatedTripItineraryId. Errors: 400 ERROR_INVALID_QUERY for none or more than one of assignedUserId, travelerId and travelersTripId, a value out of range or a page token from another list; 403 ERROR_UNAUTHORIZED for another person's tasks unless the caller is an admin; 404 ERROR_ITEM_NOT_FOUND for a traveler or trip the caller may not see.",
       "flags": [
         {
           "flag": "--assigned-user-id",
@@ -7194,12 +9036,12 @@ export const table: CommandTable = {
           "description": "How many tasks a page holds, 1 to 100; 50 when left out."
         },
         {
-          "flag": "--next-token",
-          "wireName": "nextToken",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "The nextToken of the page before, to read the next one; left out for the first page."
+          "description": "Pass nextPage from the previous response to continue."
         },
         {
           "flag": "--traveler-id",
@@ -7218,19 +9060,54 @@ export const table: CommandTable = {
           "description": "A trip's tasks (TT…). Send exactly one of assignedUserId, travelerId and travelersTripId."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
+        "tasks",
+        "templates"
+      ],
+      "verb": "apply",
+      "httpMethod": "POST",
+      "path": "/tasks/templates/{templateId}/apply",
+      "summary": "Apply a task template to a trip",
+      "description": "Applies one of the agency's task templates (templateId from GET /agency/settings, taskTemplates) to a trip: each step of the template becomes a task of the trip, dated its offsetDays from the trip's start, end or creation (undated when the trip lacks that date), with origin TEMPLATE, all written at once. Every task is assigned to the caller, to assignedUserId, or with assignedUserId null to the trip's advisor. Publishes crm.task-changed.v1 with action CREATED for each task, and answers them all, in the template's order, with nextPage null. The caller must be the trip's advisor of record or an agency admin. Use an Idempotency-Key to replay safely: a retry with the same key and body answers the same tasks. Errors: 400 ERROR_BODY_VALIDATION, 400 CRM_TASK_TEMPLATE_NOT_FOUND for a template the agency does not have, 404 ERROR_ITEM_NOT_FOUND for a trip the caller may not write about, 409 CRM_IDEMPOTENCY_CONFLICT for a key used with another body, and for a template already applied to the trip.",
+      "flags": [
+        {
+          "flag": "--template-id",
+          "wireName": "templateId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--assigned-user-id",
+          "wireName": "assignedUserId",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The user id of the advisor or admin every task goes to. Left out, the caller; null, the trip's advisor, or nobody when the trip has none."
+        },
+        {
+          "flag": "--travelers-trip-id",
+          "wireName": "travelersTripId",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The trip (TT…) the tasks are for. Each task is dated from the trip's start, end or creation, as its step says."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
         "tasks"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/tasks/{taskId}",
+      "httpMethod": "PATCH",
+      "path": "/tasks/{taskId}",
       "summary": "Update a task",
       "description": "Changes a task: its title, notes, date or assignee, or marks it done. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
       "flags": [
@@ -7282,21 +9159,18 @@ export const table: CommandTable = {
           "description": "What to do, in a few words: 1 to 255 characters once trimmed."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/crm/travelers",
+      "path": "/travelers",
       "summary": "Add a traveler",
-      "description": "Adds a traveler to the agency, with or without a Nicer account, and returns it. Only the legal name is required. The new traveler is the caller's; an admin may assign another advisor. The answer always includes possibleDuplicates, the travelers who may be the same person (same email, phone, or name and birth date), so the caller can merge them: finding them is part of adding one, at up to four reads. expand takes the same members as GET /crm/travelers/{travelerId}; on a new traveler they are empty, and asking for them costs no read. Requires an Idempotency-Key header: a retry with the same key and the same body and expand answers the first result. Errors: 400 ERROR_BODY_VALIDATION, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 400 INVALID_HEADERS or INVALID_IDEMPOTENCY_KEY, 409 CRM_IDEMPOTENCY_CONFLICT for a key reused with another body or expand.",
+      "description": "Adds a traveler to the agency, with or without a Nicer account, and returns it. Only the legal name is required. The new traveler is the caller's; an admin may assign another advisor. The answer always includes possibleDuplicates, the travelers who may be the same person (same email, phone, or name and birth date), so the caller can merge them: finding them is part of adding one, at up to four reads. expand takes the same members as GET /travelers/{travelerId}; on a new traveler they are empty, and asking for them costs no read. Use an Idempotency-Key to replay safely: a retry with the same key and the same body and expand answers the first result. Errors: 400 ERROR_BODY_VALIDATION, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 400 INVALID_HEADERS or INVALID_IDEMPOTENCY_KEY, 409 CRM_IDEMPOTENCY_CONFLICT for a key reused with another body or expand.",
       "flags": [
         {
           "flag": "--expand",
@@ -7472,20 +9346,16 @@ export const table: CommandTable = {
           "description": "Which of the agency's advisors see the traveler; the agency's default when absent."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "delete",
       "httpMethod": "DELETE",
-      "path": "/crm/travelers/{travelerId}",
+      "path": "/travelers/{travelerId}",
       "summary": "Erase a traveler",
       "description": "Erases a traveler for good: their profile, documents, dates, relationships, notes, tasks, trips and timeline. Bookings already made keep their own copy of the travelers in commerce. To keep the traveler but hide them, archive them instead (isArchived on update). Answers the traveler's id with deleted set to true. Admins only. Errors: 403 ERROR_UNAUTHORIZED, 404 ERROR_ITEM_NOT_FOUND.",
       "confirmation": "Erase a traveler. This deletes it.",
@@ -7498,21 +9368,18 @@ export const table: CommandTable = {
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/crm/travelers/{travelerId}",
-      "summary": "Get a traveler",
-      "description": "Returns one traveler. Without expand the answer is the traveler's own fields, read in one call. expand adds members, comma-separated, each at the cost of its own reads, all read at the same time: profile (the travel profile, one read), documents (travel documents with their full numbers, one read), importantDates (one read), relationships (up to two reads: the links, then the related travelers' names), trips (one read) and possibleDuplicates (up to four reads: one lookup per email, phone and name with birth date, then the travelers found, among those the caller may see). Ask only for the members you show. Errors: 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for a traveler the caller may not see.",
+      "path": "/travelers/{travelerId}",
+      "summary": "Get traveler",
+      "description": "Reads a CRM traveler in the selected agency. The caller must be able to see the traveler. Expand adds the requested sections. Unknown and hidden travelers return the same 404. Errors: 400 ERROR_INVALID_QUERY for an expand name that is not a section; 404 ERROR_ITEM_NOT_FOUND for a traveler that does not exist or that the caller may not see.",
       "flags": [
         {
           "flag": "--traveler-id",
@@ -7530,21 +9397,18 @@ export const table: CommandTable = {
           "description": "The members to add to the answer, comma-separated, e.g. profile,documents. Without it the answer has none of them. Each member costs its own database reads, and the members asked for are read at the same time: profile, documents, importantDates and trips one read each; relationships up to two (the links, then the related travelers' names); possibleDuplicates up to four (one per email, phone and name with birth date the traveler has, then the travelers found). Ask only for what you show. A name that is not a member is 400 ERROR_INVALID_QUERY."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "import",
       "httpMethod": "POST",
-      "path": "/crm/travelers/import",
+      "path": "/travelers/import",
       "summary": "Import travelers",
-      "description": "Adds up to 200 travelers in one call, for example from a spreadsheet. A row whose email or phone belongs to a traveler of the agency is MATCHED, not duplicated; each row reports its own outcome. Requires an Idempotency-Key header. Errors: 400 ERROR_BODY_VALIDATION, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "description": "Adds up to 200 travelers in one call, for example from a spreadsheet. A row whose email or phone belongs to a traveler of the agency is MATCHED, not duplicated; each row reports its own outcome. Send an Idempotency-Key if you need to retry the request. Errors: 400 ERROR_BODY_VALIDATION; 403 ERROR_UNAUTHORIZED for a traveler; 409 CRM_IDEMPOTENCY_CONFLICT.",
       "flags": [
         {
           "flag": "--rows",
@@ -7554,22 +9418,18 @@ export const table: CommandTable = {
           "type": "json"
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
-      "verb": "invitation",
+      "verb": "invite",
       "httpMethod": "POST",
-      "path": "/crm/travelers/{travelerId}/invitation",
+      "path": "/travelers/{travelerId}/invitations",
       "summary": "Invite a traveler",
-      "description": "Invites the traveler by email or SMS: to create a Nicer account (ACCOUNT), or to fill their own profile from a link that works for 14 days without an account (PROFILE_FORM). When they sign up, their account is linked to this traveler. Requires an Idempotency-Key header: a retry with the same key answers the first invitation, without its profileFormToken, which Nicer keeps only as a hash. Errors: 400 CRM_INVITATION_NO_CHANNEL when the traveler has no email or phone for the channel, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "description": "Invites the traveler by email or SMS: to create a Nicer account (ACCOUNT), or to fill their own profile from a link that works for 14 days without an account (PROFILE_FORM). When they sign up, their account is linked to this traveler. Use an Idempotency-Key to replay safely: a retry with the same key answers the first invitation, without its profileFormToken, which Nicer keeps only as a hash. Errors: 400 CRM_INVITATION_NO_CHANNEL when the traveler has no email or phone for the channel, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_IDEMPOTENCY_CONFLICT.",
       "flags": [
         {
           "flag": "--traveler-id",
@@ -7601,29 +9461,26 @@ export const table: CommandTable = {
           ]
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/crm/travelers",
-      "summary": "List or search travelers",
-      "description": "Lists the agency's travelers by name, 50 a page. An advisor sees the travelers they serve (scope=COMPANY adds the ones the agency shares with every advisor); an admin sees them all, or one advisor's with assignedAdvisorUserId. q matches the start of any word of the name, the email or the phone; tag, stage, isArchived and segmentId narrow the list. total counts the whole list, or is null for a search or a segment with dates. Errors: 400 ERROR_INVALID_QUERY.",
+      "path": "/travelers",
+      "summary": "List travelers in a selected view",
+      "description": "Lists CRM travelers in the selected agency. The required view chooses the caller's served portfolio, that portfolio plus agency-shared travelers, or the agency roster. The agency view is for agency admins and Nicer staff. userId finds a linked account within the same view. Follow nextPage with the same view and filters. Errors: 400 ERROR_INVALID_QUERY for an unknown parameter or value, a view other than portfolio, visible or agency, advisorId without view=agency, or a page token of another list; 403 ERROR_UNAUTHORIZED for a traveler, or for the agency view without being an agency admin; 404 ERROR_ITEM_NOT_FOUND for a segmentId the agency does not have.",
       "flags": [
         {
-          "flag": "--assigned-advisor-user-id",
-          "wireName": "assignedAdvisorUserId",
+          "flag": "--advisor-id",
+          "wireName": "advisorId",
           "in": "query",
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "Filter the agency view by the advisor who serves the traveler."
         },
         {
           "flag": "--is-archived",
@@ -7640,11 +9497,12 @@ export const table: CommandTable = {
           "type": "number"
         },
         {
-          "flag": "--next-token",
-          "wireName": "nextToken",
+          "flag": "--page",
+          "wireName": "page",
           "in": "query",
           "required": false,
-          "type": "string"
+          "type": "string",
+          "description": "The nextPage value from the previous response."
         },
         {
           "flag": "--q",
@@ -7652,17 +9510,6 @@ export const table: CommandTable = {
           "in": "query",
           "required": false,
           "type": "string"
-        },
-        {
-          "flag": "--scope",
-          "wireName": "scope",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "COMPANY",
-            "MINE"
-          ]
         },
         {
           "flag": "--segment-id",
@@ -7697,23 +9544,33 @@ export const table: CommandTable = {
           "in": "query",
           "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--view",
+          "wireName": "view",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "values": [
+            "portfolio",
+            "visible",
+            "agency"
+          ],
+          "description": "Portfolio is the caller's served travelers. Visible adds agency-shared travelers. Agency requires an administrator."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "travelers"
       ],
       "verb": "merge",
       "httpMethod": "POST",
-      "path": "/crm/travelers/{travelerId}/merge",
+      "path": "/travelers/{travelerId}/merge",
       "summary": "Merge a duplicate into a traveler",
-      "description": "Merges duplicateTravelerId into this traveler and returns the traveler that stays: it keeps its values, fills its empty fields from the duplicate and takes its documents, notes, tasks, relationships, trips and account; the duplicate is removed and its id answers as this one. Without expand the answer is the traveler's own fields; expand adds members exactly as on GET /crm/travelers/{travelerId}, read once the merge is done. Requires an Idempotency-Key header: a retry with the same key, duplicate and expand answers the first result. Errors: 400 CRM_MERGE_SAME_TRAVELER, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for either traveler, 409 CRM_IDEMPOTENCY_CONFLICT.",
+      "description": "Merges duplicateTravelerId into this traveler and returns the traveler that stays: it keeps its values, fills its empty fields from the duplicate and takes its documents, notes, tasks, relationships, trips and account; the duplicate is removed and its id answers as this one. Without expand the answer is the traveler's own fields; expand adds members exactly as on GET /travelers/{travelerId}, read once the merge is done. Use an Idempotency-Key to replay safely: a retry with the same key, duplicate and expand answers the first result. Errors: 400 CRM_MERGE_SAME_TRAVELER, 400 ERROR_INVALID_QUERY for an expand name that is not a member, 404 ERROR_ITEM_NOT_FOUND for either traveler, 409 CRM_IDEMPOTENCY_CONFLICT.",
       "confirmation": "Merge a duplicate into a traveler. This may delete or overwrite what is there.",
       "flags": [
         {
@@ -7740,22 +9597,56 @@ export const table: CommandTable = {
           "description": "The traveler's id in the CRM, e.g. TRV01JD4Q9W0Y5X3M2K8B7N6P4R1T."
         }
       ],
-      "headers": [
-        "Idempotency-Key",
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
+        "travelers",
+        "timeline"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/travelers/{travelerId}/timeline",
+      "summary": "List a traveler's timeline",
+      "description": "Returns what happened to one traveler (travelerId), newest first: changes in the CRM, notes and tasks, trips, bookings, payments, invitations, emails and itineraries sent. Each entry has its type, a one-line summary and the ids it is about in data, never the values that changed. 50 a page unless limit says otherwise; set page to the answer's nextPage to read the next page, until it is null. Errors: 400 ERROR_INVALID_QUERY for a limit out of range or a page token from another list; 404 ERROR_ITEM_NOT_FOUND for a traveler the caller may not see.",
+      "flags": [
+        {
+          "flag": "--traveler-id",
+          "wireName": "travelerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "How many entries a page holds, 1 to 100; 50 when left out."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Pass nextPage from the previous response to continue."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
         "travelers"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/travelers/{travelerId}",
+      "httpMethod": "PATCH",
+      "path": "/travelers/{travelerId}",
       "summary": "Update a traveler",
-      "description": "Replaces the sections of a traveler the body names and returns the traveler as it is now. Send the revision you read: a traveler changed since answers 409 CRM_REVISION_CONFLICT. An omitted section is kept, null clears it, and a list replaces the stored one; relationships are written on both travelers, and documents is the whole list of travel documents to keep. Only admins change the advisors. Without expand the answer is the traveler's own fields, with no read beyond the one that checks the traveler; expand adds members exactly as on GET /crm/travelers/{travelerId}, each read once the change is saved. Errors: 400 ERROR_BODY_VALIDATION (a documentId or dateId that is not the traveler's included), 400 ERROR_INVALID_QUERY for an expand name that is not a member, 400 CRM_RELATED_TRAVELER_NOT_FOUND, 403 ERROR_UNAUTHORIZED for an advisor changing the advisors, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_REVISION_CONFLICT.",
+      "description": "Replaces the sections of a traveler the body names and returns the traveler as it is now. Send the revision you read: a traveler changed since answers 409 CRM_REVISION_CONFLICT. An omitted section is kept, null clears it, and a list replaces the stored one; relationships are written on both travelers, and documents is the whole list of travel documents to keep. Only admins change the advisors. Without expand the answer is the traveler's own fields, with no read beyond the one that checks the traveler; expand adds members exactly as on GET /travelers/{travelerId}, each read once the change is saved. Errors: 400 ERROR_BODY_VALIDATION (a documentId or dateId that is not the traveler's included), 400 ERROR_INVALID_QUERY for an expand name that is not a member, 400 CRM_RELATED_TRAVELER_NOT_FOUND, 403 ERROR_UNAUTHORIZED for an advisor changing the advisors, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_REVISION_CONFLICT.",
       "confirmation": "Update a traveler. This may delete or overwrite what is there.",
       "flags": [
         {
@@ -7996,2333 +9887,39 @@ export const table: CommandTable = {
           "description": "Which of the agency's advisors see the traveler."
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": true
     },
     {
       "segments": [
-        "crm",
         "trips"
       ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/crm/trips/{travelersTripId}",
-      "summary": "Get a trip's travelers",
-      "description": "Returns the trip as a CrmTrip with its travelers: who travels on it, the PRIMARY traveler first, each with the details a checkout needs, and the trip's sales stage, primary traveler, traveler count, itinerary and the revision PUT /crm/trips/{travelersTripId} sends back. The trip's staff (its advisor of record and the agency's admins) and the trip's own members signed in may read it; a payment link never does. Staff read every traveler's documents; a traveler on the trip reads only their own and those of the relatives they fill in for (a child, spouse or partner without an account of their own), and every other companion comes back with no documents. A trip the CRM keeps nothing of yet answers revision 0 and salesStage null. Errors: 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or that the caller may not read.",
+      "verb": "archive",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/archive",
+      "summary": "Archive a trip",
+      "description": "Archives the trip for the caller only and answers the trip as they now see it (archived true). Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it, and nothing of the trip changes (no revision, no event). Calling it again changes nothing. The caller must be on the trip (a traveler on it, its advisor of record, or an admin of its agency added to it) and be able to see it. Restore it with trips.unarchive. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a deleted trip, or one the caller may not see or is not on; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
         }
       ],
-      "headers": [
-        "x-nicer-company"
-      ],
+      "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "crm",
         "trips"
       ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/crm/trips",
-      "summary": "List the sales pipeline",
-      "description": "Lists the agency's trips by sales stage, soonest first and undated trips last: an advisor's own trips, or for an admin every trip or one advisor's (assignedAdvisorUserId). salesStage keeps one column of the pipeline, NONE the trips without a stage; left out, the list runs stage by stage. Each trip is a CrmTrip without travelers: its primary traveler's id and name, how many travel on it, its itinerary and the revision PUT /crm/trips/{travelersTripId} needs. GET /crm/trips/{travelersTripId} answers who travels on one. 50 a page unless limit says otherwise; send the answer's nextToken back to read the next page, until it is null. The agency's advisors and admins may list. Errors: 400 ERROR_INVALID_QUERY for an unknown parameter, a limit out of range, a salesStage outside the pipeline or a nextToken of another list; 403 ERROR_UNAUTHORIZED for a traveler.",
-      "flags": [
-        {
-          "flag": "--assigned-advisor-user-id",
-          "wireName": "assignedAdvisorUserId",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Admins: only this advisor's trips, by user id. An advisor always lists their own trips."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "description": "How many trips a page holds, 1 to 100; 50 when left out."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the page before, to read the next one; left out for the first page."
-        },
-        {
-          "flag": "--sales-stage",
-          "wireName": "salesStage",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKED",
-            "COMPLETED",
-            "INQUIRY",
-            "LOST",
-            "PLANNING",
-            "PROPOSAL",
-            "TRAVELING",
-            "NONE"
-          ],
-          "description": "One column of the pipeline: a sales stage, or NONE for the trips without one. Left out, every trip, stage by stage."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "crm",
-        "trips",
-        "travelers"
-      ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/crm/trips/{travelersTripId}/travelers",
-      "summary": "Add a traveler to a trip",
-      "description": "Puts one existing traveler of the agency on the trip with their part in it, and leaves the trip's other travelers as they are. Nobody is messaged. A traveler already on the trip is left as they are, so the same call again changes nothing and answers the same trip. A trip keeps at most 20 travelers and one PRIMARY. Only the trip's advisor or an agency admin adds a traveler, one they may see in the CRM. Returns the trip with its travelers as GET /crm/trips/{travelersTripId} does; the addition publishes crm.trip-updated.v1. Errors: 400 ERROR_BODY_VALIDATION, also for a trip with 20 travelers already or a second PRIMARY; 404 ERROR_ITEM_NOT_FOUND for a trip or a traveler the caller may not see; 409 CRM_REVISION_CONFLICT only when other changes to the trip kept landing through three tries.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--relationship",
-          "wireName": "relationship",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "BILLING_CONTACT",
-            "PAYER",
-            "PRIMARY",
-            "TRAVELER"
-          ],
-          "description": "The traveler's part in the trip; PRIMARY is the traveler the trip is for."
-        },
-        {
-          "flag": "--traveler-id",
-          "wireName": "travelerId",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The traveler's id in the CRM (TRV…)."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "crm",
-        "trips"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/crm/trips/{travelersTripId}",
-      "summary": "Update a trip's travelers or sales stage",
-      "description": "Keeps exactly the travelers in the body and moves the trip to salesStage, if the trip is still at the revision sent, and answers the trip with its travelers as GET /crm/trips/{travelersTripId} does, at the next revision. A traveler on the trip left out of travelers leaves it, and stays among the agency's travelers; a body without travelers leaves the list as it is. A traveler sent as a participant, as a checkout collects them, is found by email or phone or added to the agency; a traveler added that way stays the agency's even if the trip's own change then fails. The trip's staff (its advisor of record and the agency's admins) and its members signed in may update its travelers; only staff move its sales stage. The change publishes crm.trip-updated.v1 with the sections it changed. Errors: 400 ERROR_BODY_VALIDATION, also for a body with neither travelers nor salesStage; 403 ERROR_UNAUTHORIZED for a member moving the sales stage; 404 ERROR_ITEM_NOT_FOUND for a trip the caller may not read, or a traveler they may not name; 409 CRM_REVISION_CONFLICT when the trip changed since it was read: read it again.",
-      "flags": [
-        {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--revision",
-          "wireName": "revision",
-          "in": "body",
-          "required": true,
-          "type": "number",
-          "description": "The trip's revision as read; a change made since answers 409 CRM_REVISION_CONFLICT."
-        },
-        {
-          "flag": "--sales-stage",
-          "wireName": "salesStage",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKED",
-            "COMPLETED",
-            "INQUIRY",
-            "LOST",
-            "PLANNING",
-            "PROPOSAL",
-            "TRAVELING"
-          ],
-          "description": "The sales stage to move the trip to. Only the trip's staff, its advisor or an agency admin, may send it."
-        },
-        {
-          "flag": "--travelers",
-          "wireName": "travelers",
-          "in": "body",
-          "required": false,
-          "type": "json",
-          "description": "Every traveler to keep on the trip, up to 20: one on the trip left out leaves it, and one sent twice keeps the part sent last."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "cruises"
-      ],
-      "verb": "sso-url",
-      "httpMethod": "POST",
-      "path": "/cruises/sso-url",
-      "summary": "Get a cruise booking sign-on link",
-      "description": "Signs in to the cruise booking partner with Nicer's own credentials and answers a single sign-on link that opens its booking tool as the caller. Any signed-in person may call it. The body is accepted but ignored: the program is fixed and userId is never read. When the partner fails, the answer is a 500 error.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/favorites",
-      "summary": "Remove a saved place",
-      "description": "Removes a saved place from the caller's list. Removing a place that is not saved succeeds too, so a double tap never errors.",
-      "confirmation": "Remove a saved place. This deletes it.",
-      "flags": [
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "values": [
-            "HOTEL",
-            "ACTIVITY"
-          ]
-        },
-        {
-          "flag": "--reference",
-          "wireName": "reference",
-          "in": "query",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/favorites",
-      "summary": "List the caller's saved places",
-      "description": "Returns the places the caller saved, newest first, optionally narrowed to one kind. Always the caller's own list — there is no way to read another user's.",
-      "flags": [
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "HOTEL",
-            "ACTIVITY"
-          ]
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites",
-        "share"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/favorites/share",
-      "summary": "Stop sharing the caller's saved list",
-      "description": "Stops sharing the caller's saved list: the link stops working at once, and sharing again creates a new one. Idempotent.",
-      "confirmation": "Stop sharing the caller's saved list. This deletes it.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites",
-        "share"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/favorites/share",
-      "summary": "Get the caller's shared list link",
-      "description": "Returns the link id of the caller's shared list and the photo it greets with, or nulls when they are not sharing it.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites",
-        "share"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/favorites/share",
-      "summary": "Share the caller's saved list",
-      "description": "Shares the caller's saved list through a link and returns its id. One link per person: sharing again returns the same link, with the greeting name and photo refreshed. Anyone with the link can read the list.",
-      "flags": [
-        {
-          "flag": "--avatar-url",
-          "wireName": "avatarUrl",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "favorites",
-        "shared"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/favorites/shared/{shareId}",
-      "summary": "Get a shared saved list",
-      "description": "Returns a shared saved list, newest first, with its owner's first name and photo. Reachable without a token: the link id is the only credential, and it stops working the moment its owner stops sharing.",
-      "flags": [
-        {
-          "flag": "--share-id",
-          "wireName": "shareId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "favorites"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/favorites",
-      "summary": "Save a place",
-      "description": "Saves a place for the caller, or refreshes its snapshot when it is already saved — saving twice never creates a second entry.",
-      "flags": [
-        {
-          "flag": "--activity",
-          "wireName": "activity",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--city",
-          "wireName": "city",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--country",
-          "wireName": "country",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--image-url",
-          "wireName": "imageUrl",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--latitude",
-          "wireName": "latitude",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--longitude",
-          "wireName": "longitude",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--name",
-          "wireName": "name",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--rate-codes",
-          "wireName": "rateCodes",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--star-rating",
-          "wireName": "starRating",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--kind",
-          "wireName": "kind",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "HOTEL",
-            "ACTIVITY"
-          ]
-        },
-        {
-          "flag": "--reference",
-          "wireName": "reference",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "admin",
-        "hosts"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/admin/hosts",
-      "summary": "List booking-site hostnames",
-      "description": "Every agency hostname on the platform (booking sites, portals and Pay), for support, filtered by app and status when they are sent. Nicer staff only.",
-      "flags": [
-        {
-          "flag": "--app",
-          "wireName": "app",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "BOOKING",
-            "PORTAL",
-            "PAY"
-          ]
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "values": [
-            "PENDING_DNS",
-            "ISSUING",
-            "ACTIVE",
-            "FAILED_DNS",
-            "FAILED_CERT",
-            "REMOVING"
-          ]
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "admin",
-        "user"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/admin/user/{id}",
-      "summary": "Change a member's settings or role in an agency",
-      "description": "Changes a person's membership in the agency the request acts for (x-nicer-company): the settings noLeads, bookingAccessEnabled, hasAdvisorPortalAccess and isTestUser, and the role, between advisor and admin. It never changes the person's account, their contact details or their memberships in other agencies. Only the agency's admins and Nicer staff may call it, and staff must name the agency. The legacy company-level superadmin membership is Nicer staff's: only staff change its settings, and its role stays. The agency always keeps at least one admin; an admin may change themself under the same rule. A change of role publishes identity.company-member-role-changed.v1, a change of a setting identity.company-member-settings-changed.v1, and turning an advisor's portal access off app.CompanyMember.removed; the person's next token reflects the membership as it now stands. A request that changes nothing writes nothing. Answers the membership as it now stands. Errors: 400 ERROR_MALFORMED_BODY (not JSON), 400 ERROR_BODY_VALIDATION (an unknown field, a value of the wrong type, or nothing to change), 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin changing the legacy superadmin membership), 409 ERROR_IDENTITY_INVALID_ROLE (a role change on the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while this change was made: read it again).",
-      "confirmation": "Change a member's settings or role in an agency. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--booking-access-enabled",
-          "wireName": "bookingAccessEnabled",
-          "in": "body",
-          "required": false,
-          "type": "boolean",
-          "description": "Whether the portal shows the member the agency's flight booking link."
-        },
-        {
-          "flag": "--has-advisor-portal-access",
-          "wireName": "hasAdvisorPortalAccess",
-          "in": "body",
-          "required": false,
-          "type": "boolean",
-          "description": "Whether an advisor may use the agency's portal. Turned off, the advisor's next token no longer carries the agency, and the CRM leaves the travelers they served for an admin to reassign. An admin keeps the agency either way."
-        },
-        {
-          "flag": "--is-test-user",
-          "wireName": "isTestUser",
-          "in": "body",
-          "required": false,
-          "type": "boolean",
-          "description": "Whether this membership is a test account."
-        },
-        {
-          "flag": "--no-leads",
-          "wireName": "noLeads",
-          "in": "body",
-          "required": false,
-          "type": "boolean",
-          "description": "Whether the member is left out when the agency assigns new leads automatically."
-        },
-        {
-          "flag": "--role",
-          "wireName": "role",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "advisor",
-            "admin"
-          ],
-          "description": "The member's role in the agency. A role moves between advisor and admin only."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "agreement"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/agreement",
-      "summary": "Publish an advisor agreement",
-      "description": "Publishes a new version of the advisor agreement of the agency the request acts for, with the text sent: it is numbered after the existing versions, every earlier draft or published version is terminated, and every advisor must sign the new one. Answers the new version. Agency admins and Nicer staff only.",
-      "flags": [
-        {
-          "flag": "--content",
-          "wireName": "content",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "agreement"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/agreement",
-      "summary": "List the published advisor agreements",
-      "description": "Returns the published advisor agreement of the agency the caller acts for, with its text and version; items is empty while the agency has none. Any signed-in member of the agency the request acts for may read it.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "agreement"
-      ],
-      "verb": "sign",
-      "httpMethod": "POST",
-      "path": "/identity/agreement/sign",
-      "summary": "Sign the advisor agreement",
-      "description": "Signs the agency's published agreement for the calling advisor: stores their signature (their name as they typed it), their IP address and the signed PDF. An agreement is signed once. Answers the signature without the IP address or where the PDF is stored. Advisors and admins of the agency the request acts for sign for themselves. Errors: 400 ERROR_ITEM_NOT_FOUND for an agreement the agency does not have, 400 AGREEMENT_NOT_PUBLISHED for a version that is not the published one, 400 AGREEMENT_ALREADY_ACCEPTED when the caller signed it already.",
-      "flags": [
-        {
-          "flag": "--agreement-id",
-          "wireName": "agreementId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--signature",
-          "wireName": "signature",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "agreement",
-        "user"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/agreement/user/{userId}",
-      "summary": "Get a member's agreement signatures",
-      "description": "Lists every agreement version of the active agency with whether the given user signed it, their acceptance and a short-lived link to the signed PDF. Agency admins and Nicer staff only.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site",
-        "hosts"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/booking-site/hosts",
-      "summary": "Add a booking-site hostname",
-      "description": "Adds a Nicer subdomain or a custom domain to the agency's booking site, or to an advisor's site when the agency allows advisor pages. A custom domain may instead open the agency's portal or Pay (`app`), which only its admins add. A custom domain starts in PENDING_DNS with the CNAME target to create. Admins add any hostname for the agency; an advisor adds one only for their own page, while the agency allows advisor pages.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site",
-        "hosts"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/booking-site/hosts/{host}",
-      "summary": "Remove a booking-site hostname",
-      "description": "Removes a hostname. A Nicer subdomain becomes an alias (handles are never released); a custom domain moves to REMOVING while its certificate and delivery setup are deleted. Admins remove any of the agency's hostnames, a portal or Pay domain included; an advisor removes only their own page's, while the agency allows advisor pages.",
-      "confirmation": "Remove a booking-site hostname. This deletes it.",
-      "flags": [
-        {
-          "flag": "--host",
-          "wireName": "host",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site",
-        "hosts"
-      ],
-      "verb": "retry",
-      "httpMethod": "POST",
-      "path": "/identity/booking-site/hosts/{host}/retry",
-      "summary": "Retry a custom domain",
-      "description": "Restarts provisioning of a custom domain that failed (FAILED_DNS or FAILED_CERT), or checks the DNS of one waiting for it (PENDING_DNS) right away instead of at its next poll and answers with what it shows instead of the CNAME in `lastError`. Admins retry any of the agency's custom domains, a portal or Pay domain included; an advisor retries only their own page's, while the agency allows advisor pages.",
-      "flags": [
-        {
-          "flag": "--host",
-          "wireName": "host",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/booking-site",
-      "summary": "Get the booking site",
-      "description": "The active agency's booking site: theme, switches, advisor-pages policy, the link the caller shares, and the agency's hostnames, each with the app it opens (booking site, portal or Pay). Advisors and admins of the agency: an admin sees every hostname and every advisor page, an advisor the agency's booking-site hostnames and their own page's.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site",
-        "pages"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/booking-site/pages/{advisorUserId}",
-      "summary": "Turn an advisor page on or off",
-      "description": "Turns an advisor's own booking page on or off: an advisor their own, while the agency offers advisor pages; an admin any advisor's.",
-      "flags": [
-        {
-          "flag": "--advisor-user-id",
-          "wireName": "advisorUserId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--enabled",
-          "wireName": "enabled",
-          "in": "body",
-          "required": true,
-          "type": "boolean"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "booking-site"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/booking-site",
-      "summary": "Update the booking site",
-      "description": "Updates the active agency's booking-site theme, advisor-pages policy, Nicer subdomain or on/off switch, and answers the booking site as it now stands. branding replaces the whole theme. Agency admins and Nicer staff only.",
-      "confirmation": "Update the booking site. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--advisor-sites",
-          "wireName": "advisorSites",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "flag": "--branding",
-          "wireName": "branding",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--enabled",
-          "wireName": "enabled",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "flag": "--handle",
-          "wireName": "handle",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "company",
-        "agreements"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/company/{companyName}/agreements",
-      "summary": "List agreement signatures",
-      "description": "Lists the agreement acceptances of an agency, each with the signer's name and email and a short-lived link to the signed PDF. Agency admins for their own agency, and Nicer staff for any.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The most signatures a page holds; 1000 when absent."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The nextToken of the previous page, to read the next one."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/company",
-      "summary": "Create an agency",
-      "description": "Creates an agency, active, with the companyName and displayName sent and an optional starting config, makes the caller its first member, and publishes both. Answers the new agency. Nicer staff only. Errors: 400 COMPANY_ALREADY_EXISTS for a companyName already taken.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--config",
-          "wireName": "config",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--display-name",
-          "wireName": "displayName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "company"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/company/{companyName}",
-      "summary": "Get an agency",
-      "description": "Returns an agency's company record: display name, status and configuration (locale, timezone, branding, booking-site switches, and for its admins and Nicer staff the email sending domain). Any active member of the agency, and Nicer staff.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/company",
-      "summary": "List my agencies",
-      "description": "Lists the agencies the caller is an active member of, each with their role in it and its company record, and names the agency the request acts for. The record carries the email sending domain only for the agencies where the caller is an admin; Nicer staff get every agency, each whole.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company",
-        "member"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/company/{companyName}/member/{userId}",
-      "summary": "Remove a member from an agency",
-      "description": "Removes a person from an agency's staff. The membership is kept with status removed, so the person's next token, when it is issued or refreshed, no longer carries the agency, and app.CompanyMember.removed is published, which tells the CRM to leave the travelers they served for an admin to reassign. The person's account, and their memberships in other agencies, are untouched. Only an admin of the agency, or Nicer staff, may call it; staff must name the agency, and companyName in the path must be the agency the request acts for (x-nicer-company). The legacy company-level superadmin membership is Nicer staff's, and only staff remove it. An admin may remove themself unless they are the agency's last admin. Errors: 404 ERROR_ITEM_NOT_FOUND (the person is not an active member of this agency's staff, or the path names another agency), 403 ERROR_DO_NOT_HAVE_PERMISSION (the caller is neither an admin of the agency nor Nicer staff, or an agency admin removing the legacy superadmin membership), 409 ERROR_LAST_ADMIN (the agency would be left without an admin), 409 ERROR_CONDITIONAL_CHECK_FAILED (the membership kept changing while it was removed: read it again).",
-      "confirmation": "Remove a member from an agency. This deletes it.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company",
-        "member"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/company/{companyName}/member/{userId}",
-      "summary": "Get a member's settings",
-      "description": "Returns a person's membership in an agency with the onboarding flags the portal reads: role, status, settings, documents, and whether they must still sign the current agreement, with its text. A person reads their own in the agency they act for; an admin or Nicer staff anyone's there.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company"
-      ],
-      "verb": "switch",
-      "httpMethod": "POST",
-      "path": "/identity/company/{companyName}/switch",
-      "summary": "Switch the active agency",
-      "description": "Makes an agency the one the caller acts for: checks they are an active member with portal access (Nicer staff enter any agency, a suspended one included), writes it as their active company and role on their account and publishes the switch. The portal refreshes its token afterwards. Any signed-in person, for themself. Errors: 400 COMPANY_NOT_AVAILABLE for an agency there is not or one that is suspended, 400 ERROR_UNAUTHORIZED for an agency the caller is not an active member of or whose portal is closed to them.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "company"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/company/{companyName}",
-      "summary": "Update an agency",
-      "description": "Changes the agency's display name and its card: of config, only locale, timezone and the branding's logoUrl, faviconUrl and primaryColor are written, and those three are replaced by what is sent, so one left out is cleared. The rest of the theme, the booking-site switches and the email sending domain are kept: they change through their own routes. Only Nicer staff change status (active or suspended). Publishes the change and answers the agency as it now stands. Agency admins and Nicer staff, for the agency the request acts for only. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a status change by anyone but Nicer staff, 400 ERROR_ITEM_NOT_FOUND for another agency or one there is not.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--config",
-          "wireName": "config",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--display-name",
-          "wireName": "displayName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--status",
-          "wireName": "status",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "active",
-            "suspended"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "company",
-        "users"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/company/users",
-      "summary": "List the agency's team",
-      "description": "Lists the active agency's staff (advisors and admins) with their membership settings, and its pending staff invitations. Agency admins; Nicer staff may name another agency with companyName.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The agency to list, by its companyName. Nicer staff may name any agency; anyone else gets only the agency the request acts for."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "How many roster rows, people and invitations together, a page reads: 30 when absent. Removed members are left out after the read, so a page can hold fewer."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Where the page starts: the nextToken of the previous page."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "email-domain"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/email-domain",
-      "summary": "Remove the email sending domain",
-      "description": "Stops sending from the agency's own domain: its emails come from Nicer's domain again and the domain is removed from the email service, so using it again means setting it and adding its DNS records anew. Answers status NONE. Agency admins only.",
-      "confirmation": "Remove the email sending domain. This deletes it.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "email-domain"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/email-domain",
-      "summary": "Get the email sending domain",
-      "description": "The agency's own email sending domain: the DKIM records to add at its DNS provider and whether the email service has verified them. Asks the email service again while the domain is pending. Agency admins only.",
-      "flags": [],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "email-domain"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/email-domain",
-      "summary": "Set the email sending domain",
-      "description": "Starts sending the agency's emails from its own domain: registers the domain with the email service under a sender identity of the agency's own and returns the three DKIM records to add. Emails keep coming from Nicer's domain until they verify. A different domain replaces the current one; the same domain again changes nothing. Agency admins only.",
-      "confirmation": "Set the email sending domain. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--domain",
-          "wireName": "domain",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "email-preview"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/email-preview/{templateName}",
-      "summary": "Preview a branded email",
-      "description": "Renders one of the agency's traveler emails with its current brand and sample data: subject, sender, Reply-To, HTML and plain text. Agency admins only.",
-      "flags": [
-        {
-          "flag": "--template-name",
-          "wireName": "templateName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity"
-      ],
-      "verb": "email-test",
-      "httpMethod": "POST",
-      "path": "/identity/email-test",
-      "summary": "Send a test email",
-      "description": "Sends one of the agency's traveler emails, with its brand and sample data, to the caller's own email address. Agency admins only.",
-      "flags": [
-        {
-          "flag": "--template-name",
-          "wireName": "templateName",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "hotel-confirmation",
-            "flight-confirmation",
-            "car-rental-confirmation",
-            "payment-receipt",
-            "card-request",
-            "itinerary-shared",
-            "trip-invitation",
-            "sign-in-code",
-            "hold-pending",
-            "payment-declined",
-            "booking-cancelled",
-            "welcome-traveler",
-            "traveler-profile-request"
-          ]
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "flag"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/flag",
-      "summary": "List my feature flags",
-      "description": "Returns the feature flags that apply to the caller (their own, their active agency's and the global ones), one per flag, with a true value winning. Any signed-in person, for themself.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "invitations",
-        "registration"
-      ],
-      "verb": "accept",
-      "httpMethod": "POST",
-      "path": "/identity/invitations/registration/accept",
-      "summary": "Accept a portal invitation after email OTP verification",
-      "description": "Accepts a portal invitation for the signed-in person after their email or phone was verified with a one-time code: records their name and acceptance of the terms and makes them a member of the inviting agency with the invited role.",
-      "flags": [
-        {
-          "flag": "--invitation-id",
-          "wireName": "invitationId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--contact-type",
-          "wireName": "contactType",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "values": [
-            "email",
-            "phone"
-          ]
-        },
-        {
-          "flag": "--verification-reference",
-          "wireName": "verificationReference",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The `registrationVerification` the sign-up challenge returned; with the signed-in session it proves the caller verified the contact with a one-time code."
-        },
-        {
-          "flag": "--given-name",
-          "wireName": "givenName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--family-name",
-          "wireName": "familyName",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--terms-accepted",
-          "wireName": "termsAccepted",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            true
-          ]
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "invitations",
-        "registration"
-      ],
-      "verb": "lookup",
-      "httpMethod": "POST",
-      "path": "/identity/invitations/registration/lookup",
-      "summary": "Find the portal invitation for a contact the caller verified",
-      "description": "Tells the invitation sign-up page which agency and role a current portal invitation is for, once the signed-in invitee has verified that email or phone number with a one-time code. A contact the caller has not verified gets the same `available: false` as one with no invitation.",
-      "flags": [
-        {
-          "flag": "--email",
-          "wireName": "email",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--phone-number",
-          "wireName": "phoneNumber",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--invitation-id",
-          "wireName": "invitationId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--verification-reference",
-          "wireName": "verificationReference",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The `registrationVerification` the sign-up challenge returned; with the signed-in session it proves the caller verified the contact with a one-time code."
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "invite"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/identity/invite",
-      "summary": "Invite a person to the agency's staff",
-      "description": "Invites a person to the staff of the agency the request acts for, as an advisor or an admin (role), by email, phoneNumber, givenName and familyName, and sends them the invitation unless sendMessage is false. A person who already has a staff account joins the agency at once instead, with the role sent, and the answer is that membership with alreadyMember true; otherwise the answer is the pending invitation. Travelers are invited from the CRM (POST /crm/travelers/{travelerId}/invitation), and a contact that belongs to a traveler's account is refused with 409 ERROR_USER_IS_TRAVELER unless that account was opened from a staff invitation. A body that fails the schema, such as one with another role or with no phone, email or name, is refused with 400 ERROR_BODY_VALIDATION. Agency admins only; only Nicer staff name another agency with companyName.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--email",
-          "wireName": "email",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--family-name",
-          "wireName": "familyName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--given-name",
-          "wireName": "givenName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--metadata",
-          "wireName": "metadata",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--phone-number",
-          "wireName": "phoneNumber",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--role",
-          "wireName": "role",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "values": [
-            "advisor",
-            "admin"
-          ]
-        },
-        {
-          "flag": "--send-message",
-          "wireName": "sendMessage",
-          "in": "body",
-          "required": false,
-          "type": "boolean",
-          "default": true
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "invite"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/{userId}/invite/{inviteId}",
-      "summary": "Cancel a staff invitation",
-      "description": "Cancels a pending staff invitation of the acting agency and frees its email and phone lookup rows when nothing else uses them. An admin cancels any of the agency's; anyone else only one they sent. Answers the invitation as it was.",
-      "confirmation": "Cancel a staff invitation. This deletes it.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--invite-id",
-          "wireName": "inviteId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "invite"
-      ],
-      "verb": "resend",
-      "httpMethod": "POST",
-      "path": "/identity/invite/resend",
-      "summary": "Resend a staff invitation",
-      "description": "Sends a pending staff invitation of the agency the request acts for again, found by the email or the phoneNumber it went to, and gives it seven more days; at most four times. Agency admins only. Errors: 400 ERROR_MALFORMED_BODY without an email or a phone number, 400 ERROR_BODY_VALIDATION for a body that is not an object or a contact that is not text, 404 ERROR_ITEM_NOT_FOUND without a pending staff invitation for it that the caller may resend, 403 ERROR_UNAUTHORIZED for a caller who is not an admin, 409 ERROR_INVITE_RESEND_LIMIT_EXCEEDED past the fourth time.",
-      "flags": [
-        {
-          "flag": "--email",
-          "wireName": "email",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "description": "The email the invitation went to; it wins over phoneNumber."
-        },
-        {
-          "flag": "--phone-number",
-          "wireName": "phoneNumber",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "description": "The phone the invitation went to, when it went by text."
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "join",
-        "registration"
-      ],
-      "verb": "status",
-      "httpMethod": "POST",
-      "path": "/identity/join/registration/status",
-      "summary": "Check a paid application using its private browser reference",
-      "description": "Tells the Join page whether a paid application, found by its private browser reference, is ready to register, still pending or expired; once it is ready, registrationUrl is the address where the applicant registers. Anyone holding the reference may call it, without a token.",
-      "flags": [
-        {
-          "flag": "--reference",
-          "wireName": "reference",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "member",
-        "search"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/member/search",
-      "summary": "Search the agency's advisors",
-      "description": "Searches the active agency's advisors and admins by part of their name, email, phone, username or id and returns their names and avatars, led by the agency's AI assistant user. Any signed-in caller with an active agency.",
-      "flags": [
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--text",
-          "wireName": "text",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "onboarding",
-        "status"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/onboarding/status",
-      "summary": "Get my onboarding status",
-      "description": "Returns the caller's onboarding status at the agency they act for, computed on read: profile complete, documents uploaded, the current agreement signed and when, onboarding completed and the Join fee paid. Any signed-in person, for themself, at the agency the request acts for.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "public",
-        "company"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/public/company/{companyName}",
-      "summary": "Get an agency's public profile",
-      "description": "Returns an agency's display name, booking-site theme and addresses (its booking site, portal and Pay, on its own domains once live) to anyone, for the Pay page and booking site that paint the agency and link to its other apps before anyone signs in. Anyone may call it, without a token. Errors: 404 ERROR_ITEM_NOT_FOUND for an agency there is not.",
-      "flags": [
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "public",
-        "site"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/public/site/{host}",
-      "summary": "Resolve a booking site",
-      "description": "Resolves a live hostname to the app it opens (booking site, portal or Pay), its agency, theme, addresses and, on a booking site, its advisor. With `ref`, a booking site also returns that advisor's card when they are an active member of the site's agency. Anyone may call it, without a token; the answer is cached at the edge.",
-      "flags": [
-        {
-          "flag": "--host",
-          "wireName": "host",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--ref",
-          "wireName": "ref",
-          "in": "query",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "referral"
-      ],
-      "verb": "claim",
-      "httpMethod": "POST",
-      "path": "/identity/referral/claim",
-      "summary": "Claim a booking-site referral",
-      "description": "Links the signed-in traveler to the referring advisor of a booking site when the traveler has no deliberate advisor yet; a traveler who already has one is never moved. result says what happened, and companyChanged that the session must be refreshed before the next call. Any signed-in person, for themself.",
-      "flags": [
-        {
-          "flag": "--host",
-          "wireName": "host",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--ref",
-          "wireName": "ref",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "referrals"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/{userId}/referrals",
-      "summary": "List a person's referrals",
-      "description": "Lists the people someone referred to the agency the request acts for: those they invited who joined (type User) and their invitations not accepted yet (type Invite), each with its date and name. Pages with limit and nextToken. Advisors and admins read their own; an admin also those of an active member of the agency, and Nicer staff anyone's. Errors: 400 ERROR_UNAUTHORIZED for someone else's referrals the caller may not read.",
-      "flags": [
-        {
-          "flag": "--user-id",
-          "wireName": "userId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "How many rows a page reads: 1000 when absent. The agency and where apply after the read, so a page can hold fewer."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Where the page starts: the nextToken of the previous page."
-        },
-        {
-          "flag": "--order-by",
-          "wireName": "orderBy",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "ASC, the default, reads the rows in ascending order; any other value in descending order."
-        },
-        {
-          "flag": "--where",
-          "wireName": "where",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Which rows to keep, on top of the agency the request acts for. A condition is field:operator:value with eq, neq, gt, gte, lt, lte, like, beginsWith, exists, inq or between (inq and between take values joined by |), several of one object joined by commas; and(…;…) and or(…;…) combine them. Example: type:eq:User."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "user"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/identity/user/{id}",
-      "summary": "Close an account",
-      "description": "Closes a person's account everywhere: marks it deleted, removes their sign-in, frees their email and phone number, and publishes their removal from every agency they worked for, which leaves the travelers they served there for its admins to reassign. Answers the account as it was marked. A person may close their own account; an agency admin only the account of someone who belongs to the agency the request acts for and to no other; Nicer staff anyone's. Errors: 403 ERROR_UNAUTHORIZED for an account the caller may not close.",
-      "confirmation": "Close an account. This deletes it.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "user"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/identity/user/{id}",
-      "summary": "Get a person's profile",
-      "description": "Returns a person's profile by user id. Anyone, signed in or not, gets their name, avatar, biography and Instagram, as a shared itinerary shows the advisor behind it. Their email, phone, agency and role go only to the person themself, to Nicer staff, and to the advisors and admins of an agency the person is an active member of.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "user"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/user",
-      "summary": "Get my account",
-      "description": "Returns the signed-in person's own account profile: names, contact, avatar, biography, location, time zone, and the agency and role of their last switch.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "user"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/identity/user",
-      "summary": "Update my account",
-      "description": "Changes the signed-in person's own account: givenName, familyName, email, biography, calendarUrl, instagram, location, zoneinfo and tourProgress; companyName, only as the agency the request acts for; and their bookingAccessEnabled and onboardingCompleted settings at that agency, which need it to be named (403 ERROR_DO_NOT_HAVE_PERMISSION otherwise). A new email is also the one they sign in with, in every agency. Any other field, or a value of the wrong type, is refused with 400 ERROR_BODY_VALIDATION. Answers the account as it now stands. Any signed-in person, for their own account only.",
-      "flags": [
-        {
-          "flag": "--biography",
-          "wireName": "biography",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--calendar-url",
-          "wireName": "calendarUrl",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--company-name",
-          "wireName": "companyName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--email",
-          "wireName": "email",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--booking-access-enabled",
-          "wireName": "bookingAccessEnabled",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "flag": "--family-name",
-          "wireName": "familyName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--given-name",
-          "wireName": "givenName",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--instagram",
-          "wireName": "instagram",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--location",
-          "wireName": "location",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--onboarding-completed",
-          "wireName": "onboardingCompleted",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "flag": "--tour-progress",
-          "wireName": "tourProgress",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--zoneinfo",
-          "wireName": "zoneinfo",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "identity",
-        "users"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/identity/users",
-      "summary": "List the agency's people",
-      "description": "Lists people of the agency the request acts for, a page at a time with limit and nextToken; hasMore says whether another page follows. An admin gets the agency's users, each with their membership settings there, and its pending invitations in items; an advisor gets the accounts of the travelers they serve at the agency. For an admin, the where and fields query parameters narrow the rows and the fields each one carries. Advisors and admins only. Errors: 400 ERROR_UNAUTHORIZED for any other caller.",
-      "flags": [
-        {
-          "flag": "--fields",
-          "wireName": "fields",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "For an admin: the attributes each row carries, comma-separated, where a dotted path reaches inside one. type, userId, companyName, invitedBy and tenantId come too where the row has them, and so do a person's settings in the agency whenever they are a member. A person is listed only with a fullName of two or more characters, so fields without fullName list invitations alone."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "How many rows a page reads: 30 when absent, at most 500 for an advisor. Filters apply after the read, so a page can hold fewer."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Where the page starts: the nextToken of the previous page."
-        },
-        {
-          "flag": "--order-by",
-          "wireName": "orderBy",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "For an admin: ASC, the default, reads the rows in ascending order; any other value in descending order."
-        },
-        {
-          "flag": "--where",
-          "wireName": "where",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "For an admin: which rows to keep. A condition is field:operator:value with eq, neq, gt, gte, lt, lte, like, beginsWith, exists, inq or between (inq and between take values joined by |), several of one object joined by commas; and(…;…) and or(…;…) combine them. Example: and(deleted:neq:true;role:eq:advisor)."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "identity",
-        "users"
-      ],
-      "verb": "resolve",
-      "httpMethod": "POST",
-      "path": "/identity/users/resolve",
-      "summary": "Get the names of users",
-      "description": "Returns the names and avatars of up to 200 users by id, with the agency's AI assistant user first when its id is among them. Only the caller and the people who share an active agency with them are resolved (anyone for Nicer staff); the other ids are left out, as unknown ones are.",
-      "flags": [
-        {
-          "flag": "--user-ids",
-          "wireName": "userIds",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "many": true
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "internova"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/internova/{internovaId}",
-      "summary": "Get a preferred hotel",
-      "description": "Returns one hotel of the preferred hotel programs (program SELECT or CURATED), as the nightly catalog sync stores it, with an absolute URL for each photo. Any signed-in person may call it. Errors: 404 ERROR_ITEM_NOT_FOUND when no hotel has that id.",
-      "flags": [
-        {
-          "flag": "--internova-id",
-          "wireName": "internovaId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "internova"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/internova",
-      "summary": "List preferred hotels",
-      "description": "Lists the hotels of the preferred hotel programs (program SELECT or CURATED) as the nightly catalog sync stores them, filtered by the encoded `where` tree the portal sends, reduced to the attributes in `fields` (comma-separated), 10 a page unless `limit` says otherwise, with `nextToken` the page number counted from 0. The answer carries the page's items, `nextToken` and `prevToken` (null at either end), the total count (`countHotel`), the number of pages (`countPages`) and how many items it shows (`showing`). Reads the whole catalog on every call. Any signed-in person may call it.",
-      "flags": [
-        {
-          "flag": "--fields",
-          "wireName": "fields",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The attributes to keep on each hotel, comma-separated; a dotted path (hotelDetails.ratingNumber) keeps that part of an attribute. type is always kept. Every attribute when absent."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Hotels a page: its leading digits, at least 1. 10 when absent or not a number."
-        },
-        {
-          "flag": "--next-token",
-          "wireName": "nextToken",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The page to answer, counted from 0: the nextToken or prevToken of another page. The first page when absent or not a number."
-        },
-        {
-          "flag": "--where",
-          "wireName": "where",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "The filter tree: and(…;…) and or(…;…) groups around field:operator:value conditions joined by commas, each value URL-encoded and a list of values joined by |. Operators: eq (also an unknown or missing one), neq, lt, lte, gt, gte, inq, between, like (every value a substring of the attribute, or a member of a list attribute), beginsWith and exists. Every hotel when absent."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "maintenance-tasks"
-      ],
-      "verb": "send-email",
-      "httpMethod": "POST",
-      "path": "/maintenance-tasks/send-email",
-      "summary": "Send an advisor's welcome email",
-      "description": "With type welcome-email-advisor, sends the advisor welcome email to userId, an advisor of the caller's company, once per advisor however often it is asked; the join app calls it after sign-up. The reservation-confirmation-email type is retired and always answers 410 BOOKING_EMAIL_RETIRED.",
-      "flags": [],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "search",
-        "carriers"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/search/carriers",
-      "summary": "Search airlines",
-      "description": "Airlines by name, IATA or ICAO code from the travel reference, ranked with exact codes first. Airlines that stopped flying are left out. Anonymous calls share one budget across the search routes, 600 per hour per IP; a valid bearer token lifts it.",
-      "flags": [
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "description": "An airline name, or its IATA or ICAO code."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 10,
-          "description": "Maximum airlines after ranking."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "search",
-        "flights"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/search/flights/{flightNumber}",
-      "summary": "Look up a flight by number",
-      "description": "Resolves a flight number and a date to its scheduled legs, with airports from the travel reference, so a flight can be added to an itinerary without running a full search. Anonymous calls share one budget across the search routes, 600 per hour per IP; a valid bearer token lifts it.",
-      "flags": [
-        {
-          "flag": "--flight-number",
-          "wireName": "flightNumber",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--date",
-          "wireName": "date",
-          "in": "query",
-          "required": true,
-          "type": "date",
-          "description": "Departure date, YYYY-MM-DD."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "search",
-        "places"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/search/places/{placeId}",
-      "summary": "Get place details",
-      "description": "The full record of one place from a places search: every image, amenities, description and reference data. Use it when creating a segment; the list is intentionally light. Anonymous calls share one budget across the search routes, 600 per hour per IP; a valid bearer token lifts it.",
-      "flags": [
-        {
-          "flag": "--place-id",
-          "wireName": "placeId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "search",
-        "places"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/search/places",
-      "summary": "Search places",
-      "description": "Search hotels, cities, airports and places by text. Hotels come from the Smith and shared catalogs first, then Google; cities and airports from the travel reference. Anonymous calls share one budget across the search routes, 600 per hour per IP; a valid bearer token lifts it. `Accept: text/event-stream` streams ranked snapshots as sources finish.",
-      "flags": [
-        {
-          "flag": "--q",
-          "wireName": "q",
-          "in": "query",
-          "required": true,
-          "type": "string",
-          "description": "Free text: a hotel, city, airport or venue name."
-        },
-        {
-          "flag": "--kinds",
-          "wireName": "kinds",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Comma-separated kinds to return: hotel, city, airport, place. All kinds when omitted."
-        },
-        {
-          "flag": "--type",
-          "wireName": "type",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Google place type filter for `place` results, for example restaurant or tourist_attraction."
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 10,
-          "description": "Maximum items after ranking."
-        },
-        {
-          "flag": "--photos",
-          "wireName": "photos",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 0,
-          "description": "Photos per item in the list. The place details resource carries the full album."
-        }
-      ],
-      "headers": [
-        "Accept"
-      ],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "stripe-support"
-      ],
-      "verb": "webhook",
-      "httpMethod": "POST",
-      "path": "/stripe-support/webhook",
-      "summary": "Receive payment processor events",
-      "description": "Receives Stripe's event notifications: verifies the Stripe-Signature header over the raw body with the webhook secret and publishes each event on the event bus. Answers 400 when the payload or the signature is missing or does not verify.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "tokenization"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/tokenization",
-      "summary": "Tokenize a sealed card",
-      "description": "Opens a card envelope the checkout sealed in the browser to the card intake key, validates the card and stores it encrypted, and answers its brand, last four digits and payment method id. Any signed-in person may call it: commerce authorizes the card for them before the envelope is opened. The same handler serves `POST /tokenization/payment-link` for a payment-link session.",
-      "flags": [
-        {
-          "flag": "--sealed",
-          "wireName": "sealed",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        },
-        {
-          "flag": "--payment-method-id",
-          "wireName": "paymentMethodId",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--save-method",
-          "wireName": "saveMethod",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "flag": "--save-only",
-          "wireName": "saveOnly",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "tokenization",
-        "intake-key"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/tokenization/intake-key",
-      "summary": "Card intake public key",
-      "description": "Returns the public key the checkout seals card data to before calling the tokenization routes, with the algorithm and key id the envelope must carry. Cacheable for an hour. Anyone may call it, without a token: the key is public.",
-      "flags": [],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "tour-viator",
-        "destinations"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/tour-viator/destinations",
-      "summary": "Search tour destinations",
-      "description": "Text search over the activities provider destinations, optionally bounded by a radius, used to anchor an activity search to a place.",
-      "flags": [
-        {
-          "flag": "--query",
-          "wireName": "query",
-          "in": "query",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--radius-km",
-          "wireName": "radiusKm",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--limit",
-          "wireName": "limit",
-          "in": "query",
-          "required": false,
-          "type": "number"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "tour-viator",
-        "products"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/tour-viator/products",
-      "summary": "Search tours and activities",
-      "description": "Searches the the activities provider catalogue for tours and activities and returns them already shaped as itinerary activity segments, with paging and the currency the prices are quoted in.",
-      "flags": [
-        {
-          "flag": "--currency",
-          "wireName": "currency",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "default": "USD"
-        },
-        {
-          "flag": "--dates",
-          "wireName": "dates",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--destination-id",
-          "wireName": "destinationId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--filters",
-          "wireName": "filters",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--pagination",
-          "wireName": "pagination",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        },
-        {
-          "flag": "--sort",
-          "wireName": "sort",
-          "in": "body",
-          "required": false,
-          "type": "json"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "tour-viator",
-        "products"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/tour-viator/products/{productCode}",
-      "summary": "Get a tour or activity",
-      "description": "Returns one the activities provider product by its product code, shaped as an itinerary activity segment. Because the provider's detail call carries no pricing, pass the price seen in search results to have it preserved on the segment.",
-      "flags": [
-        {
-          "flag": "--product-code",
-          "wireName": "productCode",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "travelers-trip"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/travelers-trip",
+      "path": "/trips",
       "summary": "Create a trip",
-      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it. Any signed-in person may call it.",
+      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it. Any signed-in person may call it. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid trip, dates in the past or out of order, or a staff caller without companyName and advisorId; 400 ERROR_COMPANY_REQUIRED for an advisor or admin with no agency selected; 403 ERROR_ADVISOR_NOT_IN_COMPANY for an advisorId that is not an active advisor or admin of the agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a primaryTravelerUserId without an account, an agency other than the one selected, or a traveler choosing an advisor who does not serve them.",
       "flags": [
         {
           "flag": "--assigned-advisor-user-id",
@@ -10379,6 +9976,13 @@ export const table: CommandTable = {
           "required": false,
           "type": "boolean",
           "default": false
+        },
+        {
+          "flag": "--requires-share-token",
+          "wireName": "requiresShareToken",
+          "in": "body",
+          "required": false,
+          "type": "boolean"
         },
         {
           "flag": "--is-itinerary-visible",
@@ -10509,20 +10113,41 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip"
+        "trips"
       ],
       "verb": "get",
       "httpMethod": "GET",
-      "path": "/travelers-trip/{travelersTripId}",
+      "path": "/trips/{tripId}",
       "summary": "Get a trip",
-      "description": "Returns a single trip with its destinations, dates, travelers and the ids of the itinerary and conversation attached to it. `status` is derived on read from the trip dates and whether anything has been booked yet, so it is always current. Readable by the people on the trip, its advisor of record, the admins of the agency that owns it and Nicer staff; anyone else is refused (ERROR_UNAUTHORIZED), whatever the id.",
+      "description": "Reads a trip summary in the selected agency. A traveler can read trips they belong to. The trip ID and its issued itinerary ID use the same authorization. The default response is the full trip summary. Add segments or travelers with expand, then select response paths with fields. Traveler summaries contain the CRM traveler ID and trip relationship. Errors: 400 ERROR_INVALID_PARAMETER for a missing or overlong id; 400 ERROR_INVALID_QUERY for an unknown expand or field; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist, is deleted, or that the caller may not read, and for an itinerary id of another trip.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--expand",
+          "wireName": "expand",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "segments",
+            "travelers"
+          ],
+          "many": true,
+          "description": "Add segment or traveler summaries. Repeat expand or separate the values with commas."
+        },
+        {
+          "flag": "--fields",
+          "wireName": "fields",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Comma-separated response paths, including nested array fields such as segments.id. Prefix a path with - to omit it. Select expansions separately with expand."
         }
       ],
       "headers": [],
@@ -10530,39 +10155,53 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip",
-        "header-photos"
+        "trips",
+        "imports"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/header-photos",
-      "summary": "Refresh a trip's header photos",
-      "description": "Gives each destination of the trip a header photo it can show: a destination without a photo, with a place photo that expires, with the old picker's 500 px thumbnail or with a photo the media CDN can no longer serve gets a landscape photo picked for the place, saved on the trip. An advisor's own upload is kept while it loads. Anyone who can see the trip may call it; nothing they send is stored, and the answer is the trip as it is now.",
+      "path": "/trips/{tripId}/imports",
+      "summary": "Upload an itinerary PDF for import",
+      "description": "Starts importing an itinerary PDF: returns a presigned S3 form that the browser posts one PDF of up to 25 MB to. Once it is uploaded, the segments read from the PDF are added to the itinerary (mode merge) or replace its segments (mode replace). Requires the trip's advisor or an admin. Errors: 400 ERROR_BODY_VALIDATION for a mode other than merge or replace; 403 ERROR_DO_NOT_HAVE_PERMISSION for a deleted trip, a trip of another agency than the one selected, or a caller who is neither the trip's advisor of record nor an agency admin; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist; 404 TRIP_ITINERARY_NOT_FOUND for a trip without its itinerary.",
+      "confirmation": "Upload an itinerary PDF for import. This may delete or overwrite what is there.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
+        },
+        {
+          "flag": "--mode",
+          "wireName": "mode",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "merge",
+            "replace"
+          ],
+          "default": "merge"
         }
       ],
       "headers": [],
-      "hasBody": false
+      "hasBody": true
     },
     {
       "segments": [
-        "travelers-trip"
+        "trips",
+        "invitations"
       ],
-      "verb": "invite",
+      "verb": "create",
       "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/invite",
+      "path": "/trips/{tripId}/invitations",
       "summary": "Invite a traveler to a trip",
-      "description": "Invites a travel companion to a trip. A phone number, an email address or a name is enough. A person with a Nicer account joins the trip at once; a person without one becomes a traveler of the agency on the trip in the CRM, and joins the trip when they sign up, so a group can be assembled before everyone has an account. Returns the trip. Anyone who can see the trip may call it: the people on it, its advisor of record, the admins of the agency that owns it and Nicer staff.",
+      "description": "Adds a named person to the trip with a phone number or email when available. A registered traveler joins the trip. An unregistered traveler is linked to the trip after signup. Set notify to send an email or text. Travelers on the trip may invite only when the agency allows it. Limits apply per trip and per recipient. Errors: 400 ERROR_BODY_VALIDATION for a body with none of phone, email or name, an invalid email or phone, a null field, or a trip title over 200 characters for an email; 400 ERROR_CONDITIONAL_CHECK_FAILED for an email or phone of an account that is not a traveler; 400 USER_IDENTITY_ALREADY_INVITED for a person already on the trip; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who may not read the trip, or a traveler when the agency does not allow traveler invitations; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or is deleted; 409 TRIP_REVISION_CONFLICT for a trip changed meanwhile; 429 ERROR_RATE_LIMIT past 30 notified invitations per trip, or five per recipient, in a day.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -10594,6 +10233,14 @@ export const table: CommandTable = {
           "in": "body",
           "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--notify",
+          "wireName": "notify",
+          "in": "body",
+          "required": true,
+          "type": "boolean",
+          "description": "Send an email or text when contact information is available."
         }
       ],
       "headers": [],
@@ -10601,45 +10248,169 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip"
+        "trips",
+        "itinerary"
       ],
-      "verb": "list",
+      "verb": "get",
       "httpMethod": "GET",
-      "path": "/travelers-trip",
-      "summary": "List trips",
-      "description": "Returns one page of the trips the caller belongs to, newest first — 20 by default, at most 100, with `nextToken` for the next page. Travelers see their own trips; advisors and staff see the trips of the company they are signed in to. Each item carries the same derived `status` and `isArchived` as the single-trip endpoint, and trips whose end date has passed are archived as they are listed.",
+      "path": "/trips/{tripId}/itinerary",
+      "summary": "Get a trip itinerary",
+      "description": "Returns an itinerary with each segment once — priced in USD, with its image URLs and the purchase behind it — plus the trip it belongs to and the policies that govern the traveler-facing view. Trip members can open it with a session; anyone else sends a share link's token (trips.shares.create) in X-Nicer-Trip-Share, the tripShare security scheme. Previously issued itinerary IDs still resolve while the itinerary is visible. A segment's commission (`commercialSnapshot`) and the provider's references are answered only to the agency's own advisors and admins and to Nicer staff, and which provider it comes from (`provider`, `metadata.provider`) only to Nicer staff. Errors: 400 ERROR_INVALID_PARAMETER without a trip id; 404 ERROR_ITEM_NOT_FOUND for a trip or itinerary that does not exist; 404 TRIP_ITINERARY_NOT_FOUND for a deleted trip, an itinerary of another trip, or one the caller may not open: neither on the trip nor holding a valid share link, or hidden and read from outside the trip.",
       "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
         {
           "flag": "--fields",
           "wireName": "fields",
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "Comma-separated item fields to return, dotted for nested ones — for example `travelersTripId,tripTitle,destinations.name`; a leading `-` removes a path from what is kept. `nextToken` is always answered. Omitted, an item carries every projected field except the destination photo galleries, which are more than half the body: ask for `destinations.photos` to get them."
+          "description": "Comma-separated response fields to return, dotted for nested ones and applied to every array element — for example `status,tripCost,travelersTrip.tripTitle,itinerary.segments.purchase`. A leading `-` removes a path from what is kept (`itinerary.segments,-itinerary.segments.rate`). Only the reads those fields need are made. Omit for the whole response."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips",
+        "itinerary"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/trips/{tripId}/itinerary",
+      "summary": "Update a trip itinerary",
+      "description": "Send the current itinerary revision to change its status, mode, trip cost, notes or attachments. The update re-synchronizes the trip's start and end dates with the segments. A field left out keeps its stored value; in AUTO mode the trip cost is always the sum of the segments. Requires an advisor. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid change, a null field other than attachments, or without a revision; 403 ERROR_DO_NOT_HAVE_PERMISSION for a traveler, or a caller who is neither the trip's advisor of record nor an agency admin; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist, is deleted, has no itinerary or belongs to another agency than the one selected; 409 TRIP_ITINERARY_CONCURRENT_UPDATE for a revision that is not the current one, or a change made meanwhile.",
+      "confirmation": "Update a trip itinerary. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
         },
         {
-          "flag": "--filter",
-          "wireName": "filter",
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The updatedAt revision from the itinerary last read."
+        },
+        {
+          "flag": "--itinerary",
+          "wireName": "itinerary",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--mode",
+          "wireName": "mode",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "AUTO",
+            "CUSTOM"
+          ],
+          "description": "AUTO sums the segments into the trip cost; CUSTOM keeps tripCost as set. Omit to keep the current mode."
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PROPOSAL",
+            "IN_PROGRESS",
+            "TRAVELING"
+          ]
+        },
+        {
+          "flag": "--trip-cost",
+          "wireName": "tripCost",
+          "in": "body",
+          "required": false,
+          "type": "number",
+          "description": "The trip cost in USD, kept while the mode is CUSTOM. Omit to keep the current cost; in AUTO the cost is always the sum of the segments."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trips"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/trips",
+      "summary": "List trips",
+      "description": "Lists trip summaries from the caller's membership index. Agency admins may select the agency view to page trips of the active agency directly from its index. Filter by title, archive state or status. Continue with the same agency, view, sort and filters. Errors: 400 ERROR_INVALID_QUERY for an unknown parameter or value, a limit outside 1 to 100, or a page from another list or filters; 400 ERROR_COMPANY_REQUIRED for the agency view with no agency selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for the agency view without being an admin of it.",
+      "flags": [
+        {
+          "flag": "--view",
+          "wireName": "view",
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "URL-encoded `field=value` expressions joined by `&`, applied to the page after it is read — for example `status=PROPOSAL&isArchived=false`."
+          "values": [
+            "mine",
+            "agency"
+          ],
+          "description": "Defaults to mine. The agency view requires an agency administrator."
         },
         {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
           "required": false,
-          "type": "string",
-          "description": "Trips per page. Defaults to 20, at most 100."
+          "type": "number"
         },
         {
-          "flag": "--next-token",
-          "wireName": "nextToken",
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
           "in": "query",
           "required": false,
           "type": "string",
-          "description": "Cursor from the previous response. Omit for the first page."
+          "values": [
+            "PROPOSAL",
+            "IN_PROGRESS",
+            "TRAVELING"
+          ]
+        },
+        {
+          "flag": "--archived",
+          "wireName": "archived",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ]
         },
         {
           "flag": "--sort",
@@ -10650,8 +10421,7 @@ export const table: CommandTable = {
           "values": [
             "asc",
             "desc"
-          ],
-          "description": "Order by creation time. Defaults to newest first."
+          ]
         }
       ],
       "headers": [],
@@ -10659,26 +10429,318 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip"
+        "trips",
+        "offers"
       ],
-      "verb": "toggle-archive",
+      "verb": "create",
       "httpMethod": "POST",
-      "path": "/travelers-trip/{travelersTripId}/toggle-archive",
-      "summary": "Archive or restore a trip",
-      "description": "Archives or restores a trip for the caller only. Archiving hides the trip from their list and their inbox; everyone else on the trip keeps seeing it. Nothing is deleted. Anyone who can see the trip may call it: the people on it, its advisor of record, the admins of the agency that owns it and Nicer staff.",
+      "path": "/trips/{tripId}/itinerary/offers",
+      "summary": "Add a live offer to the itinerary",
+      "description": "Adds a live offer (hotel room, flight or car rental) to the itinerary as a bookable segment: it re-validates the offer with the provider, saves it as a booking selection and writes the segment, in one call. Adding the same offer to the same trip again returns the segment already there. `status` is `OK` with the segment id, or `UNAVAILABLE` when the offer is gone (search again). A Sabre offer with no DK to book with (the advisor has none and the agency has no default DK) is refused with 422 `BOOKING_SABRE_DK_REQUIRED`.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--is-archived",
-          "wireName": "isArchived",
+          "flag": "--group-id",
+          "wireName": "groupId",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Add it among the alternatives of this itinerary slot."
+        },
+        {
+          "flag": "--offer-reference",
+          "wireName": "offerReference",
           "in": "body",
           "required": true,
+          "type": "string",
+          "description": "The live offer: a room's offerReference from getHotelRooms, or a flight's or car rental's offerReference from its search."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trips",
+        "pipeline"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/trips/pipeline",
+      "summary": "List the sales pipeline",
+      "description": "Lists trips in the selected agency, grouped by sales stage. Within a stage, trips are ordered by start date, with undated trips last. Advisors see their trips. Admins can see all trips or filter by assignedAdvisorUserId. Use salesStage=NONE for trips without a stage. Each summary includes the primary traveler, party size, itinerary and revision. The default limit is 50. While hasMore is true, send nextPage as page with the same agency and filters, even after an empty page. An invalid page or query returns 400 ERROR_INVALID_QUERY. Travelers receive 403 ERROR_UNAUTHORIZED.",
+      "flags": [
+        {
+          "flag": "--assigned-advisor-user-id",
+          "wireName": "assignedAdvisorUserId",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Admins: only this advisor's trips, by user id. An advisor always lists their own trips."
+        },
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "How many trips a page holds, 1 to 100; 50 when left out."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "The nextPage from the previous response, for the same caller, agency and filters."
+        },
+        {
+          "flag": "--sales-stage",
+          "wireName": "salesStage",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "BOOKED",
+            "COMPLETED",
+            "INQUIRY",
+            "LOST",
+            "PLANNING",
+            "PROPOSAL",
+            "TRAVELING",
+            "NONE"
+          ],
+          "description": "One column of the pipeline: a sales stage, or NONE for the trips without one. Left out, every trip, stage by stage."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips",
+        "segments"
+      ],
+      "verb": "approve",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/segments/{segmentId}/approve",
+      "summary": "Approve a segment from a shared link",
+      "description": "Marks one segment of a shared itinerary as approved by the traveler, and answers the segment with the itinerary revision it left. Requires itinerary access through a session or a shared link and is rate-limited per IP address. Errors: 404 ERROR_NOT_FOUND for a segment the itinerary does not have.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips",
+        "segments"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/segments",
+      "summary": "Add a trip segment",
+      "description": "Adds one segment to a trip. An omitted segment ID is derived from the content so a repeated add returns the existing segment. Prices use minor currency units. Errors: 400 ERROR_BODY_VALIDATION for a segment that is not valid; 403 ERROR_UNAUTHORIZED for a source document that is neither the caller's nor on this itinerary; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist, is deleted, has no itinerary or belongs to another agency than the one selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither the trip's advisor of record, an agency admin, nor its primary traveler; 409 ERROR_ITEM_ALREADY_EXISTS for a segment id the itinerary already has; 409 TRIP_ITINERARY_CONCURRENT_UPDATE for a revision that is not the current one, or a change made meanwhile.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment",
+          "wireName": "segment",
+          "in": "body",
+          "required": false,
+          "type": "json"
+        },
+        {
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The itinerary revision from the last read or segment write."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trips",
+        "segments"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/trips/{tripId}/segments/{segmentId}",
+      "summary": "Delete a trip segment",
+      "description": "Removes one segment from a trip using the current itinerary revision. Paid, held and booked segments cannot be removed. A segment already gone answers the same deleted shape with the current revision. Errors: 400 ERROR_INVALID_QUERY without a revision; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist, is deleted, has no itinerary or belongs to another agency than the one selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither the trip's advisor of record, an agency admin, nor its primary traveler; 409 ERROR_SEGMENT_LOCKED for a paid, held or booked segment; 409 TRIP_ITINERARY_CONCURRENT_UPDATE for a revision that is not the current one, or a change made meanwhile.",
+      "confirmation": "Delete a trip segment. This deletes it.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "query",
+          "required": true,
+          "type": "string",
+          "description": "The itinerary revision from the last read or segment write."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips",
+        "segments"
+      ],
+      "verb": "select",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/segments/{segmentId}/select",
+      "summary": "Choose an option from a shared link",
+      "description": "Records the traveler's choice among the options offered on a segment of a shared itinerary, and answers the chosen segment with the itinerary revision it left. Requires itinerary access through a session or a shared link and is rate-limited per IP address. Errors: 400 ERROR_BAD_REQUEST for a segment that is not an option of a group; 404 ERROR_NOT_FOUND for a segment the itinerary does not have.",
+      "confirmation": "Choose an option from a shared link. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips",
+        "segments"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/trips/{tripId}/segments/{segmentId}",
+      "summary": "Update a trip segment",
+      "description": "Updates the supplied fields of one trip segment using the current itinerary revision. Send unset with endDateTime to clear that time. Paid, held and booked segments cannot be edited. Errors: 400 ERROR_BODY_VALIDATION for a change that is not valid or without a revision; 400 ERROR_INVALID_REQUEST for a segment the change would leave invalid; 403 ERROR_UNAUTHORIZED for a source document that is neither the caller's nor on this itinerary; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist, is deleted, has no itinerary or belongs to another agency than the one selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is neither the trip's advisor of record, an agency admin, nor its primary traveler, and for a segment the itinerary does not have; 409 ERROR_SEGMENT_LOCKED for a paid, held or booked segment; 409 TRIP_ITINERARY_CONCURRENT_UPDATE for a revision that is not the current one, or a change made meanwhile.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment-id",
+          "wireName": "segmentId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--segment",
+          "wireName": "segment",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The itinerary revision from the last read or segment write."
+        },
+        {
+          "flag": "--unset",
+          "wireName": "unset",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "endDateTime"
+          ],
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "trips"
+      ],
+      "verb": "send",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/send",
+      "summary": "Send an itinerary to travelers",
+      "description": "Emails the itinerary to the travelers and records the delivery, returning the itinerary together with the addresses it went to. Requires an advisor. Up to ten manually entered email addresses per request. Errors: 400 ERROR_BODY_VALIDATION for a body that is not valid, or more than ten or invalid email addresses; 400 ERROR_MISSING_PHONE_NUMBER_OR_EMAIL when neither the primary traveler nor the body has an email address, unless skipNotification is set; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who may not read the trip or is neither its advisor of record nor an agency admin; 403 ERROR_UNAUTHORIZED for anyone but the trip's assigned advisor; 404 ERROR_ITEM_NOT_FOUND for a trip or itinerary that does not exist; 404 TRIP_ITINERARY_NOT_FOUND for a deleted trip, or a hidden itinerary when it would be emailed; 429 ERROR_RATE_LIMIT past ten deliveries with added addresses per itinerary, or five per address, in a day.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--emails",
+          "wireName": "emails",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--skip-notification",
+          "wireName": "skipNotification",
+          "in": "body",
+          "required": false,
           "type": "boolean"
         }
       ],
@@ -10687,17 +10749,38 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "travelers-trip"
+        "trips"
       ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/travelers-trip/{travelersTripId}",
-      "summary": "Update a trip",
-      "description": "Edits a trip in place. Every field is optional; only what you send changes. Moving `tripStartDate` or `tripEndDate` is checked against the segments already in the itinerary, so a date change that would orphan a booked segment is rejected instead of silently breaking the trip. The trip's primary traveler, its advisor of record (or the advisor who booked it for themselves), the admins of the agency that owns it and Nicer staff may call it; anyone else is refused (ERROR_UNAUTHORIZED).",
+      "verb": "unarchive",
+      "httpMethod": "POST",
+      "path": "/trips/{tripId}/unarchive",
+      "summary": "Restore an archived trip",
+      "description": "Restores a trip the caller archived and answers the trip as they now see it. A trip whose dates are past stays archived (archived true) for everyone. Calling it again changes nothing. The caller must be on the trip (a traveler on it, its advisor of record, or an admin of its agency added to it) and be able to see it. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a deleted trip, or one the caller may not see or is not on; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist.",
       "flags": [
         {
-          "flag": "--travelers-trip-id",
-          "wireName": "travelersTripId",
+          "flag": "--trip-id",
+          "wireName": "tripId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "trips"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/trips/{tripId}",
+      "summary": "Update a trip",
+      "description": "Updates the named trip. Use its canonical id and the revision from the trip resource. Omitted fields keep their values. The date range must cover the existing itinerary segments. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid change, without a revision, or with dates out of order or that leave a segment outside the trip; 403 ERROR_UNAUTHORIZED for a caller who may not edit the trip; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or belongs to another agency than the one selected; 409 TRIP_REVISION_CONFLICT for a revision that is not the current one, or a deleted trip.",
+      "flags": [
+        {
+          "flag": "--trip-id",
+          "wireName": "tripId",
           "in": "path",
           "required": true,
           "type": "string"
@@ -10792,6 +10875,13 @@ export const table: CommandTable = {
           "in": "body",
           "required": false,
           "type": "string"
+        },
+        {
+          "flag": "--revision",
+          "wireName": "revision",
+          "in": "body",
+          "required": true,
+          "type": "string"
         }
       ],
       "headers": [],
@@ -10799,55 +10889,33 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary",
-        "agent-view"
-      ],
-      "verb": "list",
-      "httpMethod": "GET",
-      "path": "/trip-itinerary/{tripItineraryId}/agent-view",
-      "summary": "Compact itinerary with lock reasons",
-      "description": "A compact view of one trip: its dates, destinations and travellers, plus one line per segment with the reason it is frozen when it is. A frozen segment has been paid for, held or booked — plan around it, never change or remove it. Carries no prices, commissions or provider payloads.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "trip-itinerary",
-        "documents"
+        "webhooks"
       ],
       "verb": "create",
       "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/documents",
-      "summary": "Upload an itinerary PDF for import",
-      "description": "Starts importing an itinerary PDF: returns a presigned S3 form that the browser posts one PDF of up to 25 MB to. Once it is uploaded, the segments read from the PDF are added to the itinerary (mode merge) or replace its segments (mode replace). Requires the trip's advisor or an admin.",
+      "path": "/webhooks",
+      "summary": "Register a webhook endpoint",
+      "description": "Registers an HTTPS endpoint of one of the agency's own systems and the events Nicer posts to it (order.paid: a payment of an order was captured), and answers it with its signing secret (whsec_…), this once: store it now. Each delivery is a POST of the event as JSON with a Nicer-Signature header, t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<body>\" keyed with the secret>; check it, refuse a t more than five minutes old, and answer 2xx within 10 seconds, or Nicer tries again for about half an hour. The url must be https on port 443 with a public host name: an address, a private or loopback host, a user name or a fragment is refused. Send an Idempotency-Key to retry safely: the same key and body answer the same endpoint. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may register one; no MCP connection or API key token may. Errors: 400 ERROR_BODY_VALIDATION; 400 ERROR_WEBHOOK_URL for a url Nicer will not call; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 409 ERROR_WEBHOOK_LIMIT when the agency already holds 10 endpoints; 409 ERROR_IDEMPOTENCY_CONFLICT for a key used with another body.",
       "flags": [
         {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
+          "flag": "--url",
+          "wireName": "url",
+          "in": "body",
           "required": true,
-          "type": "string"
+          "type": "string",
+          "description": "The HTTPS address Nicer calls: port 443, a public host name, no user name or password, no fragment."
         },
         {
-          "flag": "--mode",
-          "wireName": "mode",
+          "flag": "--events",
+          "wireName": "events",
           "in": "body",
-          "required": false,
+          "required": true,
           "type": "string",
           "values": [
-            "merge",
-            "replace"
+            "order.paid"
           ],
-          "default": "merge"
+          "many": true,
+          "description": "The events delivered to the endpoint, each once."
         }
       ],
       "headers": [],
@@ -10855,28 +10923,21 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary"
+        "webhooks"
       ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/trip-itinerary/{tripItineraryId}",
-      "summary": "Get a trip itinerary",
-      "description": "Returns an itinerary with each segment once — priced in USD, with its image URLs and the purchase behind it — plus the trip it belongs to and the policies that govern the traveler-facing view. Reachable without a token so a traveler can open a shared itinerary link, in which case the itinerary id is the only credential. A segment's commission (`commercialSnapshot`) and the provider's references are answered only to the agency's own advisors and admins and to Nicer staff, and which provider it comes from (`provider`, `metadata.provider`) only to Nicer staff.",
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/webhooks/{webhookId}",
+      "summary": "Remove a webhook endpoint",
+      "description": "Removes a webhook endpoint of the agency for good: no event is delivered to it from now on, retries included. Answers its id with deleted set to true; deleting it again answers 404. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may remove it; no MCP connection or API key token may. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND for an endpoint the agency does not hold.",
+      "confirmation": "Remove a webhook endpoint. This deletes it.",
       "flags": [
         {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
+          "flag": "--webhook-id",
+          "wireName": "webhookId",
           "in": "path",
           "required": true,
           "type": "string"
-        },
-        {
-          "flag": "--fields",
-          "wireName": "fields",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "Comma-separated response fields to return, dotted for nested ones and applied to every array element — for example `status,tripCost,travelersTrip.tripTitle,itinerary.segments.purchase`. A leading `-` removes a path from what is kept (`itinerary.segments,-itinerary.segments.rate`). Only the reads those fields need are made. Omit for the whole response."
         }
       ],
       "headers": [],
@@ -10884,400 +10945,82 @@ export const table: CommandTable = {
     },
     {
       "segments": [
-        "trip-itinerary"
+        "webhooks"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/webhooks/{webhookId}",
+      "summary": "Get a webhook endpoint",
+      "description": "Reads one webhook endpoint of the agency. Never its signing secret. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may read it; no MCP connection or API key token may. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND for an endpoint the agency does not hold.",
+      "flags": [
+        {
+          "flag": "--webhook-id",
+          "wireName": "webhookId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "webhooks"
       ],
       "verb": "list",
       "httpMethod": "GET",
-      "path": "/trip-itinerary",
-      "summary": "List trip itineraries",
-      "description": "Returns the itineraries the caller can see, each paired with its trip: ids, name, status, mode, counts, cost and the trip's title and dates, newest first. One page of 20 by default (`limit`, at most 100; `nextToken` for the next), so a caller never receives the whole account at once. The plan itself is not included — ask for `fields=itinerary.segments` to add it, or fetch one itinerary with GET /trip-itinerary/{tripItineraryId}. Segments follow that route's rule: commission and the provider's references for the agency's own advisors and admins and Nicer staff, which provider a segment comes from for Nicer staff only. `fields` names the parts of an item to return (dotted for nested, `-` to remove one; `nextToken` is always answered), `filter` takes `field||$op||value` expressions and `search` matches the itinerary or trip title.",
+      "path": "/webhooks",
+      "summary": "List webhook endpoints",
+      "description": "Lists the agency's webhook endpoints, newest first, all on one page (an agency holds at most 10). Never a signing secret. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may list them; no MCP connection or API key token may. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin.",
       "flags": [],
       "headers": [],
       "hasBody": false
     },
     {
       "segments": [
-        "trip-itinerary",
-        "offers"
-      ],
-      "verb": "create",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/offers",
-      "summary": "Add a live offer to the itinerary",
-      "description": "Adds a live offer (hotel room, flight or car rental) to the itinerary as a bookable segment: it re-validates the offer with the provider, saves it as a booking selection and writes the segment, in one call. Adding the same offer to the same trip again returns the segment already there. `status` is `OK` with the segment id, or `UNAVAILABLE` when the offer is gone (search again). A Sabre offer with no DK to book with (the advisor has none and the agency has no default DK) is refused with 422 `BOOKING_SABRE_DK_REQUIRED`.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--group-id",
-          "wireName": "groupId",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "description": "Add it among the alternatives of this itinerary slot."
-        },
-        {
-          "flag": "--offer-reference",
-          "wireName": "offerReference",
-          "in": "body",
-          "required": true,
-          "type": "string",
-          "description": "The live offer: a room's offerReference from getHotelRooms, or a flight's or car rental's offerReference from its search."
-        }
-      ],
-      "headers": [
-        "x-nicer-company"
-      ],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary",
-        "public"
-      ],
-      "verb": "approve-segment",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/public/approve-segment",
-      "summary": "Approve a segment from a shared link",
-      "description": "Marks one segment of a shared itinerary as approved by the traveler. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--segment-id",
-          "wireName": "segmentId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary",
-        "public"
-      ],
-      "verb": "select-option-segment",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/public/select-option-segment",
-      "summary": "Choose an option from a shared link",
-      "description": "Records the traveler's choice among the options offered on a segment of a shared itinerary. Reachable without a token so it works from the traveler's itinerary link, where the itinerary id is the only credential, and rate-limited per IP address.",
-      "confirmation": "Choose an option from a shared link. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--segment-id",
-          "wireName": "segmentId",
-          "in": "body",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary"
-      ],
-      "verb": "segment",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/segment",
-      "summary": "Add, edit or remove segments",
-      "description": "Applies a list of operations to one itinerary's segments and re-synchronises the trip dates. `add` may omit the segment id — the API derives a stable one from the content, so repeating the same add is a no-op rather than a duplicate. A segment that is paid, held or booked is frozen: `update` and `delete` on it are refused. Prices are minor units (cents).",
-      "confirmation": "Add, edit or remove segments. This may delete or overwrite what is there.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--body",
-          "wireName": "body",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary"
-      ],
-      "verb": "send",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/send",
-      "summary": "Send an itinerary to travelers",
-      "description": "Emails the itinerary to the travelers and records the delivery, returning the itinerary together with the addresses it went to. Requires an advisor.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--emails",
-          "wireName": "emails",
-          "in": "body",
-          "required": false,
-          "type": "string",
-          "many": true
-        },
-        {
-          "flag": "--skip-notification",
-          "wireName": "skipNotification",
-          "in": "body",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary"
+        "webhooks"
       ],
       "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/trip-itinerary/{tripItineraryId}",
-      "summary": "Update a trip itinerary",
-      "description": "Changes the itinerary's status, mode, trip cost, notes or attachments, and re-synchronizes the trip's start and end dates with the segments. A field left out keeps its stored value; in AUTO mode the trip cost is always the sum of the segments. Requires an advisor.",
-      "confirmation": "Update a trip itinerary. This may delete or overwrite what is there.",
+      "httpMethod": "PATCH",
+      "path": "/webhooks/{webhookId}",
+      "summary": "Change a webhook endpoint",
+      "description": "Changes a webhook endpoint of the agency: its url, its events, or enabled (false pauses deliveries, true resumes them; an event that happened while it was paused is not delivered). What is not sent stays as it is; the signing secret never changes. A new url is checked as on registration. Only an admin of the agency, or Nicer staff naming it with Nicer-Agency, may change it; no MCP connection or API key token may. Errors: 400 ERROR_BODY_VALIDATION; 400 ERROR_WEBHOOK_URL for a url Nicer will not call; 403 ERROR_DO_NOT_HAVE_PERMISSION for anyone but an admin; 404 ERROR_ITEM_NOT_FOUND for an endpoint the agency does not hold.",
       "flags": [
         {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
+          "flag": "--webhook-id",
+          "wireName": "webhookId",
           "in": "path",
           "required": true,
           "type": "string"
         },
         {
-          "flag": "--itinerary",
-          "wireName": "itinerary",
+          "flag": "--url",
+          "wireName": "url",
           "in": "body",
           "required": false,
-          "type": "json"
+          "type": "string",
+          "description": "The HTTPS address Nicer calls: port 443, a public host name, no user name or password, no fragment."
         },
         {
-          "flag": "--mode",
-          "wireName": "mode",
+          "flag": "--events",
+          "wireName": "events",
           "in": "body",
           "required": false,
           "type": "string",
           "values": [
-            "AUTO",
-            "CUSTOM"
+            "order.paid"
           ],
-          "description": "AUTO sums the segments into the trip cost; CUSTOM keeps tripCost as set. Omit to keep the current mode."
+          "many": true,
+          "description": "The events delivered to the endpoint, each once."
         },
         {
-          "flag": "--status",
-          "wireName": "status",
+          "flag": "--enabled",
+          "wireName": "enabled",
           "in": "body",
           "required": false,
-          "type": "string",
-          "values": [
-            "PROPOSAL",
-            "IN_PROGRESS",
-            "TRAVELING"
-          ]
-        },
-        {
-          "flag": "--trip-cost",
-          "wireName": "tripCost",
-          "in": "body",
-          "required": false,
-          "type": "number",
-          "description": "The trip cost in USD, kept while the mode is CUSTOM. Omit to keep the current cost; in AUTO the cost is always the sum of the segments."
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "trip-itinerary"
-      ],
-      "verb": "webhook",
-      "httpMethod": "POST",
-      "path": "/trip-itinerary/{tripItineraryId}/webhook",
-      "summary": "Add itinerary segments from a partner",
-      "description": "Appends segments to a trip itinerary on behalf of an integration partner and re-synchronizes the trip dates. Not anonymous: the request must carry `x-nicer-webhook-timestamp`, `x-nicer-webhook-signature` and `Idempotency-Key`, and the handler verifies an HMAC-SHA256 signature over the raw body, rejecting anything outside a five-minute window with 401 `WEBHOOK_SIGNATURE_INVALID`. A segment id already present on the itinerary returns 409 `WEBHOOK_SEGMENT_ALREADY_EXISTS`.",
-      "flags": [
-        {
-          "flag": "--trip-itinerary-id",
-          "wireName": "tripItineraryId",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--body",
-          "wireName": "body",
-          "in": "body",
-          "required": true,
-          "type": "json"
-        }
-      ],
-      "headers": [],
-      "hasBody": true
-    },
-    {
-      "segments": [
-        "user-places"
-      ],
-      "verb": "delete",
-      "httpMethod": "DELETE",
-      "path": "/user-places/{id}",
-      "summary": "Delete a gallery photo",
-      "description": "Deletes one of the caller's own gallery photos for good, with its image, and answers the place as it was. Only the photo's owner may call it: the place is looked up under the caller.",
-      "confirmation": "Delete a gallery photo. This deletes it.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "user-places"
-      ],
-      "verb": "get",
-      "httpMethod": "GET",
-      "path": "/user-places/{id}",
-      "summary": "List a person's travel gallery",
-      "description": "Lists the places of a person's travel gallery (userId): each photo they uploaded with where it was taken. With format byCountry the answer is one album per country, each with its cities, its last visit date and a representative location; otherwise it is one list with a total count. Any signed-in person may read anyone's gallery by userId: only its owner gets where each photo was taken exactly (latitude, longitude, street address and postal code), anyone else gets the city, state and country.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--format",
-          "wireName": "format",
-          "in": "query",
-          "required": false,
-          "type": "string",
-          "description": "byCountry answers one album per country; any other value, or none, answers every photo in one list."
-        }
-      ],
-      "headers": [],
-      "hasBody": false
-    },
-    {
-      "segments": [
-        "user-places"
-      ],
-      "verb": "update",
-      "httpMethod": "PUT",
-      "path": "/user-places/{id}",
-      "summary": "Update a gallery photo's place",
-      "description": "Corrects where one of the caller's own gallery photos was taken (city, state, country, country code, street address, postal code, latitude and longitude) or its description, and answers the place as stored. A changed country is looked up again for the photo's album. Only the photo's owner may call it: the place is looked up under the caller.",
-      "flags": [
-        {
-          "flag": "--id",
-          "wireName": "id",
-          "in": "path",
-          "required": true,
-          "type": "string"
-        },
-        {
-          "flag": "--city",
-          "wireName": "city",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--country",
-          "wireName": "country",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--country-code",
-          "wireName": "countryCode",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--description",
-          "wireName": "description",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--full-address",
-          "wireName": "fullAddress",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--latitude",
-          "wireName": "latitude",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--longitude",
-          "wireName": "longitude",
-          "in": "body",
-          "required": false,
-          "type": "number"
-        },
-        {
-          "flag": "--state",
-          "wireName": "state",
-          "in": "body",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "flag": "--zip-code",
-          "wireName": "zipCode",
-          "in": "body",
-          "required": false,
-          "type": "string"
+          "type": "boolean",
+          "description": "false pauses deliveries; true resumes them."
         }
       ],
       "headers": [],

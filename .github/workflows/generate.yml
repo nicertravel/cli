@@ -43,8 +43,7 @@ jobs:
           echo "contract=$current" >> "$GITHUB_OUTPUT"
           recorded="$(jq -r '.openapiContentSha256 // empty' src/generated/generation.json)"
           environment="$(jq -r '.environment // empty' src/generated/generation.json)"
-          contract="$(jq -r '.crmContract // empty' src/generated/generation.json)"
-          if [[ "$current" != "$recorded" || "$environment" != prod || "$contract" != resource ]]; then
+          if [[ "$current" != "$recorded" || "$environment" != prod ]]; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Generate

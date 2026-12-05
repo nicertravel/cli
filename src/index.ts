@@ -19,15 +19,15 @@
  */
 import { readFile } from "node:fs/promises";
 
-import { apiOrigin, isCrmReleaseUrl } from "./api-origin";
+import { apiOrigin } from "./api-origin";
 import generation from "./generated/generation.json";
 import { table } from "./generated/commands";
 import type { Command } from "./generated/commands";
 
 type Flag = Command["flags"][number];
 
-// Older generated manifests predate the release environment and CRM selection.
-const { environment, crmContract }: { release: string; environment?: string; crmContract?: string } = generation;
+// Older generated manifests predate the release environment.
+const { environment }: { release: string; environment?: string } = generation;
 
 const VERSION = process.env.NICER_CLI_VERSION ?? "0.0.0";
 
@@ -39,7 +39,7 @@ const RESERVED = new Set([
   "--dry-run",
   "--yes",
   "--input",
-  "--company",
+  "--agency",
   "--base-url",
   "--json",
 ]);
@@ -62,7 +62,7 @@ const readStdin = async (): Promise<string> => {
   return Buffer.concat(chunks).toString("utf8");
 };
 
-/** The address a command answers to: `commerce orders payments create`. */
+/** The address a command answers to: `agency hosts create`. */
 const address = (command: Command): string =>
   [...command.segments, command.verb].join(" ");
 
@@ -112,7 +112,7 @@ const usage = (): never => {
     "Usage: nicer <group> [group ...] <verb> [id] [flags]",
     "",
     `${plural(visible.length)}. The groups are the operations' own names, so a`,
-    "command can be two or more words deep: nicer commerce orders payments create.",
+    "command can be two or more words deep: nicer agency hosts create.",
     "",
     "Groups:",
     ...top.groups.map(
@@ -127,7 +127,7 @@ const usage = (): never => {
     "",
     "Flags of every command:",
     "  --input <file.json>  the whole request body as JSON ('-' for stdin)",
-    "  --company <name>     the agency the call acts in (x-nicer-company)",
+    "  --agency <handle>    the agency the call acts in (Nicer-Agency)",
     "  --dry-run            print the request without sending it",
     "  --yes                skip the confirmation of a destructive command",
     "  --base-url <url>     another API origin (default the generated one)",
@@ -238,7 +238,7 @@ type Parsed = {
   readonly values: Map<string, unknown>;
   readonly dryRun: boolean;
   readonly yes: boolean;
-  readonly company: string | undefined;
+  readonly agency: string | undefined;
   readonly baseUrl: string;
   readonly input: unknown;
 };
@@ -248,7 +248,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
   const values = new Map<string, unknown>();
   let dryRun = false;
   let yes = false;
-  let company = process.env.NICER_COMPANY;
+  let agency = process.env.NICER_AGENCY;
   let baseUrl = process.env.NICER_BASE_URL ?? apiOrigin(environment ?? "dev");
   let input: unknown;
   // A bare first argument is the one path parameter, so `nicer travelers get
@@ -282,8 +282,8 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
       case "--yes":
         yes = true;
         continue;
-      case "--company":
-        company = next();
+      case "--agency":
+        agency = next();
         continue;
       case "--base-url":
         baseUrl = next();
@@ -340,7 +340,7 @@ const parse = async (command: Command, argv: string[]): Promise<Parsed> => {
       return die(`${address(command)} needs ${flag.flag}`, 2);
     }
   }
-  return { values, dryRun, yes, company, baseUrl, input };
+  return { values, dryRun, yes, agency, baseUrl, input };
 };
 
 /** The request a command and its arguments describe. */
@@ -389,8 +389,8 @@ const request = (
   if (token) {
     headers.authorization = `Bearer ${token}`;
   }
-  if (parsed.company) {
-    headers["x-nicer-company"] = parsed.company;
+  if (parsed.agency) {
+    headers["nicer-agency"] = parsed.agency;
   }
   if (sent !== undefined) {
     headers["content-type"] = "application/json";
@@ -403,9 +403,6 @@ const request = (
   const url = `${parsed.baseUrl.replace(/\/$/u, "")}${path}${
     query.size ? `?${query}` : ""
   }`;
-  if (crmContract === "resource" && isCrmReleaseUrl(new URL(url))) {
-    headers["x-nicer-crm-contract"] = "resource";
-  }
   return {
     url,
     init: {
@@ -445,8 +442,8 @@ const main = async (): Promise<void> => {
     );
   }
   // A group is as deep as the operation's own name, so the words of the
-  // command are counted off until one matches: `commerce orders payments
-  // create` is four words, `balances list` is two. The longest match wins, so
+  // command are counted off until one matches: `agency hosts
+  // create` is three words, `travelers list` is two. The longest match wins, so
   // a group whose name is the prefix of a deeper one cannot shadow it.
   const words: string[] = [];
   for (const argument of argv) {
