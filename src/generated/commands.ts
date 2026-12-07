@@ -53,7 +53,7 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 248,
+  "commandCount": 249,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -5468,6 +5468,77 @@ export const table: CommandTable = {
         "x-nicer-company"
       ],
       "hasBody": false
+    },
+    {
+      "segments": [
+        "commerce",
+        "statements"
+      ],
+      "verb": "history",
+      "httpMethod": "POST",
+      "path": "/commerce/statements/history",
+      "summary": "Restore a historical advisor statement",
+      "description": "Restore one outgoing Sion advisor statement against exact existing imported receipts. Records a historical status and the advisor's source lines without moving money. Agency administrators only.",
+      "flags": [
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--cycle-on",
+          "wireName": "cycleOn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--period-start",
+          "wireName": "periodStart",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--total-minor",
+          "wireName": "totalMinor",
+          "in": "body",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "flag": "--recorded-payout-status",
+          "wireName": "recordedPayoutStatus",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "PENDING",
+            "SENT"
+          ]
+        },
+        {
+          "flag": "--lines",
+          "wireName": "lines",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        }
+      ],
+      "headers": [
+        "Idempotency-Key",
+        "x-nicer-company"
+      ],
+      "hasBody": true
     },
     {
       "segments": [
