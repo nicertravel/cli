@@ -6,7 +6,6 @@
  * release, the document's content hash and the Forge version. The hash is what
  * a later run compares to decide whether there is anything to release.
  */
-import { crmContract } from "./crm-contract";
 import { apiOrigin } from "../src/api-origin";
 import { contentHash } from "./openapi-hash";
 
@@ -20,10 +19,9 @@ const run = async (command: string[]): Promise<void> => {
 const document = await Bun.file("openapi.json").text();
 const environment = process.argv[2] ?? "dev";
 const origin = apiOrigin(environment);
-const { info, paths, servers } = JSON.parse(document) as {
+const { info, servers } = JSON.parse(document) as {
   info: { version: string };
   servers: { url: string }[];
-  paths: Record<string, Record<string, unknown>>;
 };
 if (!servers.some((server) => server.url === origin)) {
   throw new Error(`The OpenAPI document does not advertise ${origin}.`);
@@ -53,7 +51,6 @@ await Bun.write(
     {
       release: info.version,
       environment,
-      crmContract: crmContract(paths),
       openapiContentSha256: contentHash(document),
       forge: forgeVersion,
     },

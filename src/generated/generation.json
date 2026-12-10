@@ -1,7 +1,6 @@
 {
   "release": "1.0.0",
-  "environment": "prod",
-  "crmContract": "resource",
-  "openapiContentSha256": "751fb9199f8e198cb9abe730c9c30b2cdc7956f97b8e7e4ca8e5479b415d2579",
+  "environment": "dev",
+  "openapiContentSha256": "b4d6aaf60a214c3d7e7e7234663a1c77712e9bc43966b16c9d3dcaaa2dbc6762",
   "forge": "0.3.0"
 }
