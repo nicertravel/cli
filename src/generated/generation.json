@@ -1,6 +1,6 @@
 {
   "release": "1.0.0",
   "environment": "prod",
-  "openapiContentSha256": "fe7d0e8a04ad16697446980ccd00fa0e06ca4e829cc44f4b0be27c0a36644fab",
+  "openapiContentSha256": "eceeb76966e088ae6a3cd901feacf5ef7d0f9dac25cafc79631e26e209472a26",
   "forge": "0.3.0"
 }
