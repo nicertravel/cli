@@ -195,7 +195,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/agencies",
       "summary": "List my agencies",
-      "description": "Lists active agency memberships and their roles for the signed-in person. Nicer staff may select from every agency. Follow nextPage through the full list. Errors: 400 ERROR_INVALID_QUERY for a limit outside 1 to 100, a parameter outside the contract or a page from another list.",
+      "description": "Lists active agency memberships and their roles for the signed-in person, each agency with when it was created and its logo. Nicer staff may select from every agency. Follow nextPage through the full list. Errors: 400 ERROR_INVALID_QUERY for a limit outside 1 to 100, a parameter outside the contract or a page from another list.",
       "flags": [
         {
           "flag": "--limit",
@@ -3044,7 +3044,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/hotels/{hotelId}",
       "summary": "Get a hotel for a stay",
-      "description": "Reads one hotel for a stay: its content and every offer of the stay, priced by the provider now. The stay is sent again each time; the hotel's id never expires. Buy an offer with quotes.create before its expiresAt. Without a caller the agency comes from the Nicer-Agency header. Errors: 400 ERROR_BODY_VALIDATION for a stay that is not valid, 404 for an id no hotel has, 504 HOTEL_DETAILS_TIMEOUT when the provider did not answer in time.",
+      "description": "Reads one hotel for a stay: its content and every offer of the stay, priced by the provider now. The stay is sent again each time; the hotel's id never expires. Buy an offer with quotes.create before its expiresAt. Without a caller the agency comes from the Nicer-Agency header. When the provider's rates fail but its content does not, the hotel still comes, with no offers and offersUnavailable saying why. Errors: 400 ERROR_BODY_VALIDATION for a stay that is not valid, 404 for an id no hotel has, 502 PROVIDER_UNAVAILABLE (retryable) when the provider fails and there is nothing to show, 504 HOTEL_DETAILS_TIMEOUT when the provider did not answer in time.",
       "flags": [
         {
           "flag": "--hotel-id",
@@ -5275,7 +5275,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/orders",
       "summary": "List orders",
-      "description": "Lists the agency's orders, newest first, as summaries. The agency is the one the credential acts for (`Nicer-Agency` when the person belongs to several). The default view lists the orders the caller takes part in; the agency view lists everyone's and answers 403 COMMERCE_COMPANY_VIEW_FORBIDDEN to a caller who is not an agency administrator. Filters combine. A page token from other filters, another view or another agency answers 400 COMMERCE_CURSOR_INVALID.",
+      "description": "Lists the agency's orders as summaries, newest first unless `sort=createdAt` asks for the oldest first, up to 100 a page. The agency is the one the credential acts for (`Nicer-Agency` when the person belongs to several). The default view lists the orders the caller takes part in; the agency view lists everyone's and answers 403 COMMERCE_COMPANY_VIEW_FORBIDDEN to a caller who is not an agency administrator. Filters combine. A page token from other filters, another sort, another view or another agency answers 400 COMMERCE_CURSOR_INVALID.",
       "flags": [
         {
           "flag": "--view",
@@ -5296,7 +5296,21 @@ export const table: CommandTable = {
           "in": "query",
           "required": false,
           "type": "number",
-          "default": 20
+          "default": 20,
+          "description": "Orders per page, 1 to 100; 20 when omitted."
+        },
+        {
+          "flag": "--sort",
+          "wireName": "sort",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "-createdAt",
+            "createdAt"
+          ],
+          "default": "-createdAt",
+          "description": "-createdAt: newest first, the default. createdAt: oldest first. Continue a list with the sort it started with."
         },
         {
           "flag": "--page",
@@ -6266,7 +6280,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/places",
       "summary": "List places",
-      "description": "Searches hotels, cities, airports, venues and activity destinations by text, ranked like a maps search box: hotels from the Smith and shared catalogs first, then Google; cities and airports from the travel reference; destinations near the city the text names. A text search answers one page (hasMore false); `Accept: text/event-stream` streams ranked snapshots as sources finish. With program=preferred it lists the hotels of the preferred hotel program instead, by name when q is set, a page at a time (set page to the answer's nextPage). The program list and expand=data.programs need a signed-in person's own session. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for a missing or short q without program, an unknown type, a limit out of range or a page token from another list; 401 ERROR_AUTHENTICATION_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION for program data without a person's session; 406 NOT_ACCEPTABLE for an event stream of a program list; 429 for a spent budget; 503 PLACE_SOURCES_UNAVAILABLE when every source failed.",
+      "description": "Searches hotels, cities, airports, venues and activity destinations by text, ranked like a maps search box: hotels from the Smith and shared catalogs first, then Google; cities and airports from the travel reference; destinations near the city the text names. A text search answers one page (hasMore false); `Accept: text/event-stream` streams ranked snapshots as sources finish. With program=preferred it lists the hotels of the preferred hotel program instead, by name, narrowed by q, tier and filter, a page at a time (set page to the answer's nextPage); the list has no total. Items are light: expand adds photos, details and programs. The program list and expand=data.programs need a signed-in person's own session. Anonymous calls share one budget across the place, carrier and flight status routes, 600 per hour per IP; a valid bearer token lifts it. Errors: 400 ERROR_INVALID_QUERY for a missing or short q without program, an unknown type, tier, filter or expand, tier or filter without program, a limit out of range or a page token from another list; 401 ERROR_AUTHENTICATION_REQUIRED and 403 ERROR_DO_NOT_HAVE_PERMISSION for program data without a person's session; 406 NOT_ACCEPTABLE for an event stream of a program list; 429 for a spent budget; 503 PLACE_SOURCES_UNAVAILABLE when every source failed.",
       "flags": [
         {
           "flag": "--q",
@@ -6312,6 +6326,57 @@ export const table: CommandTable = {
           "description": "Only the hotels of this program, by name when q is set. Needs a signed-in person."
         },
         {
+          "flag": "--tier",
+          "wireName": "tier",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "SELECT",
+            "CURATED"
+          ],
+          "many": true,
+          "description": "Program lists only: hotels of any of these tiers. Repeat tier or separate the values with commas. Every tier when omitted."
+        },
+        {
+          "flag": "--filter",
+          "wireName": "filter",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "ACCESSIBILITY",
+            "ADULTS_ONLY",
+            "ALL_INCLUSIVE",
+            "ECO_FRIENDLY",
+            "FACILITIES_ACCESSIBLE",
+            "INDOOR_POOL",
+            "LGBTQ_FRIENDLY",
+            "OUTDOOR_POOL",
+            "PET_FRIENDLY",
+            "PRE_POST_CRUISE",
+            "SOLO_TRAVEL",
+            "SPA",
+            "SWIMMING_POOL",
+            "ADVENTURE",
+            "BEACH",
+            "CAMPS_AND_SAFARIS",
+            "CITY",
+            "CULINARY_GASTRONOMY",
+            "ECOTOURISM",
+            "FAMILY",
+            "GOLF",
+            "LOCAL_AND_INDIGENOUS",
+            "NATURE_AND_WILDLIFE",
+            "PRIVATE",
+            "REMOTE",
+            "SKI",
+            "WELLNESS"
+          ],
+          "many": true,
+          "description": "Program lists only: hotels whose availableFilters hold every one of these values. Repeat filter or separate the values with commas."
+        },
+        {
           "flag": "--limit",
           "wireName": "limit",
           "in": "query",
@@ -6329,25 +6394,18 @@ export const table: CommandTable = {
           "description": "The previous answer's nextPage. Only a program list has more than one page."
         },
         {
-          "flag": "--photos",
-          "wireName": "photos",
-          "in": "query",
-          "required": false,
-          "type": "number",
-          "default": 0,
-          "description": "Photos per item in the list. The place resource carries the full album."
-        },
-        {
           "flag": "--expand",
           "wireName": "expand",
           "in": "query",
           "required": false,
           "type": "string",
           "values": [
+            "data.photos",
+            "data.details",
             "data.programs"
           ],
           "many": true,
-          "description": "data.programs adds the hotel programs of each place. Needs a signed-in person."
+          "description": "What each item adds; a field that is absent was not asked for. data.photos: up to three photos. data.details: description and amenities, where the list's source has them. data.programs: the hotel programs of each place, which needs a signed-in person. GET /places/{placeId} has the full record."
         }
       ],
       "headers": [],
@@ -7302,7 +7360,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/report-runs",
       "summary": "Run a report",
-      "description": "Queues an export of a commission list (items, payments, remittances, statements, suppliers, payees, payouts, commission invoices or earnings) as CSV, XLSX or PDF, with a preset or ad-hoc columns, or AGENCY: everything of the company in one ZIP archive with a CSV file of each list (AGENCY takes nothing but its subject); and answers the run QUEUED. A worker pages through the rows and streams them to the file; GET the run until it is READY for a link that works for 15 minutes. The file is kept 7 days. Advisors export their own bookings and statements; agency admins and finance staff anything of the company (payees never with a legal name). CSV holds 2,000,000 rows (so does each file of an archive), XLSX 1,048,575, PDF 10,000 and an archive 4 GiB (the run fails COMMISSION_EXPORT_TOO_LARGE past them). The request and its filter are audited. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract, columns of another subject or a filter the subject's list refuses; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an unknown preset; 429 COMMISSION_RATE_LIMITED past 3 runs queued or running; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "description": "Queues an export of a commission list (items, payments, remittances, statements, suppliers, payees, payouts, commission invoices or earnings) as CSV, XLSX or PDF, with a preset or ad-hoc columns, or AGENCY: everything of the company in one ZIP archive with a CSV file of each list (AGENCY takes nothing but its subject); and answers the run QUEUED. A worker pages through the rows and streams them to the file; GET the run until it is READY for a link that works for 15 minutes. The file is kept 7 days. Advisors export their own bookings and statements; agency admins and finance staff anything of the company (payees never with a legal name). CSV holds 2,000,000 rows (so does each file of an archive), XLSX 1,048,575, PDF 10,000 and an archive 4 GiB (the run fails COMMISSION_EXPORT_TOO_LARGE past them). Statement exports use the status the Portal shows, historical payments recorded as paid included; a historical statement's Paid date and payout reference need a linked payout. The request and its filter are audited. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract, columns of another subject or a filter the subject's list refuses; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an unknown preset; 429 COMMISSION_RATE_LIMITED past 3 runs queued or running; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [],
       "headers": [],
       "hasBody": true
@@ -9919,7 +9977,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/trips",
       "summary": "Create a trip",
-      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it. Any signed-in person may call it. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid trip, dates in the past or out of order, or a staff caller without companyName and advisorId; 400 ERROR_COMPANY_REQUIRED for an advisor or admin with no agency selected; 403 ERROR_ADVISOR_NOT_IN_COMPANY for an advisorId that is not an active advisor or admin of the agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a primaryTravelerUserId without an account, an agency other than the one selected, or a traveler choosing an advisor who does not serve them.",
+      "description": "Opens a trip: the container every itinerary, proposal, message and order hangs off. Send at least a title, the travel dates and one destination. The trip is created together with its itinerary and its conversation, so a single call is enough to start planning. A destination named without latitude and longitude (a city, a country, an airport's city) gets the coordinates of the place Google Places finds for its name, when it finds one. Dates accept any parseable date string and are stored as `YYYY-MM-DD`; the start date cannot be in the past and the end date must come after it. Any signed-in person may call it. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid trip, dates in the past or out of order, or a staff caller without companyName and advisorId; 400 ERROR_COMPANY_REQUIRED for an advisor or admin with no agency selected; 403 ERROR_ADVISOR_NOT_IN_COMPANY for an advisorId that is not an active advisor or admin of the agency; 403 ERROR_DO_NOT_HAVE_PERMISSION for a primaryTravelerUserId without an account, an agency other than the one selected, or a traveler choosing an advisor who does not serve them.",
       "flags": [
         {
           "flag": "--assigned-advisor-user-id",
@@ -10354,7 +10412,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/trips",
       "summary": "List trips",
-      "description": "Lists trip summaries from the caller's membership index. Agency admins may select the agency view to page trips of the active agency directly from its index. Filter by title, archive state or status. Continue with the same agency, view, sort and filters. Errors: 400 ERROR_INVALID_QUERY for an unknown parameter or value, a limit outside 1 to 100, or a page from another list or filters; 400 ERROR_COMPANY_REQUIRED for the agency view with no agency selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for the agency view without being an admin of it.",
+      "description": "Lists trip summaries from the caller's membership index. Agency admins may select the agency view to page trips of the active agency directly from its index. Each trip carries its creation time, primary traveler, member user IDs, party size, conversation ID and each destination's city, country and coordinates. Filter by title, archive state or status. Continue with the same agency, view, sort and filters. Errors: 400 ERROR_INVALID_QUERY for an unknown parameter or value, a limit outside 1 to 100, or a page from another list or filters; 400 ERROR_COMPANY_REQUIRED for the agency view with no agency selected; 403 ERROR_DO_NOT_HAVE_PERMISSION for the agency view without being an admin of it.",
       "flags": [
         {
           "flag": "--view",
@@ -10776,7 +10834,7 @@ export const table: CommandTable = {
       "httpMethod": "PATCH",
       "path": "/trips/{tripId}",
       "summary": "Update a trip",
-      "description": "Updates the named trip. Use its canonical id and the revision from the trip resource. Omitted fields keep their values. The date range must cover the existing itinerary segments. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid change, without a revision, or with dates out of order or that leave a segment outside the trip; 403 ERROR_UNAUTHORIZED for a caller who may not edit the trip; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or belongs to another agency than the one selected; 409 TRIP_REVISION_CONFLICT for a revision that is not the current one, or a deleted trip.",
+      "description": "Updates the named trip. Use its canonical id and the revision from the trip resource. Omitted fields keep their values. A destination without latitude and longitude gets the coordinates of the place Google Places finds for its name, when it finds one. The date range must cover the existing itinerary segments. Errors: 400 ERROR_BODY_VALIDATION for a body that is not a valid change, without a revision, or with dates out of order or that leave a segment outside the trip; 403 ERROR_UNAUTHORIZED for a caller who may not edit the trip; 404 ERROR_ITEM_NOT_FOUND for a trip that does not exist or belongs to another agency than the one selected; 409 TRIP_REVISION_CONFLICT for a revision that is not the current one, or a deleted trip.",
       "flags": [
         {
           "flag": "--trip-id",
