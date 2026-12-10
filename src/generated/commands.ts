@@ -5859,7 +5859,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/payment-links/{paymentLinkId}/revoke",
       "summary": "Revoke a payment link",
-      "description": "Stops a payment link from opening its order's checkout, at once. Requires a signed-in person with access to the order; a link of an order the caller may not manage answers 404 COMMERCE_PAYMENT_LINK_NOT_FOUND. Revoking a link that is no longer active changes nothing. Answers the link.",
+      "description": "Stops a payment link from opening its order's checkout, at once. Requires a signed-in person with access to the order; a link of an order the caller may not manage answers 404 COMMERCE_PAYMENT_LINK_NOT_FOUND. A trip item payment link is revoked the same way by an advisor or administrator who may edit its trip; an order it already opened keeps its own payment link. Revoking a link that is no longer active changes nothing. Answers the link.",
       "confirmation": "Revoke a payment link. This may delete or overwrite what is there.",
       "flags": [
         {
