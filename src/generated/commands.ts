@@ -4657,7 +4657,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/members",
       "summary": "List agency members",
-      "description": "Lists active advisors and administrators of the selected agency, each a member object with its name and role (GET /members/{userId} answers the whole member). Requires agency administrator access. A filtered page may be empty and still have a continuation. Use ids for a bounded lookup within the same agency. Errors: 400 ERROR_INVALID_QUERY for a query outside the contract, ids with no id or more than 100, or ids with page; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an admin of the agency.",
+      "description": "Lists active advisors and administrators of the selected agency, each a member object with its name, role, membership settings and the person's contact (GET /members/{userId} answers the whole member). Requires agency administrator access. A page holds up to limit members; a page filtered by q may hold fewer and still have a continuation. Use ids for a bounded lookup within the same agency. Errors: 400 ERROR_INVALID_QUERY for a query outside the contract, ids with no id or more than 100, or ids with page; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller who is not an admin of the agency.",
       "flags": [
         {
           "flag": "--ids",
