@@ -103,3 +103,5 @@ Generate development builds locally with the commands above.
 
 The design, the release chain and what is still open:
 `docs/ecosystem/11-cli-and-mcp-releases.md` in `nicertravel/backend`.
+
+The CLI identifies API calls as `nicer-cli/<version>` for route usage reports. The local DEV generation procedure above uses the DEV OpenAPI and supports reviewing a new command through its `--help` before making a request.
