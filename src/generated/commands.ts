@@ -2721,7 +2721,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/events",
       "summary": "List events",
-      "description": "The company's commission audit trail as audit_event objects, newest first (25 a page by default, at most 100; send nextPage as page): every write and every audited read, with who acted, from where, what changed (a personal field only as changed, never its value) and why. subjectKind and subjectId together answer one record's Activity tab; actorUserId, action, from and to narrow the staff audit search. Agency admins read their own company; finance staff read any, and each of their reads is audited. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list or only one of subjectKind and subjectId; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
+      "description": "The company's commission audit trail as audit_event objects, newest first (25 a page by default, at most 100; send nextPage as page): every write and every audited read, with who acted, from where, what changed (a personal field only as changed, never its value) and why. subjectKind and subjectId together answer one record's Activity tab; actorUserId, action, from and to narrow the staff audit search. Agency admins read their own company; finance staff read any, and each of their reads is audited. Advisors read only the list of their invoices: action COMMISSION_INVOICE.ISSUE (with from and to at most) answers the issue of the invoices whose every item is theirs. Errors: 400 ERROR_INVALID_QUERY for a parameter outside the contract or a page from another list or only one of subjectKind and subjectId; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs, or an advisor asking anything else; 403 COMMISSION_TRACKING_DISABLED when the agency does not use commission tracking.",
       "flags": [
         {
           "flag": "--action",
@@ -3869,7 +3869,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/invoices",
       "summary": "Issue a commission invoice",
-      "description": "Issues a default (one item) or combined (many items) commission invoice of the company that receives the commission: to the supplier (its balance, the estimate or the gross of each item) or to the client. Every item is the company's to receive, in one currency, and a supplier invoice names one supplier. replacesInvoiceId issues the next version of an invoice. The PDF is rendered right after; the invoice answers its link once ready. Agency admins and finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice to replace that is not the company's; 422 COMMISSION_INVOICE_ITEMS for items of another company, currency or supplier; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "description": "Issues a default (one item) or combined (many items) commission invoice of the company that receives the commission: to the supplier (its balance, the estimate or the gross of each item) or to the client. Every item is the company's to receive, in one currency, and a supplier invoice names one supplier. replacesInvoiceId issues the next version of an invoice. The PDF is rendered right after; the invoice answers its link once ready. Agency admins, and advisors for their own bookings (every item is the advisor's, and a replaced invoice too); finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs or an advisor naming another advisor's item; 404 ERROR_NOT_FOUND for an invoice to replace that is not the company's (or, for an advisor, lists another advisor's item); 422 COMMISSION_INVOICE_ITEMS for items of another company, currency or supplier; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
         {
           "flag": "--amount-basis",
@@ -3921,7 +3921,7 @@ export const table: CommandTable = {
       "httpMethod": "GET",
       "path": "/invoices/{invoiceId}",
       "summary": "Get a commission invoice",
-      "description": "One commission invoice with its lines and a link to its PDF signed for minutes (null until rendered). Agency admins and finance staff; every staff read is audited. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see (another company's answers the same).",
+      "description": "One commission invoice with its lines and a link to its PDF signed for minutes (null until rendered). Agency admins, and advisors for their own bookings (an invoice whose every item is theirs); finance staff, whose every read is audited. Errors: 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see (another company's, or another advisor's, answers the same).",
       "flags": [
         {
           "flag": "--invoice-id",
