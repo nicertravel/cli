@@ -3942,7 +3942,7 @@ export const table: CommandTable = {
       "httpMethod": "POST",
       "path": "/invoices/{invoiceId}/send",
       "summary": "Send a commission invoice to the supplier",
-      "description": "Emails the invoice's PDF to the supplier: one email from Nicer's address, Reply-To the caller's email, with the PDF attached and the optional message above it, to every address of to and a copy to cc. Each send is recorded and answered in the invoice's sends; one version of an invoice is sent at most 5 times. The email goes out right after the answer. Whoever may read the invoice may send it: agency admins, advisors for their own bookings (an invoice whose every item is theirs), finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see; 409 COMMISSION_INVOICE_PDF_PENDING while the PDF is being prepared; 409 COMMISSION_RECORD_CHANGED when another send was recorded meanwhile; 429 COMMISSION_INVOICE_SEND_LIMIT once this version was sent 5 times; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "description": "Emails the invoice's PDF to the supplier: one email from Nicer's address, Reply-To the caller's email, with the PDF attached and the optional message above it (light Markdown), to every address of to, a copy to cc and a blind copy to bcc, under the caller's subject or \"Commission invoice {number} – {agency}\". Each send is recorded and answered in the invoice's sends; one version of an invoice is sent at most 5 times. The email goes out right after the answer. Whoever may read the invoice may send it: agency admins, advisors for their own bookings (an invoice whose every item is theirs), finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see; 409 COMMISSION_INVOICE_PDF_PENDING while the PDF is being prepared; 409 COMMISSION_RECORD_CHANGED when another send was recorded meanwhile; 429 COMMISSION_INVOICE_SEND_LIMIT once this version was sent 5 times; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
       "flags": [
         {
           "flag": "--invoice-id",
@@ -3966,6 +3966,21 @@ export const table: CommandTable = {
           "required": false,
           "type": "string",
           "many": true
+        },
+        {
+          "flag": "--bcc",
+          "wireName": "bcc",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--subject",
+          "wireName": "subject",
+          "in": "body",
+          "required": false,
+          "type": "string"
         },
         {
           "flag": "--message",
