@@ -53,7 +53,7 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 239,
+  "commandCount": 240,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -3933,6 +3933,50 @@ export const table: CommandTable = {
       ],
       "headers": [],
       "hasBody": false
+    },
+    {
+      "segments": [
+        "invoices"
+      ],
+      "verb": "send",
+      "httpMethod": "POST",
+      "path": "/invoices/{invoiceId}/send",
+      "summary": "Send a commission invoice to the supplier",
+      "description": "Emails the invoice's PDF to the supplier: one email from Nicer's address, Reply-To the caller's email, with the PDF attached and the optional message above it, to every address of to and a copy to cc. Each send is recorded and answered in the invoice's sends; one version of an invoice is sent at most 5 times. The email goes out right after the answer. Whoever may read the invoice may send it: agency admins, advisors for their own bookings (an invoice whose every item is theirs), finance staff. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for an invoice the caller may not see; 409 COMMISSION_INVOICE_PDF_PENDING while the PDF is being prepared; 409 COMMISSION_RECORD_CHANGED when another send was recorded meanwhile; 429 COMMISSION_INVOICE_SEND_LIMIT once this version was sent 5 times; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "flags": [
+        {
+          "flag": "--invoice-id",
+          "wireName": "invoiceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--to",
+          "wireName": "to",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--cc",
+          "wireName": "cc",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        },
+        {
+          "flag": "--message",
+          "wireName": "message",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": true
     },
     {
       "segments": [
