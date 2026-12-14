@@ -53,7 +53,7 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 240,
+  "commandCount": 250,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -5639,6 +5639,830 @@ export const table: CommandTable = {
           "required": true,
           "type": "string",
           "description": "Why, kept in the order's audit."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/partners",
+      "summary": "Add a partner",
+      "description": "Adds a partner to the agency's directory, as a draft unless status says PUBLISHED. Only the agency's admins may call it; anyone else is answered 403 ERROR_DO_NOT_HAVE_PERMISSION. Errors: 400 ERROR_BODY_VALIDATION.",
+      "flags": [
+        {
+          "flag": "--card-fee",
+          "wireName": "cardFee",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether paying by card costs a fee; null when unknown."
+        },
+        {
+          "flag": "--checked-at",
+          "wireName": "checkedAt",
+          "in": "body",
+          "required": false,
+          "type": "date",
+          "description": "The day the agency last checked the partner's details."
+        },
+        {
+          "flag": "--commission-rules",
+          "wireName": "commissionRules",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "What the partner pays, a rate per kind of booking."
+        },
+        {
+          "flag": "--contacts",
+          "wireName": "contacts",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Who to talk to there."
+        },
+        {
+          "flag": "--cost-breakdown",
+          "wireName": "costBreakdown",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether the partner gives a cost breakdown; null when unknown."
+        },
+        {
+          "flag": "--countries",
+          "wireName": "countries",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "The countries it works in, ISO 3166-1 alpha-2 codes."
+        },
+        {
+          "flag": "--favicon-url",
+          "wireName": "faviconUrl",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The website's icon."
+        },
+        {
+          "flag": "--files",
+          "wireName": "files",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Decks, sample itineraries and rate sheets."
+        },
+        {
+          "flag": "--how-to-book",
+          "wireName": "howToBook",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "How to book with the partner."
+        },
+        {
+          "flag": "--itinerary-tools",
+          "wireName": "itineraryTools",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The tools the partner builds itineraries with."
+        },
+        {
+          "flag": "--links",
+          "wireName": "links",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Folders, portals and meeting links."
+        },
+        {
+          "flag": "--logins",
+          "wireName": "logins",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Logins and passcodes for the partner's portals. Only the agency's admins read them."
+        },
+        {
+          "flag": "--minimum-per-day",
+          "wireName": "minimumPerDay",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "The least the partner takes a day."
+        },
+        {
+          "flag": "--photos",
+          "wireName": "photos",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Its photos in order; the first is the cover."
+        },
+        {
+          "flag": "--price-ranges",
+          "wireName": "priceRanges",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Its price ranges."
+        },
+        {
+          "flag": "--regions-text",
+          "wireName": "regionsText",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Where it works, in words, when that reads better than the codes."
+        },
+        {
+          "flag": "--requires-hotel-bookings",
+          "wireName": "requiresHotelBookings",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether the partner requires booking hotels through it; null when unknown."
+        },
+        {
+          "flag": "--services",
+          "wireName": "services",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PRIVATE_DRIVERS",
+            "FULL_DAY_TOURS",
+            "HALF_DAY_TOURS",
+            "HOTEL_BOOKINGS",
+            "DOMESTIC_AIR",
+            "INTERNATIONAL_AIR",
+            "PRIVATE_AIR",
+            "SHORE_EXCURSIONS",
+            "FERRY_TICKETS",
+            "GOLF_TEE_TIMES",
+            "TRAIN",
+            "VILLA_RENTALS",
+            "TICKETS_AND_RESTAURANTS",
+            "WEDDING_PLANNING"
+          ],
+          "many": true,
+          "description": "The services it sells on its own."
+        },
+        {
+          "flag": "--specialty",
+          "wireName": "specialty",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "What it is known for."
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DRAFT",
+            "PUBLISHED"
+          ],
+          "description": "DRAFT keeps it from the advisors; PUBLISHED shows it to them."
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DMC",
+            "CRUISE_LINE",
+            "HOTEL_PROGRAM",
+            "VILLAS",
+            "TOURISM_BOARD",
+            "TOURS",
+            "TRANSPORTATION",
+            "OTHER"
+          ],
+          "description": "What kind of partner it is."
+        },
+        {
+          "flag": "--vendor-code",
+          "wireName": "vendorCode",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The code to quote when booking."
+        },
+        {
+          "flag": "--vendor-note",
+          "wireName": "vendorNote",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "How the vendor code is used."
+        },
+        {
+          "flag": "--website",
+          "wireName": "website",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Its website."
+        },
+        {
+          "flag": "--world-regions",
+          "wireName": "worldRegions",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "AFRICA",
+            "ASIA",
+            "EUROPE",
+            "LATIN_AMERICA",
+            "MIDDLE_EAST",
+            "NORTH_AMERICA",
+            "OCEANIA",
+            "WORLDWIDE"
+          ],
+          "many": true,
+          "description": "The regions it works in."
+        },
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The partner's name."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "delete",
+      "httpMethod": "DELETE",
+      "path": "/partners/{partnerId}",
+      "summary": "Delete a partner",
+      "description": "Deletes a partner for good, with its reviews and suggestions. Only the agency's admins may call it; anyone else is answered 403 ERROR_DO_NOT_HAVE_PERMISSION. Errors: 404 ERROR_ITEM_NOT_FOUND.",
+      "confirmation": "Delete a partner. This deletes it.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "get",
+      "httpMethod": "GET",
+      "path": "/partners/{partnerId}",
+      "summary": "Get a partner",
+      "description": "A partner of the agency's directory. Advisors receive it once it is published. Errors: 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "list",
+      "httpMethod": "GET",
+      "path": "/partners",
+      "summary": "List partners",
+      "description": "Lists the agency's partners by name, 100 a page unless limit says otherwise; set page to the answer's nextPage to read the next page, until it is null. Advisors receive the published ones; the agency's admins receive drafts too, with their logins and the changes advisors suggested. Filter with q, type, status and saved=true. Errors: 400 ERROR_INVALID_QUERY.",
+      "flags": [
+        {
+          "flag": "--limit",
+          "wireName": "limit",
+          "in": "query",
+          "required": false,
+          "type": "number",
+          "description": "How many partners a page holds, 1 to 500; 100 when left out."
+        },
+        {
+          "flag": "--page",
+          "wireName": "page",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Pass nextPage from the previous response to continue."
+        },
+        {
+          "flag": "--q",
+          "wireName": "q",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "description": "Only partners whose name, specialty or places contain this text."
+        },
+        {
+          "flag": "--saved",
+          "wireName": "saved",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "true",
+            "false"
+          ],
+          "description": "true for only the partners the caller saved."
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DRAFT",
+            "PUBLISHED"
+          ],
+          "description": "Only partners in this status. Advisors only ever receive PUBLISHED ones."
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "query",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DMC",
+            "CRUISE_LINE",
+            "HOTEL_PROGRAM",
+            "VILLAS",
+            "TOURISM_BOARD",
+            "TOURS",
+            "TRANSPORTATION",
+            "OTHER"
+          ],
+          "description": "Only partners of this type."
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "partners",
+        "reviews"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/partners/{partnerId}/reviews",
+      "summary": "Review a partner",
+      "description": "Adds the caller's review of a published partner, signed with their name, and answers the partner. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--text",
+          "wireName": "text",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "The review, 1 to 5,000 characters."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "save",
+      "httpMethod": "PUT",
+      "path": "/partners/{partnerId}/saved",
+      "summary": "Save a partner",
+      "description": "Saves a partner to the caller's list; saving it again changes nothing. Errors: 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "partners",
+        "suggestions"
+      ],
+      "verb": "create",
+      "httpMethod": "POST",
+      "path": "/partners/{partnerId}/suggestions",
+      "summary": "Suggest a change to a partner",
+      "description": "Sends a correction for the agency's admins to apply or dismiss, and answers the partner. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--field",
+          "wireName": "field",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ABOUT",
+            "WEBSITE",
+            "REGIONS",
+            "CONTACTS",
+            "PRICES",
+            "SERVICES",
+            "HOW_TO_BOOK",
+            "COMMISSION",
+            "FILES",
+            "OTHER"
+          ],
+          "description": "The part of a partner a suggested change is about. Applying a WEBSITE or HOW_TO_BOOK suggestion writes its text there; the rest an admin edits by hand."
+        },
+        {
+          "flag": "--text",
+          "wireName": "text",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "description": "What is wrong or missing, and what it should say."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "partners",
+        "suggestions"
+      ],
+      "verb": "resolve",
+      "httpMethod": "POST",
+      "path": "/partners/{partnerId}/suggestions/{suggestionId}/resolve",
+      "summary": "Apply or dismiss a suggested change",
+      "description": "Settles a suggested change: APPLY writes a WEBSITE or HOW_TO_BOOK suggestion's text into the partner and marks any other done, DISMISS drops it. Either way it leaves the list. Only the agency's admins may call it; anyone else is answered 403 ERROR_DO_NOT_HAVE_PERMISSION. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--suggestion-id",
+          "wireName": "suggestionId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--action",
+          "wireName": "action",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "APPLY",
+            "DISMISS"
+          ],
+          "description": "APPLY writes a WEBSITE or HOW_TO_BOOK suggestion's text there and marks any other done; DISMISS drops it."
+        }
+      ],
+      "headers": [],
+      "hasBody": true
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "unsave",
+      "httpMethod": "DELETE",
+      "path": "/partners/{partnerId}/saved",
+      "summary": "Unsave a partner",
+      "description": "Takes a partner off the caller's list. Errors: 404 ERROR_ITEM_NOT_FOUND.",
+      "confirmation": "Unsave a partner. This deletes it.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "headers": [],
+      "hasBody": false
+    },
+    {
+      "segments": [
+        "partners"
+      ],
+      "verb": "update",
+      "httpMethod": "PATCH",
+      "path": "/partners/{partnerId}",
+      "summary": "Update a partner",
+      "description": "Changes a partner: send only the fields that change. A list sent (contacts, commissionRules, photos, files, links, priceRanges) replaces the stored one; keep an item's id to keep the item. Send status PUBLISHED to show it to the advisors, DRAFT to hide it. Only the agency's admins may call it; anyone else is answered 403 ERROR_DO_NOT_HAVE_PERMISSION. Errors: 400 ERROR_BODY_VALIDATION, 404 ERROR_ITEM_NOT_FOUND, 409 CRM_REVISION_CONFLICT when it changed while being saved.",
+      "flags": [
+        {
+          "flag": "--partner-id",
+          "wireName": "partnerId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--card-fee",
+          "wireName": "cardFee",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether paying by card costs a fee; null when unknown."
+        },
+        {
+          "flag": "--checked-at",
+          "wireName": "checkedAt",
+          "in": "body",
+          "required": false,
+          "type": "date",
+          "description": "The day the agency last checked the partner's details."
+        },
+        {
+          "flag": "--commission-rules",
+          "wireName": "commissionRules",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "What the partner pays, a rate per kind of booking."
+        },
+        {
+          "flag": "--contacts",
+          "wireName": "contacts",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Who to talk to there."
+        },
+        {
+          "flag": "--cost-breakdown",
+          "wireName": "costBreakdown",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether the partner gives a cost breakdown; null when unknown."
+        },
+        {
+          "flag": "--countries",
+          "wireName": "countries",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true,
+          "description": "The countries it works in, ISO 3166-1 alpha-2 codes."
+        },
+        {
+          "flag": "--favicon-url",
+          "wireName": "faviconUrl",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The website's icon."
+        },
+        {
+          "flag": "--files",
+          "wireName": "files",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Decks, sample itineraries and rate sheets."
+        },
+        {
+          "flag": "--how-to-book",
+          "wireName": "howToBook",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "How to book with the partner."
+        },
+        {
+          "flag": "--itinerary-tools",
+          "wireName": "itineraryTools",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The tools the partner builds itineraries with."
+        },
+        {
+          "flag": "--links",
+          "wireName": "links",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Folders, portals and meeting links."
+        },
+        {
+          "flag": "--logins",
+          "wireName": "logins",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Logins and passcodes for the partner's portals. Only the agency's admins read them."
+        },
+        {
+          "flag": "--minimum-per-day",
+          "wireName": "minimumPerDay",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "The least the partner takes a day."
+        },
+        {
+          "flag": "--photos",
+          "wireName": "photos",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Its photos in order; the first is the cover."
+        },
+        {
+          "flag": "--price-ranges",
+          "wireName": "priceRanges",
+          "in": "body",
+          "required": false,
+          "type": "json",
+          "description": "Its price ranges."
+        },
+        {
+          "flag": "--regions-text",
+          "wireName": "regionsText",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Where it works, in words, when that reads better than the codes."
+        },
+        {
+          "flag": "--requires-hotel-bookings",
+          "wireName": "requiresHotelBookings",
+          "in": "body",
+          "required": false,
+          "type": "boolean",
+          "description": "Whether the partner requires booking hotels through it; null when unknown."
+        },
+        {
+          "flag": "--services",
+          "wireName": "services",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "PRIVATE_DRIVERS",
+            "FULL_DAY_TOURS",
+            "HALF_DAY_TOURS",
+            "HOTEL_BOOKINGS",
+            "DOMESTIC_AIR",
+            "INTERNATIONAL_AIR",
+            "PRIVATE_AIR",
+            "SHORE_EXCURSIONS",
+            "FERRY_TICKETS",
+            "GOLF_TEE_TIMES",
+            "TRAIN",
+            "VILLA_RENTALS",
+            "TICKETS_AND_RESTAURANTS",
+            "WEDDING_PLANNING"
+          ],
+          "many": true,
+          "description": "The services it sells on its own."
+        },
+        {
+          "flag": "--specialty",
+          "wireName": "specialty",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "What it is known for."
+        },
+        {
+          "flag": "--status",
+          "wireName": "status",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DRAFT",
+            "PUBLISHED"
+          ],
+          "description": "DRAFT keeps it from the advisors; PUBLISHED shows it to them."
+        },
+        {
+          "flag": "--type",
+          "wireName": "type",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "DMC",
+            "CRUISE_LINE",
+            "HOTEL_PROGRAM",
+            "VILLAS",
+            "TOURISM_BOARD",
+            "TOURS",
+            "TRANSPORTATION",
+            "OTHER"
+          ],
+          "description": "What kind of partner it is."
+        },
+        {
+          "flag": "--vendor-code",
+          "wireName": "vendorCode",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The code to quote when booking."
+        },
+        {
+          "flag": "--vendor-note",
+          "wireName": "vendorNote",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "How the vendor code is used."
+        },
+        {
+          "flag": "--website",
+          "wireName": "website",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "Its website."
+        },
+        {
+          "flag": "--world-regions",
+          "wireName": "worldRegions",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "values": [
+            "AFRICA",
+            "ASIA",
+            "EUROPE",
+            "LATIN_AMERICA",
+            "MIDDLE_EAST",
+            "NORTH_AMERICA",
+            "OCEANIA",
+            "WORLDWIDE"
+          ],
+          "many": true,
+          "description": "The regions it works in."
+        },
+        {
+          "flag": "--name",
+          "wireName": "name",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "description": "The partner's name."
         }
       ],
       "headers": [],
