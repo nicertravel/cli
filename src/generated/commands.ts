@@ -53,7 +53,7 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 250,
+  "commandCount": 251,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -8169,6 +8169,123 @@ export const table: CommandTable = {
       ],
       "headers": [],
       "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "preview",
+      "httpMethod": "POST",
+      "path": "/remittances/preview",
+      "summary": "Preview commission splits",
+      "description": "Preview commission splits in request order without posting money. Agency admins and finance staff only. The advisor share uses the plan basis and fee policy, or net of fees without a plan.",
+      "flags": [
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ARC",
+            "BSP",
+            "CHECK",
+            "ACH",
+            "WIRE",
+            "CARD",
+            "STRIPE",
+            "CASH",
+            "HOST_STATEMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--fee-minor",
+          "wireName": "feeMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--lines",
+          "wireName": "lines",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payable-on",
+          "wireName": "payableOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--payer-kind",
+          "wireName": "payerKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "SUPPLIER",
+            "HOST",
+            "CLIENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--payer-name",
+          "wireName": "payerName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--received-on",
+          "wireName": "receivedOn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--tags",
+          "wireName": "tags",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
     },
     {
       "segments": [
