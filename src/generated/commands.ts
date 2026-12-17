@@ -53,7 +53,7 @@ export type CommandTable = {
 /** Every published operation as a command. Read by the runtime in `src/index.ts`. */
 export const table: CommandTable = {
   "release": "1.0.0",
-  "commandCount": 251,
+  "commandCount": 252,
   "ungroupedOperations": 0,
   "commands": [
     {
@@ -7936,6 +7936,131 @@ export const table: CommandTable = {
       ],
       "headers": [],
       "hasBody": false
+    },
+    {
+      "segments": [
+        "remittances"
+      ],
+      "verb": "correct",
+      "httpMethod": "POST",
+      "path": "/remittances/{remittanceId}/correct",
+      "summary": "Correct a payment",
+      "description": "Corrects a payment recorded by hand: the body is the payment as it should read, in the shape of `POST /remittances`. One atomic write voids the remittance (every allocation reversed with its earnings and journals, the deposit's journal mirrored, its void reason naming the new remittance) and records the corrected payment under a new id, with its splits. Money a statement already released is taken back and shows on the advisor's next statement. Agency admins for the money they received, and finance staff. Answers the new remittance. Errors: 400 ERROR_BODY_VALIDATION for a body outside the contract; 403 ERROR_DO_NOT_HAVE_PERMISSION for a caller below the role it needs; 404 ERROR_NOT_FOUND for a remittance, item or supplier the company may not use; 409 COMMISSION_REMITTANCE_NOT_POSTED for a remittance that is not posted; 409 COMMISSION_REMITTANCE_NOT_CORRECTABLE for money an import or a batch brought; 409 COMMISSION_ALLOCATION_EXCEEDS_LINE past a line; 409 COMMISSION_ALLOCATION_WRONG_RECEIVER for money owed to another company; 409 COMMERCE_IDEMPOTENCY_CONFLICT for an Idempotency-Key reused with another body.",
+      "confirmation": "Correct a payment. This may delete or overwrite what is there.",
+      "flags": [
+        {
+          "flag": "--remittance-id",
+          "wireName": "remittanceId",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--channel",
+          "wireName": "channel",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "ARC",
+            "BSP",
+            "CHECK",
+            "ACH",
+            "WIRE",
+            "CARD",
+            "STRIPE",
+            "CASH",
+            "HOST_STATEMENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--currency",
+          "wireName": "currency",
+          "in": "body",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "flag": "--fee-minor",
+          "wireName": "feeMinor",
+          "in": "body",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "flag": "--lines",
+          "wireName": "lines",
+          "in": "body",
+          "required": true,
+          "type": "json"
+        },
+        {
+          "flag": "--note",
+          "wireName": "note",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--payable-on",
+          "wireName": "payableOn",
+          "in": "body",
+          "required": false,
+          "type": "date"
+        },
+        {
+          "flag": "--payer-kind",
+          "wireName": "payerKind",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "values": [
+            "SUPPLIER",
+            "HOST",
+            "CLIENT",
+            "OTHER"
+          ]
+        },
+        {
+          "flag": "--payer-name",
+          "wireName": "payerName",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--received-on",
+          "wireName": "receivedOn",
+          "in": "body",
+          "required": true,
+          "type": "date"
+        },
+        {
+          "flag": "--reference",
+          "wireName": "reference",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--supplier-id",
+          "wireName": "supplierId",
+          "in": "body",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "flag": "--tags",
+          "wireName": "tags",
+          "in": "body",
+          "required": false,
+          "type": "string",
+          "many": true
+        }
+      ],
+      "headers": [],
+      "hasBody": true
     },
     {
       "segments": [
